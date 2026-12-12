@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:file_picker/file_picker.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -143,6 +144,11 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
   bool _loadingHistory = false;
   bool _submitting = false;
   String? _error;
+
+  // Medical report chosen for OCR auto-fill (UI only for now; see [_scanReport]).
+  PlatformFile? _reportFile;
+  int? _reportBytes;
+  bool _scanningReport = false;
 
   // Facility-wide metabolic analytics snapshot (for the Analytics Dashboard section).
   final Map<int, MetabolicAssessmentRecord?> _facilityLatest = {};
@@ -1714,6 +1720,8 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
           Text('Home measurements are enough for an estimate. Adding blood tests makes it more precise.',
               style: AppTextStyles.caption),
           const SizedBox(height: 18),
+          _reportUploadCard(),
+          const SizedBox(height: 18),
           _sectionTitle('About the resident'),
           _choiceRow('Sex', const {'female': 'Female', 'male': 'Male'}, _sex, (v) => setState(() => _sex = v)),
           const SizedBox(height: 12),
@@ -1764,6 +1772,151 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
         ],
         ),
       ),
+    );
+  }
+
+  // ------------------------------------------------------------ report OCR
+
+  static const _reportExtensions = ['pdf', 'png', 'jpg', 'jpeg'];
+
+  Future<void> _pickReport() async {
+    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: _reportExtensions);
+    if (picked.isEmpty || !mounted) return;
+    final file = picked.first;
+    final size = await file.length();
+    if (!mounted) return;
+    setState(() {
+      _reportFile = file;
+      _reportBytes = size;
+    });
+  }
+
+  void _removeReport() => setState(() {
+        _reportFile = null;
+        _reportBytes = null;
+      });
+
+  /// Placeholder for OCR auto-fill.
+  ///
+  /// TODO(ocr): send `await _reportFile!.readAsBytes()` to the OCR service, map the
+  /// extracted values to the form's input keys (the same keys [_fillForm] reads,
+  /// e.g. heightCm, systolicBp, fastingGlucose), then call `setState(() => _fillForm(values))`.
+  Future<void> _scanReport() async {
+    if (_reportFile == null) return;
+    setState(() => _scanningReport = true);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+    setState(() => _scanningReport = false);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('Report scanning is not available yet. Please enter the values manually.'),
+    ));
+  }
+
+  String _formatBytes(int? bytes) {
+    if (bytes == null) return '';
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  Widget _reportUploadCard() {
+    final file = _reportFile;
+    final busy = _submitting || _scanningReport;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.lavenderBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.lilac),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(10)),
+            child: const Icon(LucideIcons.scanText, size: 18, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Auto-fill from a medical report', style: AppTextStyles.h4.copyWith(fontSize: 14)),
+              const SizedBox(height: 2),
+              Text('Upload a lab or check-up report (PDF, JPG or PNG) to fill the form automatically.',
+                  style: AppTextStyles.caption),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        if (file == null)
+          Material(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: busy ? null : _pickReport,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 1.2),
+                ),
+                child: Column(children: [
+                  const Icon(LucideIcons.upload, size: 22, color: AppColors.primary),
+                  const SizedBox(height: 8),
+                  Text('Choose a report file',
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text('PDF, JPG or PNG', style: AppTextStyles.caption),
+                ]),
+              ),
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(children: [
+              Icon(file.extension?.toLowerCase() == 'pdf' ? LucideIcons.fileText : LucideIcons.image,
+                  size: 20, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(file.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600)),
+                  Text(_formatBytes(_reportBytes), style: AppTextStyles.caption),
+                ]),
+              ),
+              IconButton(
+                tooltip: 'Remove',
+                onPressed: busy ? null : _removeReport,
+                icon: const Icon(LucideIcons.x, size: 16, color: AppColors.muted),
+              ),
+              const SizedBox(width: 4),
+              ElevatedButton.icon(
+                onPressed: busy ? null : _scanReport,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: _scanningReport
+                    ? const SizedBox(
+                        width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Icon(LucideIcons.scanLine, size: 16),
+                label: Text(_scanningReport ? 'Scanning...' : 'Scan & fill'),
+              ),
+            ]),
+          ),
+      ]),
     );
   }
 
