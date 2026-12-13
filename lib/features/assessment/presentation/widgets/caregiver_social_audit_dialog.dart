@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/models/carevora_models.dart';
+import '../../application/emotional_assessment_service.dart';
 import '../../application/social_audit_service.dart';
 
 class CaregiverSocialAuditDialog extends StatefulWidget {
@@ -27,32 +28,98 @@ class CaregiverSocialAuditDialog extends StatefulWidget {
 class _CaregiverSocialAuditDialogState extends State<CaregiverSocialAuditDialog> {
   final _formKey = GlobalKey<FormState>();
 
-  // Form State
+  // Form State (populated dynamically from real Elder telemetry & records)
   final int _reportingPeriodDays = 7;
 
   // Domain 1: Family/External
-  int _familyVisits = 1;
-  int _familyCalls = 2;
-  bool _externalContactUnknown = false;
+  int _familyVisits = 0;
+  int _familyCalls = 0;
+  bool _externalContactUnknown = true;
 
   // Domain 2: Peer Interaction
-  PeerInteractionFrequency _peerFrequency = PeerInteractionFrequency.often;
+  PeerInteractionFrequency _peerFrequency = PeerInteractionFrequency.unknown;
 
   // Domain 3: Group Activity
-  int _activitiesAvailable = 4;
-  int _activitiesAttended = 3;
-  ActivityParticipationMode _participationMode = ActivityParticipationMode.activeEngagement;
+  int _activitiesAvailable = 5;
+  int _activitiesAttended = 0;
+  ActivityParticipationMode _participationMode = ActivityParticipationMode.unknown;
   bool _healthMobilityBarriers = false;
 
   // Domain 4: Time Spent Alone
-  double _hoursAlone = 4.0;
-  SolitudeContext _aloneContext = SolitudeContext.chosenSolitude;
+  double _hoursAlone = 8.0;
+  SolitudeContext _aloneContext = SolitudeContext.unknown;
 
   // Domain 5: Notes
   final TextEditingController _notesController = TextEditingController();
 
   bool _isSubmitting = false;
   String? _errorMessage;
+  ElderDailyActivityReport? _elderActivityReport;
+  String? _autoFillSummaryNote;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncDetectedElderActivities();
+  }
+
+  Future<void> _syncDetectedElderActivities() async {
+    await ElderActivityTelemetryService.loadFromStorage();
+    await EmotionalAssessmentService.loadElderAssessmentSummaries();
+
+    final report = ElderActivityTelemetryService.getReportForResidentSync(
+      residentId: widget.backendResidentId,
+      residentName: widget.resident.name,
+    );
+
+    Map<String, dynamic>? latestEmotionalSummary;
+    final normTargetName = widget.resident.name.trim().toLowerCase();
+    for (final s in EmotionalAssessmentService.liveElderSummariesNotifier.value) {
+      final sId = (s['residentId'] as num?)?.toInt();
+      final sName = s['residentName']?.toString().trim().toLowerCase();
+      if ((sId != null && sId == widget.backendResidentId) ||
+          (normTargetName.isNotEmpty && sName == normTargetName)) {
+        latestEmotionalSummary = s;
+        break;
+      }
+    }
+
+    SocialAuditRecord? latestAudit =
+        SocialAuditService.getLiveAudit(widget.backendResidentId);
+    if (latestAudit == null &&
+        widget.authToken != null &&
+        widget.authToken!.isNotEmpty) {
+      try {
+        latestAudit = await SocialAuditService.fetchLatestAudit(
+          residentId: widget.backendResidentId,
+          token: widget.authToken,
+        );
+      } catch (_) {}
+    }
+
+    final autoFilled = ElderActivityTelemetryService.buildAutoFilledSocialAudit(
+      report: report,
+      emotionalSummary: latestEmotionalSummary,
+      latestAudit: latestAudit,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _elderActivityReport = report;
+      _autoFillSummaryNote = autoFilled.summaryText;
+      final fd = autoFilled.formData;
+      _externalContactUnknown = fd.externalContactUnknown;
+      _familyVisits = fd.familyInPersonVisits ?? 0;
+      _familyCalls = fd.familyPhoneVideoContacts ?? 0;
+      _peerFrequency = fd.peerInteractionLevel;
+      _activitiesAvailable = fd.activitiesAvailable ?? 5;
+      _activitiesAttended = fd.activitiesAttended ?? 0;
+      _participationMode = fd.activityParticipationLevel;
+      _healthMobilityBarriers = fd.healthMobilityBarriers;
+      _hoursAlone = fd.estimatedHoursAlonePerDay ?? 8.0;
+      _aloneContext = fd.aloneTimeContext;
+    });
+  }
 
   @override
   void dispose() {
@@ -261,6 +328,35 @@ class _CaregiverSocialAuditDialogState extends State<CaregiverSocialAuditDialog>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (_autoFillSummaryNote != null) ...[
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                            margin: const EdgeInsets.only(bottom: 14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF5F3FF),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFFDDD6FE)),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(LucideIcons.sparkles, size: 15, color: AppColors.primary),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Auto-filled from Elder activity & check-ins: $_autoFillSummaryNote',
+                                    style: const TextStyle(
+                                      fontSize: 11.2,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF4C1D95),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         // Section 1: Family & External Contacts
                         _buildSectionHeader('1. Family & External Contacts (Previous 7 Days)', LucideIcons.phoneCall),
                         Container(
@@ -366,6 +462,28 @@ class _CaregiverSocialAuditDialogState extends State<CaregiverSocialAuditDialog>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (_elderActivityReport != null &&
+                                  _elderActivityReport!.completedActivities.isNotEmpty) ...[
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(10),
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF0FDF4),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: const Color(0xFF86EFAC)),
+                                  ),
+                                  child: Text(
+                                    'Auto-marked from Elder activity (>10s cumulative): '
+                                    '${_elderActivityReport!.completedActivities.map((e) => '${e.type.emoji} ${e.type.labelEn} (${ElderActivityTelemetryService.formatDurationCompact(e.totalSeconds)})').join(', ')}',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF166534),
+                                    ),
+                                  ),
+                                ),
+                              ],
                               Row(
                                 children: [
                                   Expanded(

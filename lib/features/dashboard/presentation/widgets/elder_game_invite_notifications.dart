@@ -1675,22 +1675,28 @@ class _ElderInviteNotificationHostState
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled) {
-      return widget.builder(context, const SizedBox.shrink());
-    }
+    final visibleFloating = widget.enabled
+        ? _pendingInvites.where((inv) {
+            final id = inv['id']?.toString() ?? '';
+            return id.isNotEmpty && !_hiddenFloatingIds.contains(id);
+          }).toList()
+        : const <Map<String, dynamic>>[];
 
-    final visibleFloating = _pendingInvites.where((inv) {
-      final id = inv['id']?.toString() ?? '';
-      return id.isNotEmpty && !_hiddenFloatingIds.contains(id);
-    }).toList();
+    final hasAnyFloating = widget.enabled &&
+        (visibleFloating.isNotEmpty ||
+            _activeAcceptedToast != null ||
+            _liveGameStartedPrompt != null);
 
-    final hasAnyFloating = visibleFloating.isNotEmpty ||
-        _activeAcceptedToast != null ||
-        _liveGameStartedPrompt != null;
-
+    // Always keep the same Stack wrapper around builder() so the shell
+    // Scaffold and ShellRoute Navigator are never reparented on login/logout.
     return Stack(
       children: [
-        widget.builder(context, _buildElderBellButton(context)),
+        widget.builder(
+          context,
+          widget.enabled
+              ? _buildElderBellButton(context)
+              : const SizedBox.shrink(),
+        ),
         if (hasAnyFloating)
           Positioned(
             top: 82,

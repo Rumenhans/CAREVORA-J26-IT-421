@@ -1,12 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../data/models/carevora_models.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/social_audit_service.dart';
-import 'widgets/caregiver_social_audit_dialog.dart';
+import 'widgets/elder_activity_history_dialog.dart';
 
 class CaregiverSocialAuditDashboardPage extends ConsumerStatefulWidget {
   const CaregiverSocialAuditDashboardPage({super.key});
@@ -28,9 +30,12 @@ class _CaregiverSocialAuditDashboardPageState
   // Filter: 0 = All, 1 = Awaiting Audit, 2 = Completed Audit
   int _selectedFilter = 0;
 
+  String? _lastLoadedToken;
+
   @override
   void initState() {
     super.initState();
+    ElderActivityTelemetryService.loadFromStorage(force: true);
     _loadDashboardData();
   }
 
@@ -46,8 +51,23 @@ class _CaregiverSocialAuditDashboardPageState
       _errorMessage = null;
     });
 
-    final authState = ref.read(authProvider).state;
-    final token = authState.token;
+    var token = ref.read(authProvider).state.token;
+    if (token == null || token.isEmpty) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        token = prefs.getString('carevora_token');
+      } catch (_) {}
+    }
+    if (token == null || token.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Authenticating session... Please wait or refresh.';
+        });
+      }
+      return;
+    }
+    _lastLoadedToken = token;
 
     try {
       final summaryFuture = SocialAuditService.fetchDashboardSummary(token);
@@ -57,13 +77,20 @@ class _CaregiverSocialAuditDashboardPageState
       );
 
       final results = await Future.wait([summaryFuture, residentsFuture]);
+      final residentsList = results[1] as List<ResidentAuditDirectoryItem>;
       if (mounted) {
         setState(() {
           _summary = results[0] as SocialAuditDashboardSummary?;
-          _allResidents = results[1] as List<ResidentAuditDirectoryItem>;
+          _allResidents = residentsList;
           _isLoading = false;
         });
       }
+      unawaited(
+        ElderActivityTelemetryService.syncTodayActivitiesFromBackend(
+          token: token,
+          residentIds: residentsList.map((r) => r.residentId).toList(),
+        ),
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -86,46 +113,17 @@ class _CaregiverSocialAuditDashboardPageState
   void _openAuditDialogForResident(ResidentAuditDirectoryItem item) {
     final authState = ref.read(authProvider).state;
     final staffName = authState.userName ?? 'Caregiver Specialist';
+    final isSinhala = ref.read(languageProvider).isSinhala;
 
-    final residentObj = Resident(
-      id: item.residentId.toString(),
-      name: item.name,
-      roomNo: item.roomNumber ?? '101',
-      age: item.age ?? 75,
-      gender: 'Resident',
-      lastAssessmentDate: item.latestAuditDate != null
-          ? _formatDateTime(item.latestAuditDate!)
-          : 'Awaiting Audit',
-      cognitiveScore: 0.70,
-      cognitiveTrend: 0.0,
-      emotionalScore: 0.75,
-      emotionalTrend: 0.0,
-      metabolicScore: 0.70,
-      metabolicTrend: 0.0,
-      overallIndex: 0.72,
-      overallTrend: 0.0,
-      socialScore: item.latestSocialScore,
-    );
-
-    showDialog<SocialAuditRecord>(
+    showDialog<void>(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => CaregiverSocialAuditDialog(
-        resident: residentObj,
-        backendResidentId: item.residentId,
+      builder: (ctx) => ElderActivityHistoryDialog(
+        residentId: item.residentId,
+        residentName: item.name,
+        roomNumber: item.roomNumber ?? '101',
         caregiverName: staffName,
         authToken: authState.token,
-        onAuditSaved: (record) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Social audit recorded successfully for ${item.name}! Verified Score: ${record.socialScore != null ? "${record.socialScore!.toStringAsFixed(1)}%" : "Unassessed"}',
-              ),
-              backgroundColor: const Color(0xFF166534),
-            ),
-          );
-          _loadDashboardData();
-        },
+        isSinhala: isSinhala,
       ),
     );
   }
@@ -155,6 +153,15 @@ class _CaregiverSocialAuditDashboardPageState
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider).state;
+    final liveToken = authState.token;
+    if (liveToken != null &&
+        liveToken.isNotEmpty &&
+        liveToken != _lastLoadedToken &&
+        !_isLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadDashboardData();
+      });
+    }
 
     // Role Guard: if an Elder somehow navigates here, show friendly guidance
     if (authState.isElder) {
@@ -608,6 +615,7 @@ class _CaregiverSocialAuditDashboardPageState
 
     final hasAudit = item.hasCompletedAudit;
     final score = item.latestSocialScore;
+    final isSinhala = ref.watch(languageProvider).isSinhala;
 
     return Container(
       width: width,
@@ -679,81 +687,197 @@ class _CaregiverSocialAuditDashboardPageState
           ),
           const SizedBox(height: 14),
 
-          // Audit Status Pill
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: hasAudit ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: hasAudit ? const Color(0xFF86EFAC) : const Color(0xFFFCD34D),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  hasAudit ? LucideIcons.shieldCheck : LucideIcons.alertCircle,
-                  size: 14,
-                  color: hasAudit ? const Color(0xFF166534) : const Color(0xFF92400E),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    hasAudit
-                        ? 'Verified Audit • ${score != null ? "${score.toStringAsFixed(1)}%" : "Recorded"}'
-                        : 'Awaiting Staff Observational Audit',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: hasAudit ? const Color(0xFF166534) : const Color(0xFF92400E),
+          // Live Auto-Tracked Audit Status + Morning / Afternoon / Night Elder Activities
+          ValueListenableBuilder<int>(
+            valueListenable: ElderActivityTelemetryService.telemetryVersion,
+            builder: (context, _, _) {
+              final report = ElderActivityTelemetryService.getReportForResidentSync(
+                residentId: item.residentId,
+                residentName: item.name,
+              );
+              final morningItems = report.activitiesForPeriod('morning');
+              final afternoonItems = report.activitiesForPeriod('afternoon');
+              final nightItems = report.activitiesForPeriod('night');
+              final hasTodayActivities = report.hasAnyActivityToday;
+              final autoScore = ElderActivityTelemetryService.computeAutoSocialScore(report);
+              final autoPeer = ElderActivityTelemetryService.computeAutoPeerLabel(report);
+              final bool showAutoAudit = !hasAudit && hasTodayActivities;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Audit Status Pill
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: (hasAudit || showAutoAudit)
+                          ? const Color(0xFFDCFCE7)
+                          : const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: (hasAudit || showAutoAudit)
+                            ? const Color(0xFF86EFAC)
+                            : const Color(0xFFFCD34D),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          hasAudit
+                              ? LucideIcons.shieldCheck
+                              : (showAutoAudit
+                                  ? LucideIcons.sparkles
+                                  : LucideIcons.alertCircle),
+                          size: 14,
+                          color: (hasAudit || showAutoAudit)
+                              ? const Color(0xFF166534)
+                              : const Color(0xFF92400E),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            hasAudit
+                                ? 'Verified Audit • ${score != null ? "${score.toStringAsFixed(1)}%" : "Recorded"}'
+                                : (showAutoAudit
+                                    ? 'Auto-Tracked Today • ${autoScore != null ? "${autoScore.toStringAsFixed(1)}%" : "${report.totalPeriodActivitiesCount} Activities"}'
+                                    : 'Awaiting Staff Observational Audit'),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: (hasAudit || showAutoAudit)
+                                  ? const Color(0xFF166534)
+                                  : const Color(0xFF92400E),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-          // Audit Date & Peer Interaction details
-          if (hasAudit) ...[
-            Text(
-              'Last audited: ${_formatDate(item.latestAuditDate)} (${item.auditCount} total records)',
-              style: const TextStyle(fontSize: 11, color: AppColors.muted),
-            ),
-            if (item.latestPeerInteractionLevel != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                'Peer Contact: ${item.latestPeerInteractionLevel!.label.split("(")[0].trim()}',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.navy),
-              ),
-            ],
-          ] else ...[
-            const Text(
-              'Unassessed — No Caregiver Social Audit On File',
-              style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.muted),
-            ),
-          ],
-          const SizedBox(height: 8),
-          // Weekly Music Therapy & Emotional Wellness Schedule
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFDF2F8),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFFCE7F3)),
-            ),
-            child: Row(
-              children: const [
-                Icon(LucideIcons.music, size: 12, color: Color(0xFFDB2777)),
-                SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Weekly Music Therapy: Mon, Wed, Fri (10:00 AM • 10 Mins)',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF9D174D)),
+                  // Audit Date & Peer Interaction details
+                  if (hasAudit) ...[
+                    Text(
+                      'Last audited: ${_formatDate(item.latestAuditDate)} (${item.auditCount} total records)',
+                      style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                    ),
+                    if (item.latestPeerInteractionLevel != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Peer Contact: ${item.latestPeerInteractionLevel!.label.split("(")[0].trim()}',
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.navy),
+                      ),
+                    ],
+                  ] else if (showAutoAudit) ...[
+                    const Text(
+                      'Auto-updated from Elder daily activities (No caregiver filing needed)',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF166534)),
+                    ),
+                    if (autoPeer != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Observed Engagement: $autoPeer • ${report.totalPeriodActivitiesCount} activities today',
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.navy),
+                      ),
+                    ],
+                  ] else ...[
+                    const Text(
+                      'Unassessed — No Caregiver Social Audit On File',
+                      style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: AppColors.muted),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+
+                  // Weekly Music Therapy & Emotional Wellness Schedule
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFDF2F8),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFCE7F3)),
+                    ),
+                    child: Row(
+                      children: const [
+                        Icon(LucideIcons.music, size: 12, color: Color(0xFFDB2777)),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Weekly Music Therapy: Mon, Wed, Fri (10:00 AM • 10 Mins)',
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF9D174D)),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 8),
+
+                  // Auto-Tracked Elder Activities Today by Morning / Afternoon / Night
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: hasTodayActivities ? const Color(0xFFF0FDF4) : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: hasTodayActivities ? const Color(0xFF86EFAC) : const Color(0xFFE2E8F0),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              hasTodayActivities ? LucideIcons.checkCircle2 : LucideIcons.sparkles,
+                              size: 13,
+                              color: hasTodayActivities ? const Color(0xFF16A34A) : AppColors.muted,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                hasTodayActivities
+                                    ? (isSinhala
+                                        ? 'අද දින ක්‍රියාකාරකම් (${report.totalPeriodActivitiesCount} Auto)'
+                                        : "Today's Elder Activities (${report.totalPeriodActivitiesCount} Auto-Logged)")
+                                    : (isSinhala
+                                        ? 'අද දින ක්‍රියාකාරකම් (Auto-Tracked)'
+                                        : "Today's Elder Activities (Auto-Tracked)"),
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: hasTodayActivities ? const Color(0xFF166534) : AppColors.navy,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        _buildPeriodActivityRow(
+                          emoji: '🌅',
+                          label: isSinhala ? 'උදේ' : 'Morning',
+                          items: morningItems,
+                          isSinhala: isSinhala,
+                        ),
+                        const SizedBox(height: 4),
+                        _buildPeriodActivityRow(
+                          emoji: '☀️',
+                          label: isSinhala ? 'දහවල්' : 'Afternoon',
+                          items: afternoonItems,
+                          isSinhala: isSinhala,
+                        ),
+                        const SizedBox(height: 4),
+                        _buildPeriodActivityRow(
+                          emoji: '🌙',
+                          label: isSinhala ? 'රාත්‍රී' : 'Night',
+                          items: nightItems,
+                          isSinhala: isSinhala,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
 
@@ -790,6 +914,84 @@ class _CaregiverSocialAuditDashboardPageState
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPeriodActivityRow({
+    required String emoji,
+    required String label,
+    required List<ElderPeriodActivityRecord> items,
+    required bool isSinhala,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 78,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          decoration: BoxDecoration(
+            color: items.isNotEmpty
+                ? const Color(0xFFDCFCE7)
+                : const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            '$emoji $label',
+            style: TextStyle(
+              fontSize: 9.8,
+              fontWeight: FontWeight.w700,
+              color: items.isNotEmpty ? const Color(0xFF166534) : AppColors.muted,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: items.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    isSinhala ? 'තවම නැත' : 'None yet',
+                    style: const TextStyle(fontSize: 9.8, color: AppColors.muted),
+                  ),
+                )
+              : Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: items.map((entry) {
+                    final dur = entry.durationSeconds > 0
+                        ? ' (${ElderActivityTelemetryService.formatDurationCompact(entry.durationSeconds)})'
+                        : '';
+                    final doneMark = entry.completed ? ' ✓' : '';
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: entry.completed
+                            ? const Color(0xFFDCFCE7)
+                            : const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: entry.completed
+                              ? const Color(0xFF86EFAC)
+                              : const Color(0xFFFCD34D),
+                        ),
+                      ),
+                      child: Text(
+                        '${entry.emoji} ${entry.label(isSinhala: isSinhala)}$dur$doneMark',
+                        style: TextStyle(
+                          fontSize: 9.6,
+                          fontWeight: FontWeight.w700,
+                          color: entry.completed
+                              ? const Color(0xFF166534)
+                              : const Color(0xFF92400E),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+        ),
+      ],
     );
   }
 

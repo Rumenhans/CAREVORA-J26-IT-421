@@ -23,6 +23,7 @@ import '../../../shared/widgets/carevora_avatar.dart';
 import '../../../shared/widgets/sinhala_virtual_keyboard.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/cognitive_assessment_service.dart';
+import '../application/social_audit_service.dart';
 import '../domain/cognitive_scoring.dart';
 import 'widgets/caregiver_weekly_cognitive_wellness_view.dart';
 
@@ -2130,6 +2131,18 @@ class _AssessmentSessionPageState extends ConsumerState<AssessmentSessionPage>
         payload: payload,
         token: token,
       );
+
+      if (isElder) {
+        unawaited(
+          ElderActivityTelemetryService.recordCompletedActivity(
+            residentId: residentId,
+            residentName: authState.userName ?? _resident?.name,
+            activityType: 'cognitive',
+            details: 'Memory & Mind Check',
+            token: token,
+          ),
+        );
+      }
 
       final bool isHighRisk =
           (result.riskLevel?.toLowerCase().contains('high') ?? false) ||

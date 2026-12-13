@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/services/tts_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../assessment/application/social_audit_service.dart';
+import '../../auth/application/auth_controller.dart';
 
 enum _ReadingLoungeTab { books, newspaper }
 
@@ -98,6 +100,7 @@ class _ElderReadingRoomPageState extends ConsumerState<ElderReadingRoomPage> {
   int _openPageIndex = 0;
   double _readerFontSize = 18.0;
   Set<String> _bookmarkedIds = <String>{};
+  Timer? _telemetryTimer;
 
   // Nullable fields for safe Flutter Web Hot Reload across active State instances.
   Set<String>? _completedBookIds;
@@ -609,6 +612,19 @@ class _ElderReadingRoomPageState extends ConsumerState<ElderReadingRoomPage> {
   void initState() {
     super.initState();
     _loadBookmarks();
+    ElderActivityTelemetryService.loadFromStorage();
+    _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final auth = ref.read(authProvider).state;
+      if (auth.isElder) {
+        ElderActivityTelemetryService.recordEngagedSeconds(
+          residentId: auth.residentId,
+          residentName: auth.userName,
+          activity: ElderActivityType.reading,
+          token: auth.token,
+        );
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final isSinhala = ref.read(languageProvider).isSinhala;
@@ -623,6 +639,8 @@ class _ElderReadingRoomPageState extends ConsumerState<ElderReadingRoomPage> {
 
   @override
   void dispose() {
+    _telemetryTimer?.cancel();
+    ElderActivityTelemetryService.flushToStorage();
     _discoverSearchController?.dispose();
     TtsService.instance.stop();
     super.dispose();

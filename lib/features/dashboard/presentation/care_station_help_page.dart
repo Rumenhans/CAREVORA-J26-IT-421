@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/services/url_launcher_service.dart';
 import '../../../shared/widgets/carevora_avatar.dart';
+import '../../assessment/application/social_audit_service.dart';
 import '../../auth/application/auth_controller.dart';
 
 class CallContactItem {
@@ -1461,6 +1462,16 @@ class _CareStationHelpPageState extends ConsumerState<CareStationHelpPage> {
                                 : (hasElderName
                                     ? 'Hello ${contact.name}, this is $elderLabel$homeSuffix. I need a little help — could you please call me or check in when you can?'
                                     : 'Hello ${contact.name}, I need a little help — could you please call me or check in when you can?');
+                            if (auth.isElder) {
+                              ElderActivityTelemetryService.recordSocialSignal(
+                                residentId: auth.residentId,
+                                residentName: auth.userName,
+                                callsDelta: 1,
+                                peerDelta:
+                                    contact.phoneOrExt.contains('Intercom') ? 1 : 0,
+                                token: auth.token,
+                              );
+                            }
                             UrlLauncherService.launchWhatsApp(wpNumber, msg);
                             _showLaunchToast(
                               isSi

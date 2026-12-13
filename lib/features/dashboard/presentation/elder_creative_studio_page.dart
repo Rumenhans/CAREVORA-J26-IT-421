@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/services/tts_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../assessment/application/social_audit_service.dart';
+import '../../auth/application/auth_controller.dart';
 
 enum _CreativeTab { painting, garden, lanternCraft, greetingCard }
 
@@ -128,6 +130,7 @@ class _ElderCreativeStudioPageState
   late AnimationController _ambientController;
   String? _toastMessage;
   Timer? _toastTimer;
+  Timer? _telemetryTimer;
 
   static const List<Color> _paletteColors = [
     Color(0xFFEC4899), // Rose Pink
@@ -169,6 +172,19 @@ class _ElderCreativeStudioPageState
     _cardMessageController.text =
         'මල් සුවඳ මෙන් ඔබේ දවස සතුටින්, සැනසීමෙන් සහ නිරෝගී සුවයෙන් පිරේවා!';
     _loadSavedCreativeState();
+    ElderActivityTelemetryService.loadFromStorage();
+    _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final auth = ref.read(authProvider).state;
+      if (auth.isElder) {
+        ElderActivityTelemetryService.recordEngagedSeconds(
+          residentId: auth.residentId,
+          residentName: auth.userName,
+          activity: ElderActivityType.creative,
+          token: auth.token,
+        );
+      }
+    });
   }
 
   Future<void> _loadSavedCreativeState() async {
@@ -228,6 +244,8 @@ class _ElderCreativeStudioPageState
 
   @override
   void dispose() {
+    _telemetryTimer?.cancel();
+    ElderActivityTelemetryService.flushToStorage();
     _toastTimer?.cancel();
     _ambientController.dispose();
     _cardTitleController.dispose();

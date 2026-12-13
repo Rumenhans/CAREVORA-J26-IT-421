@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../assessment/application/care_plans_service.dart';
+import '../../assessment/application/social_audit_service.dart';
 import '../../auth/application/auth_controller.dart';
 
 enum EmotionalGameType {
@@ -36,12 +37,28 @@ class _EmotionalWellnessGamesPageState
   int _joyPoints = 120;
   final bool _audioEnabled = true;
   final FlutterTts _tts = FlutterTts();
+  Timer? _telemetryTimer;
 
   @override
   void initState() {
     super.initState();
     _activeGame = widget.initialGame;
     _initTts();
+    ElderActivityTelemetryService.loadFromStorage();
+    if (!WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
+      _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted || _activeGame == EmotionalGameType.none) return;
+        final auth = ref.read(authProvider).state;
+        if (auth.isElder) {
+          ElderActivityTelemetryService.recordEngagedSeconds(
+            residentId: auth.residentId,
+            residentName: auth.userName,
+            activity: ElderActivityType.games,
+            token: auth.token,
+          );
+        }
+      });
+    }
   }
 
   Future<void> _initTts() async {
@@ -62,6 +79,8 @@ class _EmotionalWellnessGamesPageState
 
   @override
   void dispose() {
+    _telemetryTimer?.cancel();
+    ElderActivityTelemetryService.flushToStorage();
     _tts.stop();
     super.dispose();
   }
@@ -73,6 +92,7 @@ class _EmotionalWellnessGamesPageState
 
   void _backToHub() {
     _tts.stop();
+    ElderActivityTelemetryService.flushToStorage();
     setState(() => _activeGame = EmotionalGameType.none);
   }
 

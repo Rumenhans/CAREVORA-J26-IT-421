@@ -8,6 +8,8 @@ import '../../../../data/mock/mock_carevora_data.dart';
 import '../../../../data/models/carevora_models.dart';
 import '../../../../shared/widgets/carevora_avatar.dart';
 import '../../application/emotional_assessment_service.dart';
+import '../../application/social_audit_service.dart';
+import 'caregiver_social_audit_dialog.dart';
 
 /// Unique, data-driven Caregiver Weekly Emotional Wellness view
 /// presenting a 7-day trend chart, interactive daily overview strip,
@@ -19,6 +21,9 @@ class CaregiverWeeklyEmotionalWellnessView extends StatefulWidget {
   final bool isSinhala;
   final VoidCallback onBackToResidents;
   final String Function(String? iso) formatTimestamp;
+  final String? authToken;
+  final String? caregiverName;
+  final void Function(int residentId, SocialAuditRecord record)? onSocialAuditSaved;
   final Widget Function({
     required double questionnaireWellness,
     required double effWeightQ,
@@ -44,6 +49,9 @@ class CaregiverWeeklyEmotionalWellnessView extends StatefulWidget {
     required this.isSinhala,
     required this.onBackToResidents,
     required this.formatTimestamp,
+    this.authToken,
+    this.caregiverName,
+    this.onSocialAuditSaved,
     required this.buildMultimodalBreakdownBox,
   });
 
@@ -61,6 +69,258 @@ class _CaregiverWeeklyEmotionalWellnessViewState
   int? _selectedDayIndex; // 0..6 within active week
   bool _showAllWeekSessions = false;
   int? _selectedSlotFilter; // null = show all sessions for selected day, 0..2 = focus slot 1..3
+
+  Future<void> _handleMarkSocialParticipation({
+    required Map<String, dynamic> item,
+    required _ResidentOption activeResident,
+  }) async {
+    final bool isSinhala = widget.isSinhala;
+    final int backendResidentId = (item['residentId'] as num?)?.toInt() ??
+        int.tryParse(activeResident.residentId) ??
+        int.tryParse(widget.fallbackResident.id) ??
+        1;
+
+    Resident targetResident = widget.fallbackResident;
+    for (final r in widget.residents) {
+      if (int.tryParse(r.id) == backendResidentId ||
+          r.name.trim().toLowerCase() == activeResident.name.trim().toLowerCase()) {
+        targetResident = r;
+        break;
+      }
+    }
+
+    // Check Phase 4D Strict Opt-In Consent for SOCIAL_AUDIT before opening form
+    final consentStatus = await EmotionalAssessmentService.fetchConsentStatus(
+      residentId: backendResidentId,
+      scope: 'SOCIAL_AUDIT',
+      token: widget.authToken,
+    );
+
+    if (!mounted) return;
+    if (consentStatus['active'] != true) {
+      final stateStr = consentStatus['state']?.toString() ?? 'MISSING';
+      if (stateStr == 'UNREACHABLE' || stateStr == 'UNAVAILABLE') {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                isSinhala
+                    ? 'අනුමැතිය පරීක්ෂා කළ නොහැක (HTTP ${consentStatus['statusCode'] ?? 'N/A'})'
+                    : 'Could not verify resident consent status (HTTP ${consentStatus['statusCode'] ?? 'N/A'}).',
+              ),
+              backgroundColor: AppColors.riskHigh,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        return;
+      }
+
+      String selectedAuthBy = 'RESIDENT';
+      final guardianCtrl = TextEditingController();
+      final bool? granted = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (consentCtx) => StatefulBuilder(
+          builder: (cCtx, setConsentState) {
+            final isGuardian = selectedAuthBy != 'RESIDENT';
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+              title: Row(
+                children: [
+                  const Icon(LucideIcons.shieldCheck, color: AppColors.primary, size: 22),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isSinhala
+                          ? 'සමාජ විගණන අනුමැතිය අවශ්‍යයි'
+                          : 'Social Audit Opt-In Consent Required',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isSinhala
+                        ? '${activeResident.name} සඳහා සමාජීය සහභාගීත්ව දත්ත සටහන් කිරීමට සක්‍රීය අනුමැතියක් (Consent: $stateStr) අවශ්‍යයි.'
+                        : 'Active consent ($stateStr) is required before recording a caregiver social audit for ${activeResident.name}.',
+                    style: const TextStyle(fontSize: 13, color: AppColors.body),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedAuthBy,
+                    decoration: InputDecoration(
+                      labelText: isSinhala ? 'අනුමැතිය දුන්නේ' : 'Authorized By',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      isDense: true,
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'RESIDENT', child: Text('Resident')),
+                      DropdownMenuItem(value: 'LEGAL_GUARDIAN', child: Text('Legal Guardian')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) {
+                        setConsentState(() => selectedAuthBy = v);
+                      }
+                    },
+                  ),
+                  if (isGuardian) ...[
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: guardianCtrl,
+                      decoration: InputDecoration(
+                        labelText: isSinhala ? 'භාරකරුගේ නම' : 'Guardian Full Name',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        isDense: true,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(consentCtx, false),
+                  child: Text(isSinhala ? 'අවලංගු කරන්න' : 'Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    if (isGuardian && guardianCtrl.text.trim().isEmpty) return;
+                    Navigator.pop(consentCtx, true);
+                  },
+                  child: Text(isSinhala ? 'අනුමැතිය දී ඉදිරියට' : 'Grant Consent & Continue'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+      final guardianNameVal = guardianCtrl.text.trim();
+      guardianCtrl.dispose();
+
+      if (granted != true || !mounted) return;
+      final bool okConsent = await EmotionalAssessmentService.recordResidentConsent(
+        residentId: backendResidentId,
+        consentVersion: 'v1.0',
+        modalityScope: 'ALL',
+        authorizedBy: selectedAuthBy,
+        guardianName: selectedAuthBy != 'RESIDENT' ? guardianNameVal : null,
+        token: widget.authToken,
+      );
+      if (!mounted) return;
+      if (!okConsent) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                isSinhala ? 'අනුමැතිය සුරැකීම අසාර්ථක විය.' : 'Failed to save resident consent.',
+              ),
+              backgroundColor: AppColors.riskHigh,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        return;
+      }
+    }
+
+    if (!mounted) return;
+    await showDialog<SocialAuditRecord>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CaregiverSocialAuditDialog(
+        resident: targetResident,
+        backendResidentId: backendResidentId,
+        caregiverName: (widget.caregiverName != null && widget.caregiverName!.trim().isNotEmpty)
+            ? widget.caregiverName!.trim()
+            : 'Caregiver Staff',
+        authToken: widget.authToken,
+        onAuditSaved: (record) {
+          _applyCompletedSocialAuditToSession(
+            item: item,
+            residentId: backendResidentId,
+            record: record,
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _applyCompletedSocialAuditToSession({
+    required Map<String, dynamic> item,
+    required int residentId,
+    required SocialAuditRecord record,
+  }) async {
+    final bool isSinhala = widget.isSinhala;
+    final double qScore = (item['questionnaireWellness'] as num?)?.toDouble() ?? 0.0;
+    final int answeredCount = (item['answeredCount'] as num?)?.toInt() ?? 0;
+    final int totalQuestions = (item['totalQuestions'] as num?)?.toInt() ?? 10;
+    final bool hasFacialActivity = item['hasFacialActivity'] == true;
+    final double? facialScore = hasFacialActivity
+        ? (item['facialScore'] as num?)?.toDouble()
+        : null;
+    final bool hasVoiceSession = item['hasVoiceSession'] == true;
+    final double? voiceScore = hasVoiceSession
+        ? (item['voiceScore'] as num?)?.toDouble()
+        : null;
+
+    final fusion = EmotionalAssessmentService.computeMultimodalFusion(
+      questionnaireScore: qScore,
+      socialScore: record.socialScore,
+      facialScore: facialScore,
+      vocalScore: voiceScore,
+    );
+
+    final bool hasSocial = record.socialScore != null;
+    final bool all4Complete = (answeredCount >= totalQuestions) &&
+        hasSocial &&
+        hasFacialActivity &&
+        hasVoiceSession;
+
+    final updatedItem = Map<String, dynamic>.from(item);
+    updatedItem['hasSocialAudit'] = hasSocial;
+    if (record.socialScore != null) {
+      updatedItem['socialScore'] = record.socialScore;
+    }
+    updatedItem['socialAuditId'] = record.id;
+    updatedItem['wellnessScore'] = fusion.wellnessScore;
+    updatedItem['lonelinessRisk'] = fusion.lonelinessRisk;
+    updatedItem['riskTier'] = fusion.riskTier;
+    updatedItem['isHighRisk'] = fusion.lonelinessRisk >= 65.0;
+    updatedItem['effWeightQ'] = fusion.effWeightQ;
+    updatedItem['effWeightS'] = fusion.effWeightS;
+    updatedItem['effWeightF'] = fusion.effWeightF;
+    updatedItem['effWeightV'] = fusion.effWeightV;
+    updatedItem['activeModalityCount'] = fusion.activeModalityCount;
+    updatedItem['all4ModalitiesComplete'] = all4Complete;
+    updatedItem['formulaSummary'] = fusion.formulaSummary;
+    updatedItem['submitted'] = true;
+
+    await EmotionalAssessmentService.recordLiveElderAssessmentSummary(updatedItem);
+    widget.onSocialAuditSaved?.call(residentId, record);
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isSinhala
+                ? (all4Complete
+                    ? '✅ සමාජීය සහභාගීත්වය (${record.socialScore?.toStringAsFixed(1) ?? "0.0"}%) සුරැකුණා • ක්‍රම 4ම සම්පූර්ණයි — අවසන් ලකුණු: ${fusion.wellnessScore.toStringAsFixed(1)}%'
+                    : '✅ සමාජීය සහභාගීත්වය (${record.socialScore?.toStringAsFixed(1) ?? "0.0"}%) සුරැකුණා!')
+                : (all4Complete
+                    ? '✅ Social Audit (${record.socialScore?.toStringAsFixed(1) ?? "0.0"}%) saved • All 4 modalities complete — Final Wellness Score: ${fusion.wellnessScore.toStringAsFixed(1)}%'
+                    : '✅ Social Audit (${record.socialScore?.toStringAsFixed(1) ?? "0.0"}%) saved!'),
+          ),
+          backgroundColor: AppColors.riskLow,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
 
   @override
   void dispose() {
@@ -3298,6 +3558,17 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                               isRecorded: hasSocialAudit,
                               scoreValue: socialScore,
                               isSinhala: isSinhala,
+                              actionLabel: !hasSocialAudit
+                                  ? (isSinhala
+                                      ? 'සමාජීය සහභාගීත්වය සටහන් කරන්න'
+                                      : 'Mark Social Participation')
+                                  : null,
+                              onActionTap: !hasSocialAudit
+                                  ? () => _handleMarkSocialParticipation(
+                                        item: item,
+                                        activeResident: activeResident,
+                                      )
+                                  : null,
                             ),
                             const Divider(height: 1, color: Color(0xFFF1ECFD)),
                             _buildSessionModalityListRow(
@@ -3685,6 +3956,8 @@ class _CaregiverWeeklyEmotionalWellnessViewState
     required bool isRecorded,
     required double scoreValue,
     required bool isSinhala,
+    String? actionLabel,
+    VoidCallback? onActionTap,
   }) {
     final bool isStrong = scoreValue >= 60.0;
     final Color pillColor = isRecorded
@@ -3748,6 +4021,26 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                   subtitle,
                   style: const TextStyle(fontSize: 11.8, color: AppColors.body),
                 ),
+                if (actionLabel != null && onActionTap != null) ...[
+                  const SizedBox(height: 8),
+                  ElevatedButton.icon(
+                    onPressed: onActionTap,
+                    icon: const Icon(LucideIcons.clipboardCheck, size: 15),
+                    label: Text(
+                      actionLabel,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      elevation: 0,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 6),
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: 0.0, end: barTarget),
