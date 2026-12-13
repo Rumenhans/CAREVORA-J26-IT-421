@@ -45,72 +45,92 @@ class DashboardShell extends ConsumerWidget {
           ),
         ),
         body: ResponsiveBuilder(
-          mobile: (context) => Column(
+          // Keep the Stack -> Positioned.fill -> Column structure invariant
+          // across mobile, tablet, and desktop breakpoints so ShellRoute's
+          // child Navigator (and its GlobalKey) is never deactivated & reparented.
+          mobile: (context) => _buildResponsiveShellLayout(
+            context,
+            authState,
+            strings: strings,
+            location: location,
+            elderBellButton: elderBellButton,
+            isMobile: true,
+            isTablet: false,
+          ),
+          tablet: (context) => _buildResponsiveShellLayout(
+            context,
+            authState,
+            strings: strings,
+            location: location,
+            elderBellButton: elderBellButton,
+            isMobile: false,
+            isTablet: true,
+          ),
+          desktop: (context) => _buildResponsiveShellLayout(
+            context,
+            authState,
+            strings: strings,
+            location: location,
+            elderBellButton: elderBellButton,
+            isMobile: false,
+            isTablet: false,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResponsiveShellLayout(
+    BuildContext context,
+    AuthState authState, {
+    required AppStrings strings,
+    required String location,
+    Widget? elderBellButton,
+    required bool isMobile,
+    required bool isTablet,
+  }) {
+    final double sidebarWidth = isMobile ? 0.0 : (isTablet ? 80.0 : 265.0);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Main content area painted first so the sidebar's playful cottage
+        // hill edge always peeks cleanly on top across every page!
+        Positioned.fill(
+          left: sidebarWidth,
+          child: Column(
             children: [
               _buildTopBar(
                 context,
                 authState,
                 strings: strings,
-                isMobile: true,
+                isMobile: isMobile,
                 elderBellButton: elderBellButton,
               ),
               _buildContentWithBackdrop(child, location),
-              MobileBottomNav(
-                currentRoute: location,
-                isElder: authState.isElder,
-              ),
-            ],
-          ),
-          tablet: (context) => Row(
-            children: [
-              DesktopSidebar(currentRoute: location, isCollapsed: true),
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildTopBar(
-                       context,
-                       authState,
-                       strings: strings,
-                       isMobile: false,
-                       elderBellButton: elderBellButton,
-                     ),
-                    _buildContentWithBackdrop(child, location),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          desktop: (context) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Main content area painted first so the sidebar's playful cottage
-              // hill edge always peeks cleanly on top across every page!
-              Positioned.fill(
-                left: 265,
-                child: Column(
-                  children: [
-                    _buildTopBar(
-                      context,
-                      authState,
-                      strings: strings,
-                      isMobile: false,
-                      elderBellButton: elderBellButton,
-                    ),
-                    _buildContentWithBackdrop(child, location),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 265,
-                child: DesktopSidebar(currentRoute: location, isCollapsed: false),
-              ),
+              if (isMobile)
+                MobileBottomNav(
+                  currentRoute: location,
+                  isElder: authState.isElder,
+                )
+              else
+                const SizedBox.shrink(),
             ],
           ),
         ),
-      ),
+        if (!isMobile)
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: sidebarWidth,
+            child: DesktopSidebar(
+              currentRoute: location,
+              isCollapsed: isTablet,
+            ),
+          )
+        else
+          const SizedBox.shrink(),
+      ],
     );
   }
 
@@ -129,19 +149,19 @@ class DashboardShell extends ConsumerWidget {
         currentRoute.startsWith('/dashboard/medicine') ||
         currentRoute.startsWith('/dashboard/doctor');
 
-    if (hasOwnAnimation) {
-      return Expanded(child: content);
-    }
-
+    // Keep the Stack structure invariant across routes so ShellRoute's
+    // child Navigator (and its GlobalKey) is never deactivated & reparented.
     return Expanded(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: CarevoraAmbientBackdrop(),
-            ),
-          ),
+          hasOwnAnimation
+              ? const SizedBox.shrink()
+              : const Positioned.fill(
+                  child: IgnorePointer(
+                    child: CarevoraAmbientBackdrop(),
+                  ),
+                ),
           content,
         ],
       ),
@@ -247,114 +267,130 @@ class DashboardShell extends ConsumerWidget {
                 horizontal: isMobile ? 12 : 24,
                 vertical: isMobile ? 10 : 10,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-          if (isMobile) ...[
-            Builder(
-              builder: (ctx) => IconButton(
-                icon: const Icon(LucideIcons.menu, color: AppColors.navy, size: 22),
-                tooltip: 'Open Navigation Menu',
-                onPressed: () => Scaffold.of(ctx).openDrawer(),
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
-          Expanded(
-            child: Builder(
-              builder: (context) {
-                if (authState.isElder) {
-                  return const SizedBox.shrink();
-                }
-                final hour = DateTime.now().hour;
-                String timeGreetingSi = 'සුබ සවසක්';
-                String timeGreetingEn = 'Good evening';
-                if (hour < 12) {
-                  timeGreetingSi = 'සුබ උදෑසනක්';
-                  timeGreetingEn = 'Good morning';
-                } else if (hour < 16) {
-                  timeGreetingSi = 'සුබ දහවලක්';
-                  timeGreetingEn = 'Good afternoon';
-                } else if (hour < 21) {
-                  timeGreetingSi = 'සුබ සවසක්';
-                  timeGreetingEn = 'Good evening';
-                } else {
-                  timeGreetingSi = 'සුබ රාත්‍රියක්';
-                  timeGreetingEn = 'Good night';
-                }
-
-                final rawName = authState.userName ?? 'Kumara';
-                final displayName = strings.isSinhala ? _toSinhalaName(rawName) : rawName;
-                final honorificName = strings.isSinhala
-                    ? (displayName.contains('මහත්මිය') || displayName.contains('මහතා') ? displayName : '$displayName මහත්මිය')
-                    : rawName;
-                final elderGreeting = strings.isSinhala
-                    ? '$timeGreetingSi, $honorificName!'
-                    : '$timeGreetingEn, $rawName!';
-                final elderSubtitle = strings.isSinhala
-                    ? 'ඔබගේ සම්පූර්ණ දිනක් සඳහා අප සමග සිටියයුතු අපි සතුටුයි.'
-                    : 'We are with you for your mental health and wellness.';
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (authState.isElder && strings.isSinhala) ...[
-                          const Text('🌱', style: TextStyle(fontSize: 15)),
-                          const SizedBox(width: 5),
-                        ],
-                        Flexible(
-                          child: Text(
-                            authState.isElder ? elderGreeting : strings.welcomeBack,
-                            style: AppTextStyles.h4.copyWith(
-                              fontSize: isMobile ? 14 : 16,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final useCompactLang = isMobile || constraints.maxWidth < 740;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (isMobile) ...[
+                        Builder(
+                          builder: (ctx) => IconButton(
+                            icon: const Icon(LucideIcons.menu, color: AppColors.navy, size: 22),
+                            tooltip: 'Open Navigation Menu',
+                            onPressed: () => Scaffold.of(ctx).openDrawer(),
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        const Text('👋', style: TextStyle(fontSize: 15)),
+                        const SizedBox(width: 6),
                       ],
-                    ),
-                    if (!isMobile)
-                      Text(
-                        authState.isElder
-                            ? elderSubtitle
-                            : strings.residentsWellnessOverview,
-                        style: AppTextStyles.caption,
-                        overflow: TextOverflow.ellipsis,
+                      Expanded(
+                        child: Builder(
+                          builder: (context) {
+                            if (authState.isElder) {
+                              return const SizedBox.shrink();
+                            }
+                            final hour = DateTime.now().hour;
+                            String timeGreetingSi = 'සුබ සවසක්';
+                            String timeGreetingEn = 'Good evening';
+                            if (hour < 12) {
+                              timeGreetingSi = 'සුබ උදෑසනක්';
+                              timeGreetingEn = 'Good morning';
+                            } else if (hour < 16) {
+                              timeGreetingSi = 'සුබ දහවලක්';
+                              timeGreetingEn = 'Good afternoon';
+                            } else if (hour < 21) {
+                              timeGreetingSi = 'සුබ සවසක්';
+                              timeGreetingEn = 'Good evening';
+                            } else {
+                              timeGreetingSi = 'සුබ රාත්‍රියක්';
+                              timeGreetingEn = 'Good night';
+                            }
+
+                            final rawName = authState.userName ?? 'Kumara';
+                            final displayName = strings.isSinhala ? _toSinhalaName(rawName) : rawName;
+                            final honorificName = strings.isSinhala
+                                ? (displayName.contains('මහත්මිය') || displayName.contains('මහතා') ? displayName : '$displayName මහත්මිය')
+                                : rawName;
+                            final elderGreeting = strings.isSinhala
+                                ? '$timeGreetingSi, $honorificName!'
+                                : '$timeGreetingEn, $rawName!';
+                            final elderSubtitle = strings.isSinhala
+                                ? 'ඔබගේ සම්පූර්ණ දිනක් සඳහා අප සමග සිටියයුතු අපි සතුටුයි.'
+                                : 'We are with you for your mental health and wellness.';
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (authState.isElder && strings.isSinhala) ...[
+                                      const Text('🌱', style: TextStyle(fontSize: 15)),
+                                      const SizedBox(width: 5),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        authState.isElder ? elderGreeting : strings.welcomeBack,
+                                        style: AppTextStyles.h4.copyWith(
+                                          fontSize: isMobile ? 14 : 16,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    const Text('👋', style: TextStyle(fontSize: 15)),
+                                  ],
+                                ),
+                                if (!isMobile)
+                                  Text(
+                                    authState.isElder
+                                        ? elderSubtitle
+                                        : strings.residentsWellnessOverview,
+                                    style: AppTextStyles.caption,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Accessible Language Switcher (English / සිංහල)
-              LanguageSelectorButton(compact: isMobile),
-              const SizedBox(width: 10),
-              // Live Date and Time Chip
-              if (!isMobile) _LiveDateTimeChip(isSinhala: strings.isSinhala),
-              if (!isMobile) const SizedBox(width: 10),
-              // Bell Notification Icon with Live Real Badge (Elder gets live game invites; Staff gets real clinical alert count)
-              if (authState.isElder && elderBellButton != null)
-                elderBellButton
-              else
-                _StaffAlertsBellButton(
-                  authState: authState,
-                  isMobile: isMobile,
-                ),
-            ],
-          ),
-        ],
-      ),
+                      const SizedBox(width: 8),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isMobile
+                              ? constraints.maxWidth * 0.55
+                              : constraints.maxWidth * 0.65,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Accessible Language Switcher (English / සිංහල)
+                              LanguageSelectorButton(compact: useCompactLang),
+                              const SizedBox(width: 10),
+                              // Live Date and Time Chip
+                              if (!isMobile) _LiveDateTimeChip(isSinhala: strings.isSinhala),
+                              if (!isMobile) const SizedBox(width: 10),
+                              // Bell Notification Icon with Live Real Badge (Elder gets live game invites; Staff gets real clinical alert count)
+                              if (authState.isElder && elderBellButton != null)
+                                elderBellButton
+                              else
+                                _StaffAlertsBellButton(
+                                  authState: authState,
+                                  isMobile: isMobile,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ],
         ),

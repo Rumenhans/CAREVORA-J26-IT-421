@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../../core/services/tts_service.dart';
+import '../../assessment/application/social_audit_service.dart';
+import '../../auth/application/auth_controller.dart';
 
 /// Interactive Elder Meal Logging & Experience Page
 /// Pixel-matched with the Carevora Storybook Elder-Care Design.
@@ -39,6 +42,7 @@ class _ElderMealExperiencePageState extends ConsumerState<ElderMealExperiencePag
 
   // Waveform animation controller for mic button
   late AnimationController _waveController;
+  Timer? _telemetryTimer;
 
   @override
   void initState() {
@@ -49,6 +53,19 @@ class _ElderMealExperiencePageState extends ConsumerState<ElderMealExperiencePag
     )..repeat(reverse: true);
 
     _initSpeech();
+    ElderActivityTelemetryService.loadFromStorage();
+    _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final auth = ref.read(authProvider).state;
+      if (auth.isElder) {
+        ElderActivityTelemetryService.recordEngagedSeconds(
+          residentId: auth.residentId,
+          residentName: auth.userName,
+          activity: ElderActivityType.meal,
+          token: auth.token,
+        );
+      }
+    });
 
     // Welcome voice guidance for elderly user
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -79,6 +96,8 @@ class _ElderMealExperiencePageState extends ConsumerState<ElderMealExperiencePag
 
   @override
   void dispose() {
+    _telemetryTimer?.cancel();
+    ElderActivityTelemetryService.flushToStorage();
     _waveController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -266,6 +285,25 @@ class _ElderMealExperiencePageState extends ConsumerState<ElderMealExperiencePag
   }
 
   void _saveMealExperience() async {
+    final auth = ref.read(authProvider).state;
+    if (auth.isElder) {
+      await ElderActivityTelemetryService.recordEngagedSeconds(
+        residentId: auth.residentId,
+        residentName: auth.userName,
+        activity: ElderActivityType.meal,
+        seconds: 11,
+        token: auth.token,
+      );
+      await ElderActivityTelemetryService.recordSocialSignal(
+        residentId: auth.residentId,
+        residentName: auth.userName,
+        peerDelta: _selectedCompany == 'friends' ? 1 : 0,
+        mealCompany: _selectedCompany,
+        token: auth.token,
+      );
+      await ElderActivityTelemetryService.flushToStorage();
+      if (!mounted) return;
+    }
     _speak('ඔබගේ ආහාර තොරතුරු සාර්ථකව සුරැකුණා. ඔබට නිරෝගී සුවය ප්‍රාර්ථනා කරනවා!');
 
     await showDialog(

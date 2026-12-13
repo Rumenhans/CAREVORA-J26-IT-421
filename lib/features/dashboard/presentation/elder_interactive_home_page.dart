@@ -9,6 +9,7 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/localization/sinhala_name_transliterator.dart';
 import '../../../core/services/tts_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../assessment/application/social_audit_service.dart';
 import '../../auth/application/auth_controller.dart';
 
 enum DayPeriod { morning, afternoon, evening, night }
@@ -930,6 +931,19 @@ class _ElderInteractiveHomePageState
       onTap: () {
         setState(() => _routineMealDone = true);
         _saveRoutinePrefs();
+        final auth = ref.read(authProvider).state;
+        if (auth.isElder) {
+          unawaited(
+            ElderActivityTelemetryService.recordCompletedActivity(
+              residentId: auth.residentId,
+              residentName: auth.userName,
+              activityType: 'meal',
+              details: mealTitle,
+              secondsDelta: 11,
+              token: auth.token,
+            ),
+          );
+        }
         _speak(
           isSinhala
               ? 'අද දින ආහාර සටහන විවෘත කරමු.'
@@ -953,6 +967,18 @@ class _ElderInteractiveHomePageState
       onTap: () {
         setState(() => _routineRestDone = !_routineRestDone);
         _saveRoutinePrefs();
+        final auth = ref.read(authProvider).state;
+        if (auth.isElder && _routineRestDone) {
+          unawaited(
+            ElderActivityTelemetryService.recordCompletedActivity(
+              residentId: auth.residentId,
+              residentName: auth.userName,
+              activityType: 'rest',
+              details: restTitle,
+              token: auth.token,
+            ),
+          );
+        }
         _speak(
           _routineRestDone
               ? (isSinhala
@@ -1133,6 +1159,18 @@ class _ElderInteractiveHomePageState
               }
             });
             _saveRoutinePrefs();
+            final auth = ref.read(authProvider).state;
+            if (auth.isElder) {
+              unawaited(
+                ElderActivityTelemetryService.recordCompletedActivity(
+                  residentId: auth.residentId,
+                  residentName: auth.userName,
+                  activityType: 'hydration',
+                  details: 'Water & Hydration ($_waterGlassesCount/$_waterGoal)',
+                  token: auth.token,
+                ),
+              );
+            }
             _speak(
               isSinhala
                   ? 'අපූරුයි! ඔබ අද ජල වීදුරු $_waterGlassesCount ක් පානය කර ඇත.'

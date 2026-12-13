@@ -685,6 +685,7 @@ class EmotionalAssessmentService {
       'effWeightF': fusion.effWeightF,
       'effWeightV': fusion.effWeightV,
       'activeModalityCount': fusion.activeModalityCount,
+      'all4ModalitiesComplete': hasFacial && hasVoice && socialScore != null,
       'formulaSummary': fusion.formulaSummary,
       'submitted': true,
       'negativeReasons': rawReasons,
@@ -778,6 +779,14 @@ class EmotionalAssessmentService {
       for (final bItem in backendSummaries) {
         final bId = bItem['backendAssessmentId']?.toString();
         if (bId != null && localBackendIds.contains(bId)) {
+          if (bItem['hasSocialAudit'] == true) {
+            final idx = merged.indexWhere(
+              (item) => item['backendAssessmentId']?.toString() == bId,
+            );
+            if (idx != -1 && merged[idx]['hasSocialAudit'] != true) {
+              merged[idx] = bItem;
+            }
+          }
           continue;
         }
         // Avoid keeping an unsubmitted live preview duplicate for an already submitted record

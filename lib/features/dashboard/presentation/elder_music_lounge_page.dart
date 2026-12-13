@@ -9,6 +9,8 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/services/elder_music_player_service.dart';
 import '../../../core/services/tts_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../assessment/application/social_audit_service.dart';
+import '../../auth/application/auth_controller.dart';
 
 enum _ArtistCategory {
   nandaMalini,
@@ -875,6 +877,7 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
 
   Set<String>? _favoriteSongIds;
   Set<String> get _safeFavorites => _favoriteSongIds ?? const <String>{};
+  Timer? _telemetryTimer;
 
   @override
   void initState() {
@@ -884,6 +887,19 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
       duration: const Duration(seconds: 9),
     );
     _loadPrefs();
+    ElderActivityTelemetryService.loadFromStorage();
+    _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_isPlaying || _isPaused || _isBuffering) return;
+      final auth = ref.read(authProvider).state;
+      if (auth.isElder) {
+        ElderActivityTelemetryService.recordEngagedSeconds(
+          residentId: auth.residentId,
+          residentName: auth.userName,
+          activity: ElderActivityType.music,
+          token: auth.token,
+        );
+      }
+    });
   }
 
   Future<void> _loadPrefs() async {
@@ -912,6 +928,8 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
 
   @override
   void dispose() {
+    _telemetryTimer?.cancel();
+    ElderActivityTelemetryService.flushToStorage();
     _player.stop();
     TtsService.instance.stop();
     _discController.dispose();
@@ -979,6 +997,7 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
       onProgress: (pos, dur) {
         if (!mounted || _currentSong?.id != song.id) return;
         setState(() {
+          _isBuffering = false;
           _positionSeconds = pos;
           _durationSeconds = dur;
         });
@@ -1032,6 +1051,7 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
 
     if (_isPlaying) {
       _player.pause();
+      ElderActivityTelemetryService.flushToStorage();
       _discController.stop();
       setState(() {
         _isPlaying = false;
@@ -1052,6 +1072,7 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
 
   void _stopPlayback(bool isSinhala) {
     _player.stop();
+    ElderActivityTelemetryService.flushToStorage();
     _discController.stop();
     _discController.reset();
     setState(() {
@@ -1284,31 +1305,34 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
                 ),
               ),
               const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isSinhala
-                        ? '🎵 සන්සුන් සිංහල ගීත මැදිරිය'
-                        : '🎵 Classic Sinhala Music Lounge',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+              Flexible(
+                fit: FlexFit.loose,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isSinhala
+                          ? '🎵 සන්සුන් සිංහල ගීත මැදිරිය'
+                          : '🎵 Classic Sinhala Music Lounge',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isSinhala
-                        ? 'නන්දා මාලිනී • අමරදේව • වික්ටර් රත්නායක — කැමති සම්පූර්ණ ගීත අසන්න, ඕනෑම විටෙක නවත්වන්න'
-                        : 'Nanda Malini • Amaradeva • Victor Ratnayake — Play full classics or stop anytime',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: Colors.white.withValues(alpha: 0.90),
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 4),
+                    Text(
+                      isSinhala
+                          ? 'නන්දා මාලිනී • අමරදේව • වික්ටර් රත්නායක — කැමති සම්පූර්ණ ගීත අසන්න, ඕනෑම විටෙක නවත්වන්න'
+                          : 'Nanda Malini • Amaradeva • Victor Ratnayake — Play full classics or stop anytime',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: Colors.white.withValues(alpha: 0.90),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -1926,82 +1950,110 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
   }
 
   Widget _buildIdleWelcomeBanner(bool isSinhala) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    final badge = Container(
+      width: 76,
+      height: 76,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.15),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+      ),
+      child: const Center(
+        child: Text('🎧', style: TextStyle(fontSize: 34)),
+      ),
+    );
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 76,
-          height: 76,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-          ),
-          child: const Center(
-            child: Text('🎧', style: TextStyle(fontSize: 34)),
+        Text(
+          isSinhala
+              ? 'ඔබ කැමති සිංහල සම්භාව්‍ය ගීතයක් තෝරන්න'
+              : 'Choose Any Classic Song Below to Begin',
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
           ),
         ),
-        const SizedBox(width: 18),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 6),
+        Text(
+          isSinhala
+              ? 'පහතින් නන්දා මාලිනී, අමරදේව, වික්ටර් රත්නායක හෝ සුනිල් එදිරිසිංහ ගීතයක් මත ඔබන්න. සම්පූර්ණ ගීතයම වාදනය වේ — මඟදී අකමැති නම් ඕනෑම මොහොතක "නවත්වන්න" ඔබන්න.'
+              : 'Tap any song by Nanda Malini, Amaradeva, or Victor Ratnayake to hear the complete track, and pause or stop anytime.',
+          style: TextStyle(
+            fontSize: 14.5,
+            height: 1.45,
+            color: Colors.white.withValues(alpha: 0.90),
+          ),
+        ),
+      ],
+    );
+    final cta = Material(
+      color: const Color(0xFFFDE68A),
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: () => _playSong(_songsCatalog.first, isSinhala),
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                isSinhala
-                    ? 'ඔබ කැමති සිංහල සම්භාව්‍ය ගීතයක් තෝරන්න'
-                    : 'Choose Any Classic Song Below to Begin',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                ),
+              const Icon(
+                LucideIcons.play,
+                color: Color(0xFF312E81),
+                size: 20,
               ),
-              const SizedBox(height: 6),
-              Text(
-                isSinhala
-                    ? 'පහතින් නන්දා මාලිනී, අමරදේව, වික්ටර් රත්නායක හෝ සුනිල් එදිරිසිංහ ගීතයක් මත ඔබන්න. සම්පූර්ණ ගීතයම වාදනය වේ — මඟදී අකමැති නම් ඕනෑම මොහොතක "නවත්වන්න" ඔබන්න.'
-                    : 'Tap any song by Nanda Malini, Amaradeva, or Victor Ratnayake to hear the complete track, and pause or stop anytime.',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  height: 1.45,
-                  color: Colors.white.withValues(alpha: 0.90),
+              const SizedBox(width: 8),
+              Flexible(
+                fit: FlexFit.loose,
+                child: Text(
+                  isSinhala ? 'පළමු ගීතය අහන්න' : 'Play First Song',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF312E81),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 14),
-        Material(
-          color: const Color(0xFFFDE68A),
-          borderRadius: BorderRadius.circular(24),
-          child: InkWell(
-            onTap: () => _playSong(_songsCatalog.first, isSinhala),
-            borderRadius: BorderRadius.circular(24),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 600) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Icon(
-                    LucideIcons.play,
-                    color: Color(0xFF312E81),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    isSinhala ? 'පළමු ගීතය අහන්න' : 'Play First Song',
-                    style: const TextStyle(
-                      color: Color(0xFF312E81),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
+                  badge,
+                  const SizedBox(width: 14),
+                  Expanded(child: info),
                 ],
               ),
-            ),
-          ),
-        ),
-      ],
+              const SizedBox(height: 14),
+              cta,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            badge,
+            const SizedBox(width: 18),
+            Expanded(child: info),
+            const SizedBox(width: 14),
+            cta,
+          ],
+        );
+      },
     );
   }
 
@@ -2554,24 +2606,29 @@ class _ElderMusicLoungePageState extends ConsumerState<ElderMusicLoungePage>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: grad[0].withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '⏱ ${song.durationLabel} • ${isSinhala ? song.moodSi : song.moodEn}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: grad[0],
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: grad[0].withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '⏱ ${song.durationLabel} • ${isSinhala ? song.moodSi : song.moodEn}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: grad[0],
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   if (isSongPlaying || isSongPaused)
                     Row(
                       mainAxisSize: MainAxisSize.min,

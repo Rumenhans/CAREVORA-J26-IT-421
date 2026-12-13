@@ -291,7 +291,9 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
       }
     });
     EmotionalAssessmentService.liveElderSummariesNotifier.addListener(_onEmotionalSummariesChanged);
-    _fetchAllAnalytics();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchAllAnalytics();
+    });
   }
 
   @override
@@ -323,7 +325,7 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
       } catch (_) {}
     }
 
-    if (mounted) {
+    if (mounted && (!_isLoading || _errorMessage != null)) {
       setState(() {
         _isLoading = true;
         _errorMessage = null;

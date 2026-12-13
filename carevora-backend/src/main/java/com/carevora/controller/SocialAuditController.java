@@ -1,6 +1,7 @@
 package com.carevora.controller;
 
 import com.carevora.dto.ApiResponse;
+import com.carevora.dto.socialaudit.ResidentDailyActivitiesResponse;
 import com.carevora.dto.socialaudit.SocialAuditRequest;
 import com.carevora.dto.socialaudit.SocialAuditResponse;
 import com.carevora.security.ResidentAccessControlService;
@@ -9,11 +10,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -70,5 +73,32 @@ public class SocialAuditController {
     ) {
         accessControlService.assertCanAccessResident(residentId);
         return ResponseEntity.ok(socialAuditService.getAuditById(residentId, auditId));
+    }
+
+    @GetMapping("/elder-activities")
+    @Operation(summary = "Retrieve auto-tracked Elder daily activities by morning, afternoon, and night for a resident")
+    public ResponseEntity<ApiResponse<ResidentDailyActivitiesResponse>> getResidentElderActivities(
+            @PathVariable Long residentId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            Authentication authentication
+    ) {
+        accessControlService.assertCanAccessResident(residentId);
+        String email = authentication != null ? authentication.getName() : null;
+        return ResponseEntity.ok(socialAuditService.getDailyElderActivitiesForResident(residentId, date, email));
+    }
+
+    @GetMapping("/elder-activities/history")
+    @Operation(summary = "Retrieve auto-tracked Elder activities across recent days up to target date")
+    public ResponseEntity<ApiResponse<List<ResidentDailyActivitiesResponse>>> getResidentElderActivitiesHistory(
+            @PathVariable Long residentId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            Authentication authentication
+    ) {
+        accessControlService.assertCanAccessResident(residentId);
+        String email = authentication != null ? authentication.getName() : null;
+        return ResponseEntity.ok(
+                socialAuditService.getElderActivitiesHistoryForResident(residentId, startDate, endDate, email)
+        );
     }
 }

@@ -1,13 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/localization/app_language.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../data/models/carevora_models.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/social_audit_service.dart';
-import 'widgets/caregiver_social_audit_dialog.dart';
+import 'widgets/elder_activity_history_dialog.dart';
 
 String _formatAuditDate(DateTime dt, {bool fullMonth = false}) {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -52,6 +54,7 @@ class _ResidentSocialAuditDetailPageState
   @override
   void initState() {
     super.initState();
+    ElderActivityTelemetryService.loadFromStorage(force: true);
     _loadResidentAuditDetails();
   }
 
@@ -61,8 +64,13 @@ class _ResidentSocialAuditDetailPageState
       _errorMessage = null;
     });
 
-    final authState = ref.read(authProvider).state;
-    final token = authState.token;
+    var token = ref.read(authProvider).state.token;
+    if (token == null || token.isEmpty) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        token = prefs.getString('carevora_token');
+      } catch (_) {}
+    }
     final parsedId = int.tryParse(widget.residentId) ?? 1;
 
     try {
@@ -115,6 +123,13 @@ class _ResidentSocialAuditDetailPageState
           _isLoading = false;
         });
       }
+      unawaited(
+        ElderActivityTelemetryService.syncResidentActivitiesFromBackend(
+          residentId: parsedId,
+          residentName: matched.name,
+          token: token,
+        ),
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -130,52 +145,23 @@ class _ResidentSocialAuditDetailPageState
     if (authState.isElder) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Only authorized caregivers and staff can record social audits.'),
+          content: Text('Only authorized caregivers and staff can view elder activity audits.'),
           backgroundColor: AppColors.riskHigh,
         ),
       );
       return;
     }
 
-    final residentObj = Resident(
-      id: widget.residentId,
-      name: _residentSummary?.name ?? 'Resident #${widget.residentId}',
-      roomNo: _residentSummary?.roomNumber ?? '101',
-      age: _residentSummary?.age ?? 75,
-      gender: 'Resident',
-      lastAssessmentDate: _latestAudit != null
-          ? _formatAuditDate(_latestAudit!.auditDate)
-          : 'Awaiting Audit',
-      cognitiveScore: 0.70,
-      cognitiveTrend: 0.0,
-      emotionalScore: 0.75,
-      emotionalTrend: 0.0,
-      metabolicScore: 0.70,
-      metabolicTrend: 0.0,
-      overallIndex: 0.72,
-      overallTrend: 0.0,
-      socialScore: _latestAudit?.socialScore,
-    );
-
-    showDialog<SocialAuditRecord>(
+    final isSinhala = ref.read(languageProvider).isSinhala;
+    showDialog<void>(
       context: context,
-      barrierDismissible: false,
-      builder: (ctx) => CaregiverSocialAuditDialog(
-        resident: residentObj,
-        backendResidentId: int.tryParse(widget.residentId) ?? 1,
+      builder: (ctx) => ElderActivityHistoryDialog(
+        residentId: int.tryParse(widget.residentId) ?? 1,
+        residentName: _residentSummary?.name ?? 'Resident #${widget.residentId}',
+        roomNumber: _residentSummary?.roomNumber ?? '101',
         caregiverName: authState.userName ?? 'Caregiver Specialist',
         authToken: authState.token,
-        onAuditSaved: (savedRecord) {
-          _loadResidentAuditDetails();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Caregiver Social Audit recorded for ${residentObj.name}! (Score: ${savedRecord.socialScore != null ? "${savedRecord.socialScore!.toStringAsFixed(1)}%" : "Unassessed"})',
-              ),
-              backgroundColor: const Color(0xFF166534),
-            ),
-          );
-        },
+        isSinhala: isSinhala,
       ),
     );
   }
@@ -204,6 +190,8 @@ class _ResidentSocialAuditDetailPageState
                             _buildResidentProfileBanner(),
                             const SizedBox(height: 20),
                             _buildActionHeader(),
+                            const SizedBox(height: 16),
+                            _buildElderActivitiesCard(),
                             const SizedBox(height: 20),
                             if (_latestAudit != null) ...[
                               _buildLatestAuditBreakdown(),
@@ -435,6 +423,221 @@ class _ResidentSocialAuditDetailPageState
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildElderActivitiesCard() {
+    final parsedId = int.tryParse(widget.residentId);
+    final resName = _residentSummary?.name;
+    final isSinhala = ref.watch(languageProvider).isSinhala;
+
+    return ValueListenableBuilder<int>(
+      valueListenable: ElderActivityTelemetryService.telemetryVersion,
+      builder: (context, _, _) {
+        final report = ElderActivityTelemetryService.getReportForResidentSync(
+          residentId: parsedId,
+          residentName: resName,
+        );
+        final completed = report.completedActivities;
+        final morningItems = report.activitiesForPeriod('morning');
+        final afternoonItems = report.activitiesForPeriod('afternoon');
+        final nightItems = report.activitiesForPeriod('night');
+        final hasAny = report.hasAnyActivityToday;
+        final autoScore = ElderActivityTelemetryService.computeAutoSocialScore(report);
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: hasAny ? const Color(0xFF86EFAC) : AppColors.border,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Icon(
+                          LucideIcons.sparkles,
+                          size: 18,
+                          color: hasAny ? const Color(0xFF16A34A) : AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isSinhala
+                                ? 'අද දින ක්‍රියාකාරකම් (උදේ / දහවල් / රාත්‍රී - Auto)'
+                                : "Today's Elder Daily Activities (Morning / Afternoon / Night — Auto)",
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.navy),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: hasAny ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      autoScore != null
+                          ? '${report.totalPeriodActivitiesCount} Activities • ${autoScore.toStringAsFixed(1)}%'
+                          : '${completed.length}/${report.totalTrackedTypes} Completed',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                        color: hasAny ? const Color(0xFF166534) : AppColors.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _buildDetailPeriodSlot('🌅', isSinhala ? 'උදේ (Morning)' : 'Morning (6 AM – 12 PM)', morningItems, isSinhala),
+              const SizedBox(height: 8),
+              _buildDetailPeriodSlot('☀️', isSinhala ? 'දහවල් (Afternoon)' : 'Afternoon (12 PM – 5 PM)', afternoonItems, isSinhala),
+              const SizedBox(height: 8),
+              _buildDetailPeriodSlot('🌙', isSinhala ? 'රාත්‍රී (Night)' : 'Night / Evening (5 PM – 12 AM)', nightItems, isSinhala),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: ElderActivityType.values.map((t) {
+                  final entry = report.entries[t] ?? ElderActivityEntry(type: t);
+                  final done = entry.isCompleted;
+                  final parts = <String>[
+                    if (entry.morningSeconds > 0)
+                      'Morning ${ElderActivityTelemetryService.formatDurationCompact(entry.morningSeconds)}',
+                    if (entry.afternoonSeconds > 0)
+                      'Afternoon ${ElderActivityTelemetryService.formatDurationCompact(entry.afternoonSeconds)}',
+                    if (entry.nightSeconds > 0)
+                      'Night ${ElderActivityTelemetryService.formatDurationCompact(entry.nightSeconds)}',
+                  ];
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: done
+                          ? const Color(0xFFF0FDF4)
+                          : (entry.totalSeconds > 0 ? const Color(0xFFFFFBEB) : AppColors.surfaceSecondary),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: done
+                            ? const Color(0xFF86EFAC)
+                            : (entry.totalSeconds > 0 ? const Color(0xFFFCD34D) : AppColors.border),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(t.emoji, style: const TextStyle(fontSize: 15)),
+                        const SizedBox(width: 7),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              done ? '${t.labelEn} ✅' : t.labelEn,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: done ? const Color(0xFF166534) : AppColors.navy,
+                              ),
+                            ),
+                            Text(
+                              parts.isNotEmpty
+                                  ? parts.join(' • ')
+                                  : 'Not recorded today',
+                              style: const TextStyle(fontSize: 10.5, color: AppColors.muted),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailPeriodSlot(
+    String emoji,
+    String title,
+    List<ElderPeriodActivityRecord> items,
+    bool isSinhala,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: items.isNotEmpty ? const Color(0xFFF0FDF4) : AppColors.surfaceSecondary,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: items.isNotEmpty ? const Color(0xFF86EFAC) : AppColors.border,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 190,
+            child: Text(
+              '$emoji $title',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: items.isNotEmpty ? const Color(0xFF166534) : AppColors.navy,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: items.isEmpty
+                ? Text(
+                    isSinhala ? 'මෙම කාලය තුළ ක්‍රියාකාරකම් සටහන් නැත' : 'No activities recorded in this slot',
+                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  )
+                : Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: items.map((item) {
+                      final dur = item.durationSeconds > 0
+                          ? ' (${ElderActivityTelemetryService.formatDurationCompact(item.durationSeconds)})'
+                          : '';
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: item.completed ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: item.completed ? const Color(0xFF86EFAC) : const Color(0xFFFCD34D),
+                          ),
+                        ),
+                        child: Text(
+                          '${item.emoji} ${item.label(isSinhala: isSinhala)}$dur${item.completed ? " ✓" : ""}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: item.completed ? const Color(0xFF166534) : const Color(0xFF92400E),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../core/config/app_config.dart';
+import 'social_audit_service.dart';
 
 /// Represents a single completed memory game session record.
 class MemoryGameSessionRecord {
@@ -265,7 +267,20 @@ class MemoryGameService {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       final json = jsonDecode(res.body);
       if (json['success'] == true && json['data'] != null) {
-        return MemoryGameSessionRecord.fromJson(json['data'] as Map<String, dynamic>);
+        final record = MemoryGameSessionRecord.fromJson(json['data'] as Map<String, dynamic>);
+        if (client == null) {
+          unawaited(
+            ElderActivityTelemetryService.recordCompletedActivity(
+              residentId: residentId,
+              residentName: record.residentName,
+              activityType: 'games',
+              details: 'Memory Game (${gameType.toUpperCase()})',
+              secondsDelta: 11,
+              token: token,
+            ),
+          );
+        }
+        return record;
       }
       throw Exception(json['message'] ?? 'Failed to parse game session response');
     } else {

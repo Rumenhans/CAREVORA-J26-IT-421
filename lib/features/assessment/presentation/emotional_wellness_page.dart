@@ -7821,6 +7821,18 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       _stopActiveCaptureBeforeExit();
       ElderAssessmentNavigationGuard.markCompletedAndUnlock();
 
+      if (isElder) {
+        unawaited(
+          ElderActivityTelemetryService.recordCompletedActivity(
+            residentId: residentId,
+            residentName: ref.read(authProvider).state.userName ?? _currentResident.name,
+            activityType: 'emotional',
+            details: 'Emotional Wellness Check-in',
+            token: token,
+          ),
+        );
+      }
+
       setState(() {
         _lonelinessScore = calculatedRisk.round();
         if (_latestSocialAudit != null && _latestSocialAudit!.socialScore != null) {
@@ -10434,6 +10446,16 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         isSinhala: isSinhala,
         onBackToResidents: () => context.go('/dashboard/residents'),
         formatTimestamp: _formatAssessmentTimestamp,
+        authToken: authState.state.token,
+        caregiverName: authState.state.userName,
+        onSocialAuditSaved: (residentId, record) {
+          if (!mounted) return;
+          setState(() {
+            if (_resolveBackendResidentId() == residentId) {
+              _latestSocialAudit = record;
+            }
+          });
+        },
         buildMultimodalBreakdownBox: _buildMultimodalBreakdownBox,
       );
     }

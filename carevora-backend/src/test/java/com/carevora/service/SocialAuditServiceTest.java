@@ -1,13 +1,19 @@
 package com.carevora.service;
 
 import com.carevora.dto.ApiResponse;
+import com.carevora.dto.socialaudit.ElderActivityRecordRequest;
+import com.carevora.dto.socialaudit.ResidentDailyActivitiesResponse;
 import com.carevora.dto.socialaudit.SocialAuditRequest;
 import com.carevora.dto.socialaudit.SocialAuditResponse;
 import com.carevora.entity.*;
 import com.carevora.enums.*;
 import com.carevora.exception.BadRequestException;
 import com.carevora.exception.ResourceNotFoundException;
+import com.carevora.repository.AssessmentRepository;
 import com.carevora.repository.CaregiverRepository;
+import com.carevora.repository.CognitiveAssessmentRepository;
+import com.carevora.repository.ElderDailyActivityRepository;
+import com.carevora.repository.MemoryGameSessionRepository;
 import com.carevora.repository.ResidentRepository;
 import com.carevora.repository.SocialAuditRepository;
 import com.carevora.repository.UserRepository;
@@ -21,6 +27,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -270,5 +277,139 @@ class SocialAuditServiceTest {
         assertTrue(res.isSuccess());
         assertNull(res.getData());
         assertTrue(res.getMessage().contains("No caregiver social audit"));
+    }
+
+    @Test
+    @DisplayName("Records Elder daily activity and aggregates Morning/Afternoon/Night slots automatically")
+    void recordAndFetchDailyElderActivities_groupsMorningAfternoonNight() {
+        ElderDailyActivityRepository activityRepo = mock(ElderDailyActivityRepository.class);
+        AssessmentRepository assessmentRepo = mock(AssessmentRepository.class);
+        CognitiveAssessmentRepository cogRepo = mock(CognitiveAssessmentRepository.class);
+        MemoryGameSessionRepository gameRepo = mock(MemoryGameSessionRepository.class);
+        socialAuditService.setElderDailyActivityRepository(activityRepo);
+        socialAuditService.setAssessmentRepository(assessmentRepo);
+        socialAuditService.setCognitiveAssessmentRepository(cogRepo);
+        socialAuditService.setMemoryGameSessionRepository(gameRepo);
+
+        LocalDate today = LocalDate.now();
+        User elderUser = User.builder()
+                .id(10L)
+                .email("elderly@carevora.com")
+                .role(UserRole.ELDER)
+                .build();
+
+        when(userRepository.findByEmail("elderly@carevora.com")).thenReturn(Optional.of(elderUser));
+        when(residentRepository.findByUserId(10L)).thenReturn(Optional.of(sampleResident));
+        when(activityRepo.findByResidentIdAndActivityDateAndPeriodAndActivityType(1L, today, "morning", "music"))
+                .thenReturn(Optional.empty());
+        when(activityRepo.save(any(ElderDailyActivity.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ElderDailyActivity morningMusic = ElderDailyActivity.builder()
+                .resident(sampleResident)
+                .activityDate(today)
+                .period("morning")
+                .activityType("music")
+                .durationSeconds(15)
+                .completed(true)
+                .build();
+        ElderDailyActivity nightReading = ElderDailyActivity.builder()
+                .resident(sampleResident)
+                .activityDate(today)
+                .period("night")
+                .activityType("reading")
+                .durationSeconds(25)
+                .completed(true)
+                .build();
+
+        when(activityRepo.findByResidentIdAndActivityDate(1L, today))
+                .thenReturn(List.of(morningMusic, nightReading));
+        when(assessmentRepo.findByResidentIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(
+                Assessment.builder()
+                        .id(50L)
+                        .resident(sampleResident)
+                        .overallScore(80.0)
+                        .emotionalScore(80.0)
+                        .status(WellnessStatus.LOOKING_GOOD)
+                        .riskLevel(RiskLevel.LOW)
+                        .trajectory(TrajectoryStatus.STABLE)
+                        .createdAt(today.atTime(14, 15))
+                        .build()
+        ));
+        when(cogRepo.findByResidentIdOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(gameRepo.findByResidentIdOrderByCompletedAtDesc(1L)).thenReturn(List.of());
+
+        ElderActivityRecordRequest req = ElderActivityRecordRequest.builder()
+                .activityDate(today)
+                .period("morning")
+                .activityType("music")
+                .durationSecondsDelta(15)
+                .completed(true)
+                .build();
+
+        ApiResponse<ResidentDailyActivitiesResponse> res =
+                socialAuditService.recordElderActivity(req, "elderly@carevora.com");
+
+        assertTrue(res.isSuccess());
+        ResidentDailyActivitiesResponse data = res.getData();
+        assertNotNull(data);
+        assertEquals(1, data.getMorningActivities().size());
+        assertEquals("music", data.getMorningActivities().get(0).getActivityType());
+        assertEquals(1, data.getAfternoonActivities().size());
+        assertEquals("emotional", data.getAfternoonActivities().get(0).getActivityType());
+        assertEquals(1, data.getNightActivities().size());
+        assertEquals("reading", data.getNightActivities().get(0).getActivityType());
+        assertNotNull(data.getAutoSocialScore());
+    }
+
+    @Test
+    @DisplayName("Retrieves multi-day Elder activities up to target date ordered newest first")
+    void getElderActivitiesHistoryForResident_returnsMultiDayChronologicalActivities() {
+        ElderDailyActivityRepository activityRepo = mock(ElderDailyActivityRepository.class);
+        AssessmentRepository assessmentRepo = mock(AssessmentRepository.class);
+        CognitiveAssessmentRepository cogRepo = mock(CognitiveAssessmentRepository.class);
+        MemoryGameSessionRepository gameRepo = mock(MemoryGameSessionRepository.class);
+        socialAuditService.setElderDailyActivityRepository(activityRepo);
+        socialAuditService.setAssessmentRepository(assessmentRepo);
+        socialAuditService.setCognitiveAssessmentRepository(cogRepo);
+        socialAuditService.setMemoryGameSessionRepository(gameRepo);
+
+        LocalDate today = LocalDate.now();
+        LocalDate twoDaysAgo = today.minusDays(2);
+
+        when(residentRepository.findById(1L)).thenReturn(Optional.of(sampleResident));
+        when(userRepository.findByEmail("caregiver@carevora.com")).thenReturn(Optional.of(caregiverUser));
+        when(activityRepo.findByResidentIdAndActivityDateBetweenOrderByActivityDateDesc(
+                1L, today.minusDays(29), today))
+                .thenReturn(List.of(
+                        ElderDailyActivity.builder()
+                                .resident(sampleResident)
+                                .activityDate(today)
+                                .period("morning")
+                                .activityType("music")
+                                .durationSeconds(20)
+                                .completed(true)
+                                .build(),
+                        ElderDailyActivity.builder()
+                                .resident(sampleResident)
+                                .activityDate(twoDaysAgo)
+                                .period("night")
+                                .activityType("reading")
+                                .durationSeconds(35)
+                                .completed(true)
+                                .build()
+                ));
+        when(assessmentRepo.findByResidentIdOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(cogRepo.findByResidentIdOrderByCreatedAtDesc(1L)).thenReturn(List.of());
+        when(gameRepo.findByResidentIdOrderByCompletedAtDesc(1L)).thenReturn(List.of());
+
+        ApiResponse<List<ResidentDailyActivitiesResponse>> res =
+                socialAuditService.getElderActivitiesHistoryForResident(1L, null, today, "caregiver@carevora.com");
+
+        assertTrue(res.isSuccess());
+        assertEquals(2, res.getData().size());
+        assertEquals(today.toString(), res.getData().get(0).getDate());
+        assertEquals("music", res.getData().get(0).getMorningActivities().get(0).getActivityType());
+        assertEquals(twoDaysAgo.toString(), res.getData().get(1).getDate());
+        assertEquals("reading", res.getData().get(1).getNightActivities().get(0).getActivityType());
     }
 }

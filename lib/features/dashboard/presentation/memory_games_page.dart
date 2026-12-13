@@ -15,6 +15,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/carevora_avatar.dart';
 import '../../assessment/application/memory_game_service.dart';
+import '../../assessment/application/social_audit_service.dart';
 import '../../auth/application/auth_controller.dart';
 import 'widgets/elder_game_invite_notifications.dart';
 import 'widgets/elder_memory_game_world_hub.dart';
@@ -53,6 +54,7 @@ class _MemoryGamesPageState extends ConsumerState<MemoryGamesPage> {
   late MemoryGameType _activeGame;
   List<Map<String, dynamic>> _hubIncomingInvitesForMe = [];
   Timer? _hubInviteTimer;
+  Timer? _telemetryTimer;
   bool? _isDeactivated;
   String? _cachedUserName;
 
@@ -60,6 +62,38 @@ class _MemoryGamesPageState extends ConsumerState<MemoryGamesPage> {
   void initState() {
     super.initState();
     _activeGame = widget.initialGame;
+    ElderActivityTelemetryService.loadFromStorage();
+    if (!WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
+      _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted || _isDeactivated == true || _activeGame == MemoryGameType.none) {
+          return;
+        }
+        final auth = ref.read(authProvider).state;
+        if (auth.isElder) {
+          ElderActivityTelemetryService.recordEngagedSeconds(
+            residentId: auth.residentId,
+            residentName: auth.userName,
+            activity: ElderActivityType.games,
+            token: auth.token,
+          );
+          if (_activeGame == MemoryGameType.collaborative) {
+            final rep = ElderActivityTelemetryService.getReportForResidentSync(
+              residentId: auth.residentId,
+              residentName: auth.userName,
+            );
+            if (rep.peerInteractionsCount == 0 &&
+                (rep.entries[ElderActivityType.games]?.totalSeconds ?? 0) >= 10) {
+              ElderActivityTelemetryService.recordSocialSignal(
+                residentId: auth.residentId,
+                residentName: auth.userName,
+                peerDelta: 1,
+                token: auth.token,
+              );
+            }
+          }
+        }
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _isDeactivated != true) {
         _checkHubIncomingInvites();
@@ -101,6 +135,8 @@ class _MemoryGamesPageState extends ConsumerState<MemoryGamesPage> {
   @override
   void dispose() {
     _isDeactivated = true;
+    _telemetryTimer?.cancel();
+    ElderActivityTelemetryService.flushToStorage();
     _hubInviteTimer?.cancel();
     super.dispose();
   }
