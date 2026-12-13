@@ -1,0 +1,105 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+
+\begin{document}
+
+\title{CAREVORA: Resident-Adaptive Multimodal Trajectory Prediction and Closed-Loop Intervention Support for Elderly Care Homes}
+
+\author{
+  \IEEEauthorblockN{Nehansa et al. (SLIIT Project J26-IT-421)}
+  \IEEEauthorblockA{
+    \textit{Faculty of Computing, Sri Lanka Institute of Information Technology (SLIIT)}\\
+    Malabe, Sri Lanka \\
+    Component: Emotional Wellness, Social Isolation \& RALPA Prediction Engine
+  }
+}
+
+\maketitle
+
+\begin{abstract}
+Loneliness and social isolation among older adults living in care facilities frequently progress undetected until severe affective distress emerges. Single-timepoint screenings neglect individual resident baselines and multi-domain behavioral shifts. This paper presents \textbf{CAREVORA}, a privacy-governed multimodal architecture integrating Flutter, Spring Boot, and FastAPI around the \textbf{Resident-Adaptive Longitudinal Prediction Algorithm (RALPA)}. Multimodal fusion combines self-report questionnaires ($0.40$), structured social-behavioral audits ($0.25$, \texttt{CAREVORA-OBS-SOC-V1}), facial affect ($0.20$), and vocal prosody ($0.15$) via strict missing-modality renormalization without score fabrication. A closed-loop intervention engine (\texttt{CAREVORA-ADAPT-REC-V1}) matches deficit domains, physical mobility constraints, and pre-vs-post wellness deltas to culturally grounded interventions. On reproducible 10-seed resident-isolated synthetic cohorts ($N=150$ residents $\times$ 10 visits, zero overlap), RALPA surpasses static, population-curve, and current-state baselines on LightGBM (Binary F1: $86.61 \pm 3.02\%$; 3-class Trajectory Macro F1: $86.81 \pm 3.46\%$, $p < 0.0001$) and Logistic Regression/Ridge (Binary F1: $85.11 \pm 2.32\%$; Trajectory Macro F1: $85.00 \pm 3.05\%$; MAE: $3.105 \pm 0.245$). Non-circular latent sensitivity experiments, social-domain leave-one-out ablations, closed-loop intervention counterfactuals, and cross-distribution Platt recalibration diagnostics further establish algorithmic readiness, while explicitly gating real-world clinical effectiveness claims behind Ethics Review Committee approval and external UCLA-3/GDS-15 reference collection ($N_{\text{real}} = 0$).
+\end{abstract}
+
+\begin{IEEEkeywords}
+elderly care, loneliness trajectory, social isolation, multimodal fusion, resident-adaptive modeling, closed-loop care support
+\end{IEEEkeywords}
+
+\section{Introduction}
+Institutionalized older adults face heightened vulnerability to subjective loneliness and objective social isolation \cite{russell1996ucla,wijesiri2019loneliness}. Standard screening tools such as the UCLA Loneliness Scale \cite{russell1996ucla,hughes2004short} and Geriatric Depression Scale (GDS-15) \cite{sheikh1986gds15} offer vital clinical reference snapshots, yet day-to-day residential monitoring remains episodic and fragmented. Moreover, activity-based heuristics risk misclassifying mobility-limited residents as socially withdrawn.
+
+To address these gaps cleanly as a non-diagnostic decision-support system, CAREVORA (`J26-IT-421`) contributes:
+\begin{enumerate}
+  \item A four-modality observational pipeline uniting subjective self-report, behavioral social audits (\texttt{CAREVORA-OBS-SOC-V1}), FER-2013 facial affect \cite{goodfellow2015challenges}, and RAVDESS/CREMA-D vocal prosody \cite{livingstone2018ravdess,cao2014cremad} with explicit missingness reason codes and strict opt-in consent enforcement.
+  \item Resident-adaptive baseline, deviation, and elapsed-day slope modeling via RALPA over LightGBM \cite{ke2017lightgbm} and regularized linear models \cite{pedregosa2011scikitlearn}, harmonized with empirical slopes.
+  \item A domain-adaptive, closed-loop intervention recommender (\texttt{CAREVORA-ADAPT-REC-V1}) informed by Sri Lankan elderly-care coping strategies \cite{wijesiri2019loneliness} with pre/post outcome tracking.
+  \item Full pre-pilot validation tooling storing pseudonymized longitudinal records (`carevora_real_longitudinal_v1`) paired with clinician-recorded UCLA-3 \cite{hughes2004short} and GDS-15 \cite{sheikh1986gds15} reference instruments.
+\end{enumerate}
+
+\section{Methodology}
+\subsection{Missing-Modality-Aware Multimodal Fusion}
+Let $S_m \in [0, 100]$ denote the normalized wellness score for modality $m \in \{Q, S, F, V\}$ with weights $(w_Q, w_S, w_F, w_V) = (0.40, 0.25, 0.20, 0.15)$ and binary validity indicator $I_m \in \{0, 1\}$. When any sensor stream is absent or rejected (e.g., confidence $< 0.35$), missingness is explicitly logged and active weights renormalize cleanly:
+\begin{equation}
+W_{\text{fused}} = \frac{\sum_{m \in \{Q,S,F,V\}} I_m w_m S_m}{\sum_{m \in \{Q,S,F,V\}} I_m w_m}, \quad R_{\text{risk}} = 100 - W_{\text{fused}}.
+\end{equation}
+
+\subsection{Observational Social Index (\texttt{CAREVORA-OBS-SOC-V1})}
+CAREVORA computes an observational social-behavioral index across four weighted domains: Family \& External Contacts ($0.30$), Peer Interaction Frequency ($0.30$), Group Activity Participation ($0.25$), and Solitude Context ($0.15$). Crucially, when \texttt{health\_mobility\_barriers = true}, Domain 3 assigns a neutral fairness value ($75.0$) rather than penalizing non-attendance, while Domain 4 differentiates \texttt{CHOSEN\_SOLITUDE} ($85.0$) from \texttt{INVOLUNTARY\_ISOLATION} ($20.0$).
+
+\subsection{Closed-Loop Intervention Recommender (\texttt{CAREVORA-ADAPT-REC-V1})}
+Prior static caregiver recommendations risk assigning physically demanding courtyard tasks to mobility-impaired elders. Our adaptive ranker evaluates six culturally aligned non-pharmacological activities (peer buddy tea/carrom, assisted family check-in, calming traditional chants, spiritual reflection \cite{wijesiri2019loneliness}, seated narrative circle, and group mobility circle) via domain deficit alignment, hard mobility-barrier down-ranking, and historical post-intervention deltas $\Delta W_k = W_{\text{post},k} - W_{\text{pre},k}$.
+
+\section{Experimental Results (Synthetic Benchmarks)}
+All experiments strictly enforce zero resident overlap (60\% train / 20\% validation / 20\% test) across 10 seeds (`[7, 13, 21, 42, 77, 101, 202, 303, 404, 505]`). \textbf{Dataset Disclosure:} $N_{\text{real}} = 0$; results evaluate synthetic algorithmic behavior rather than clinical efficacy.
+
+\begin{table}[htbp]
+\caption{10-Seed Comparative Evaluation of RALPA vs. Baselines (Synthetic)}
+\centering
+\begin{tabular}{llcc}
+\toprule
+\textbf{Family} & \textbf{Model} & \textbf{Binary F1 (\%)} & \textbf{Traj. Macro F1 (\%)} \\
+\midrule
+LightGBM & Non-Personalized ML & 74.05 & 61.27 \\
+LightGBM & Population Curves & 77.09 & 63.77 \\
+LightGBM & Current-State & 74.69 & 61.98 \\
+LightGBM & \textbf{Proposed RALPA} & \textbf{86.61 $\pm$ 3.02} & \textbf{86.81 $\pm$ 3.46} \\
+\midrule
+LogReg/Ridge & Non-Personalized ML & 79.60 $\pm$ 3.60 & 64.79 $\pm$ 6.53 \\
+LogReg/Ridge & Population Curves & 78.66 $\pm$ 3.74 & 65.16 $\pm$ 7.18 \\
+LogReg/Ridge & Current-State & --- & 63.83 \\
+LogReg/Ridge & \textbf{Proposed RALPA} & \textbf{85.11 $\pm$ 2.32} & \textbf{85.00 $\pm$ 3.05} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Non-Circular Latent Fusion Weight Sensitivity (10 Seeds)}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Weight Scheme} & \textbf{Latent MAE} & \textbf{Binary F1 (\%)} & \textbf{AUC} \\
+\midrule
+Questionnaire-Only ($1.00\,Q$) & $3.613 \pm 0.145$ & $79.19 \pm 4.47$ & $0.9577$ \\
+Equal Weights ($0.25$ each) & $2.668 \pm 0.144$ & $82.73 \pm 4.22$ & $0.9675$ \\
+Perturbed Biometric-Heavy & $2.660 \pm 0.140$ & $83.46 \pm 4.48$ & $0.9679$ \\
+Perturbed Social-Heavy & $2.492 \pm 0.112$ & $83.27 \pm 4.12$ & $0.9690$ \\
+\textbf{Canonical Sec 3.2} & $\mathbf{2.414 \pm 0.108}$ & $\mathbf{83.34 \pm 3.77}$ & $\mathbf{0.9698}$ \\
+Data-Learned Ridge & $2.389 \pm 0.112$ & $83.40 \pm 4.16$ & $0.9701$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the 10-seed Social Audit domain ablation (`CAREVORA-OBS-SOC-V1`), full scoring achieves $0.9992 \pm 0.0009$ ROC-AUC and $98.20 \pm 1.16\%$ isolation F1 while limiting healthy-mobility false-positive alarms to $0.26 \pm 0.83\%$. Removing the mobility exemption increases healthy-mobility false alarms to $38.05 \pm 6.72\%$ (Wilcoxon $p = 0.00195$). In synthetic closed-loop recommendation counterfactuals, \texttt{CAREVORA-ADAPT-REC-V1} yields $25.99 \pm 0.50$ points cumulative risk reduction with $0.0\%$ mobility-safety violations versus $2.08 \pm 0.45$ points and $40.50 \pm 3.05\%$ violations under static activity assignment ($p = 0.00195$), outperforming open-loop adaptation ($+0.465$ pts, paired $t = 0.00057$). Finally, cross-distribution evaluation on seed 42 highlights that the uncalibrated Colab v2 ensemble drops to $37.83\%$ Trajectory Macro F1 under distribution shift, whereas validation-isolated Platt recalibration restores $88.34\%$ Macro F1, $0.9695$ Binary AUC, and reduces Brier score from $0.0625$ to $0.0603$.
+
+\section{Limitations and Future Clinical Validation}
+Because $N_{\text{real}} = 0$, no clinical effectiveness is claimed at this stage. CAREVORA enforces strict opt-in consent, resident-level RBAC scoping, non-diagnostic framing, and pseudonymized longitudinal export paired with clinician UCLA-3 \cite{hughes2004short} and GDS-15 \cite{sheikh1986gds15} reference scales to enable ethically approved multi-site elderly-care validation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

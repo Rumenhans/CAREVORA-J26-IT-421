@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -37,4 +38,15 @@ public class AssessmentSubmissionRequest {
     private Double vocalScore;
     private String dominantEmotion;
     private Double facialConfidence;
+
+    private Map<String, Double> facialProbabilities;
+    private String facialMissingReason;
+    private Double vocalPositiveScore;
+    private Double vocalStressScore;
+    private Double speechRateWordsPerSec;
+    private Double responseLatencySec;
+    private String vocalMissingReason;
+    private String questionnaireVersion;
+    private String languageCode;
+    private String assessedAtUtc;
 }

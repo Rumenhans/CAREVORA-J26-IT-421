@@ -1,0 +1,25 @@
+{
+  "schema_version": "ralpa_retrain_candidate_v1",
+  "trained_at_utc": "2026-12-13T18:04:13.187000+00:00",
+  "data_origin": "SYNTHETIC_PHASE5_CALIBRATION_CHECK",
+  "runtime_versions": {
+    "scikit_learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6"
+  },
+  "feature_count": 71,
+  "tuned_threshold_from_validation": 0.21,
+  "validation_tuned_f1": 93.67,
+  "calibration_diagnostics_test": {
+    "brier_score_uncalibrated": 0.0625,
+    "brier_score_calibrated": 0.0603
+  },
+  "held_out_test_metrics": {
+    "binary_accuracy": 90.0,
+    "binary_f1": 83.46,
+    "binary_roc_auc": 0.9695,
+    "trajectory_accuracy": 88.1,
+    "trajectory_macro_f1": 88.34
+  }
+}

@@ -53,6 +53,8 @@ public class ConsentAndErasureService {
     private AlertRepository alertRepository;
     private MemoryGameSessionRepository memoryGameSessionRepository;
     private DoctorAssignmentRepository doctorAssignmentRepository;
+    private RecommendationRepository recommendationRepository;
+    private ClinicianReferenceAssessmentRepository clinicianReferenceAssessmentRepository;
 
     @Autowired(required = false)
     public void setCognitiveAssessmentRepository(CognitiveAssessmentRepository repo) {
@@ -82,6 +84,16 @@ public class ConsentAndErasureService {
     @Autowired(required = false)
     public void setDoctorAssignmentRepository(DoctorAssignmentRepository repo) {
         this.doctorAssignmentRepository = repo;
+    }
+
+    @Autowired(required = false)
+    public void setRecommendationRepository(RecommendationRepository repo) {
+        this.recommendationRepository = repo;
+    }
+
+    @Autowired(required = false)
+    public void setClinicianReferenceAssessmentRepository(ClinicianReferenceAssessmentRepository repo) {
+        this.clinicianReferenceAssessmentRepository = repo;
     }
 
     @Transactional
@@ -303,6 +315,19 @@ public class ConsentAndErasureService {
         Resident resident = residentRepository.findById(residentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Resident not found with id: " + residentId));
 
+        int deletedRecommendations = 0;
+        if (recommendationRepository != null) {
+            var recs = recommendationRepository.findByResidentIdOrderByCreatedAtDesc(residentId);
+            deletedRecommendations = recs.size();
+            recommendationRepository.deleteAll(recs);
+        }
+        int deletedClinicianRefs = 0;
+        if (clinicianReferenceAssessmentRepository != null) {
+            var refs = clinicianReferenceAssessmentRepository.findByResidentIdOrderByAssessedAtUtcDesc(residentId);
+            deletedClinicianRefs = refs.size();
+            clinicianReferenceAssessmentRepository.deleteAll(refs);
+        }
+
         List<Assessment> assessments = assessmentRepository.findByResidentIdOrderByCreatedAtDesc(residentId);
         int deletedAssessments = assessments.size();
         assessmentRepository.deleteAll(assessments);
@@ -372,15 +397,16 @@ public class ConsentAndErasureService {
             userRepository.save(residentUser);
         }
 
-        // Reset derived resident wellness scores
+        // Reset derived resident wellness scores & pseudonymized research key
         resident.setEmotionalScore(null);
         resident.setSocialScore(null);
         resident.setCognitiveScore(null);
+        resident.setResearchSubjectId(null);
         resident.setLastAssessmentDate(null);
         residentRepository.save(resident);
 
-        log.info("Executed ADMIN data erasure for residentId={} by adminUserId={}: assessments={}, socialAudits={}, cognitive={}, metabolic={}, alerts={}, games={}, consentsWithdrawn={}, biometricCleared={}",
-                residentId, admin.getId(), deletedAssessments, deletedSocialAudits, deletedCognitive,
+        log.info("Executed ADMIN data erasure for residentId={} by adminUserId={}: assessments={}, recommendations={}, clinicianRefs={}, socialAudits={}, cognitive={}, metabolic={}, alerts={}, games={}, consentsWithdrawn={}, biometricCleared={}",
+                residentId, admin.getId(), deletedAssessments, deletedRecommendations, deletedClinicianRefs, deletedSocialAudits, deletedCognitive,
                 deletedMetabolic, deletedAlerts, deletedGameSessions, withdrawnConsents, biometricCleared);
 
         Map<String, Object> receipt = new LinkedHashMap<>();
@@ -388,6 +414,8 @@ public class ConsentAndErasureService {
         receipt.put("erasedAtUtc", now.toString());
         receipt.put("executedByAdminUserId", admin.getId());
         receipt.put("assessmentsDeleted", deletedAssessments);
+        receipt.put("recommendationsDeleted", deletedRecommendations);
+        receipt.put("clinicianReferencesDeleted", deletedClinicianRefs);
         receipt.put("socialAuditsDeleted", deletedSocialAudits);
         receipt.put("cognitiveAssessmentsDeleted", deletedCognitive);
         receipt.put("cognitiveSessionsDeleted", deletedCognitiveSessions);

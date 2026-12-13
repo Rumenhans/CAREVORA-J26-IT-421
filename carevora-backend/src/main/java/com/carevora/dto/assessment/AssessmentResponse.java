@@ -25,6 +25,20 @@ public class AssessmentResponse {
     private RiskLevel riskLevel;
     private TrajectoryStatus trajectory;
     private String encouragingMessage;
+    private Boolean facialCheckIncluded;
+    private Boolean voiceCheckIncluded;
+    private Double facialScore;
+    private Double facialConfidence;
+    private String dominantEmotion;
+    private String facialMissingReason;
+    private Double vocalScore;
+    private Double speechRateWordsPerSec;
+    private Double responseLatencySec;
+    private String vocalMissingReason;
+    private Double socialAuditLagDays;
+    private String questionnaireVersion;
+    private String languageCode;
+    private String assessedAtUtc;
     private LocalDateTime timestamp;
     private List<ContributingFactorDto> contributingFactors;
     private List<RecommendationDto> recommendations;
@@ -51,5 +65,15 @@ public class AssessmentResponse {
         private String priority;
         private String suggestedAction;
         private String iconKey;
+        private String category;
+        private String rationale;
+        private String targetDomains;
+        private Double adaptiveScore;
+        private String linkedActivityType;
+        private String status;
+        private Double baselineWellnessBefore;
+        private Double postWellnessAfter;
+        private Double outcomeDelta;
+        private String algorithmVersion;
     }
 }

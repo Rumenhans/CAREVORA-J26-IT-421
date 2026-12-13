@@ -221,6 +221,7 @@ class CarePlanCognitiveData {
 
 /// Emotional item recommendation (activity, game, book, song, social).
 class EmotionalRecommendationItem {
+  final int? recommendationId;
   final String category; // 'Music Therapy', 'Reading', 'Games & Hobbies', 'Social Interaction'
   final String title;
   final String description;
@@ -230,8 +231,16 @@ class EmotionalRecommendationItem {
   final String scheduledTime; // e.g. '10:00 AM - 10:15 AM'
   final String sessionDuration; // e.g. '10 Mins'
   final String? lastSessionDate; // e.g. '22 Oct 2026, 02:30 PM'
+  final String? rationale;
+  final String? targetDomains;
+  final double? adaptiveScore;
+  final String? linkedActivityType;
+  final String status;
+  final double? outcomeDelta;
+  final String? algorithmVersion;
 
   const EmotionalRecommendationItem({
+    this.recommendationId,
     required this.category,
     required this.title,
     required this.description,
@@ -241,6 +250,13 @@ class EmotionalRecommendationItem {
     this.scheduledTime = '10:00 AM - 10:15 AM',
     this.sessionDuration = '10 Mins',
     this.lastSessionDate,
+    this.rationale,
+    this.targetDomains,
+    this.adaptiveScore,
+    this.linkedActivityType,
+    this.status = 'SUGGESTED',
+    this.outcomeDelta,
+    this.algorithmVersion,
   });
 }
 
@@ -617,17 +633,31 @@ class CarePlansService {
           final String? date = latest['timestamp'] as String?;
           final String? message = latest['encouragingMessage'] as String?;
 
-          // Build personalized activity suggestions
+          // Build personalized domain-adaptive activity suggestions
           final List<EmotionalRecommendationItem> recs = [];
-          final recsList = latest['recommendations'] as List?;
+          List? recsList = latest['recommendations'] as List?;
+          if (recsList == null || recsList.isEmpty) {
+            try {
+              final recRes = await clientToUse
+                  .get(Uri.parse('$baseUrl/api/recommendations/resident/$residentId'), headers: headers)
+                  .timeout(const Duration(seconds: 4));
+              if (recRes.statusCode == 200) {
+                final recDecoded = jsonDecode(recRes.body);
+                if (recDecoded is Map && recDecoded['data'] is List) {
+                  recsList = recDecoded['data'] as List;
+                }
+              }
+            } catch (_) {}
+          }
           if (recsList != null && recsList.isNotEmpty) {
             for (final r in recsList) {
               if (r is Map<String, dynamic>) {
                 final rawTitle = (r['title'] as String? ?? '').trim();
                 final rawAction = (r['suggestedAction'] as String? ?? '').trim();
                 final rawReason = (r['reason'] as String? ?? '').trim();
+                final rawRationale = (r['rationale'] as String? ?? '').trim();
 
-                // Remove hardcoded / repetitive dummy backend placeholder items
+                // Remove legacy hardcoded dummy backend placeholder items only
                 final lowerTitle = rawTitle.toLowerCase();
                 final lowerAction = rawAction.toLowerCase();
                 if (lowerTitle.contains('afternoon garden walk') ||
@@ -639,14 +669,30 @@ class CarePlansService {
                 if (rawTitle.isNotEmpty) {
                   final priorityStr = (r['priority'] as String? ?? 'Recommended').trim();
                   final categoryStr = (r['category'] as String?)?.trim();
+                  final iconKey = (r['iconKey'] as String? ?? '').toLowerCase();
+                  final deltaVal = (r['outcomeDelta'] as num?)?.toDouble();
+                  final adaptiveVal = (r['adaptiveScore'] as num?)?.toDouble();
+                  final reasonNote = rawRationale.isNotEmpty ? rawRationale : rawReason;
+                  final descText = [
+                    if (rawAction.isNotEmpty) rawAction,
+                    if (reasonNote.isNotEmpty) reasonNote,
+                  ].join(' — ');
                   recs.add(EmotionalRecommendationItem(
+                    recommendationId: (r['id'] as num?)?.toInt(),
                     category: (categoryStr != null && categoryStr.isNotEmpty && categoryStr.toLowerCase() != priorityStr.toLowerCase())
                         ? categoryStr
-                        : 'Activity & Wellness',
+                        : 'Adaptive Care',
                     title: rawTitle,
-                    description: rawAction.isNotEmpty ? rawAction : rawReason,
-                    icon: LucideIcons.heartHandshake,
+                    description: descText.isNotEmpty ? descText : rawReason,
+                    icon: _iconForRecommendationKey(iconKey),
                     priority: priorityStr,
+                    rationale: reasonNote.isNotEmpty ? reasonNote : null,
+                    targetDomains: r['targetDomains'] as String?,
+                    adaptiveScore: adaptiveVal,
+                    linkedActivityType: r['linkedActivityType'] as String?,
+                    status: (r['status'] as String?) ?? 'SUGGESTED',
+                    outcomeDelta: deltaVal,
+                    algorithmVersion: (r['algorithmVersion'] as String?) ?? 'CAREVORA-ADAPT-REC-V1',
                   ));
                 }
               }
@@ -856,6 +902,63 @@ class CarePlansService {
       }
       return CarePlanEmotionalData.empty();
     }
+  }
+
+  static IconData _iconForRecommendationKey(String key) {
+    switch (key) {
+      case 'users':
+      case 'social':
+        return LucideIcons.users;
+      case 'phone':
+        return LucideIcons.phoneCall;
+      case 'music':
+        return LucideIcons.music;
+      case 'book':
+        return LucideIcons.bookOpen;
+      case 'palette':
+        return LucideIcons.palette;
+      case 'heart':
+        return LucideIcons.heartHandshake;
+      case 'walk':
+        return LucideIcons.footprints;
+      default:
+        return LucideIcons.sparkles;
+    }
+  }
+
+  /// Updates recommendation outcome status (ACCEPTED / COMPLETED / SKIPPED) for closed-loop tracking.
+  static Future<Map<String, dynamic>?> recordRecommendationOutcome({
+    required int recommendationId,
+    required String status,
+    double? postWellnessScore,
+    String? token,
+  }) async {
+    final clientToUse = client ?? http.Client();
+    final uri = Uri.parse('$baseUrl/api/recommendations/$recommendationId/outcome');
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    try {
+      final res = await clientToUse
+          .post(
+            uri,
+            headers: headers,
+            body: jsonEncode({
+              'status': status,
+              'postWellnessScore': ?postWellnessScore,
+            }),
+          )
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map && decoded['data'] is Map) {
+          return Map<String, dynamic>.from(decoded['data'] as Map);
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Maps personalized activities, games, books, songs, and social interactions for supported profiles.

@@ -114,6 +114,7 @@ class MultimodalAssessmentRequest(BaseModel):
     current_timestamp: Optional[str] = None
     consent_verified: Optional[bool] = None
     consent_version: Optional[str] = None
+    intervention_history: Optional[List[Dict[str, Any]]] = None
 
 
 
@@ -516,6 +517,7 @@ def predict_ralpa_progression(req: MultimodalAssessmentRequest):
             score_domain=req.score_domain or "wellness",
             raw_features=req.raw_features,
             current_timestamp=req.current_timestamp,
+            intervention_history=req.intervention_history,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -563,6 +565,30 @@ def get_ralpa_evaluation():
             detail="RALPA evaluation results file has an invalid schema.",
         )
 
+    return {"success": True, "data": report}
+
+
+@app.get(
+    "/api/ml/phase5-experiments",
+    summary="Return verified Phase 5 weight sensitivity, social audit ablation, adaptive recommender benchmark, and RALPA calibration results",
+    tags=["Emotional Wellness"]
+)
+def get_phase5_experiments():
+    exp_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "models",
+        "PHASE5_IEEE_EXPERIMENTS.json",
+    )
+    if not os.path.exists(exp_path):
+        raise HTTPException(
+            status_code=503,
+            detail="Phase 5 experiments JSON not generated yet. Run evaluate_phase5_ieee_experiments.py.",
+        )
+    try:
+        with open(exp_path, "r", encoding="utf-8") as f:
+            report = json.load(f)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Failed to read Phase 5 experiments: {exc}") from exc
     return {"success": True, "data": report}
 
 

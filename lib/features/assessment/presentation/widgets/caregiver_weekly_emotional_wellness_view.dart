@@ -10,6 +10,7 @@ import '../../../../shared/widgets/carevora_avatar.dart';
 import '../../application/emotional_assessment_service.dart';
 import '../../application/social_audit_service.dart';
 import 'caregiver_social_audit_dialog.dart';
+import 'consent_clinical_governance_dialog.dart';
 
 /// Unique, data-driven Caregiver Weekly Emotional Wellness view
 /// presenting a 7-day trend chart, interactive daily overview strip,
@@ -788,6 +789,58 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  Material(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      onTap: () {
+                        final parsedId = int.tryParse(activeResident.residentId);
+                        if (parsedId == null) return;
+                        showDialog(
+                          context: context,
+                          builder: (_) => ConsentClinicalGovernanceDialog(
+                            residentId: parsedId,
+                            residentName: activeResident.name,
+                            token: widget.authToken,
+                            isSinhala: isSinhala,
+                            onConsentChanged: () async {
+                              await EmotionalAssessmentService.loadElderAssessmentSummaries();
+                              if (mounted) setState(() {});
+                            },
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.34),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              LucideIcons.shieldCheck,
+                              size: 15,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              isSinhala ? 'අනුමැති / UCLA-3' : 'Consent & UCLA-3',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
                     decoration: BoxDecoration(
