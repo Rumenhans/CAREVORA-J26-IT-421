@@ -23,6 +23,7 @@ public class DataInitializer implements CommandLineRunner {
     private final RecommendationRepository recommendationRepository;
     private final AlertRepository alertRepository;
     private final CognitiveAssessmentRepository cognitiveAssessmentRepository;
+    private final DoctorAssignmentRepository doctorAssignmentRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(
@@ -35,6 +36,7 @@ public class DataInitializer implements CommandLineRunner {
             RecommendationRepository recommendationRepository,
             AlertRepository alertRepository,
             CognitiveAssessmentRepository cognitiveAssessmentRepository,
+            DoctorAssignmentRepository doctorAssignmentRepository,
             PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.residentRepository = residentRepository;
@@ -45,6 +47,7 @@ public class DataInitializer implements CommandLineRunner {
         this.recommendationRepository = recommendationRepository;
         this.alertRepository = alertRepository;
         this.cognitiveAssessmentRepository = cognitiveAssessmentRepository;
+        this.doctorAssignmentRepository = doctorAssignmentRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -86,7 +89,28 @@ public class DataInitializer implements CommandLineRunner {
                     u.setAvatarUrl("assets/images/landing/hero_caregiver_hug.jpg");
                     userRepository.save(u);
                 }
+                if (doctorAssignmentRepository.findByDoctorUserIdAndActiveTrue(u.getId()).isEmpty()) {
+                    elderHomeRepository.findAll().stream()
+                            .filter(h -> "SV-101".equals(h.getFacilityCode())
+                                    || (h.getName() != null && h.getName().contains("Serene Valley")))
+                            .findFirst()
+                            .ifPresent(svHome -> doctorAssignmentRepository.save(DoctorAssignment.builder()
+                                    .doctorUser(u)
+                                    .elderHome(svHome)
+                                    .active(true)
+                                    .build()));
+                }
             });
+            if (userRepository.findByEmail("admin@carevora.com").isEmpty()) {
+                userRepository.save(User.builder()
+                        .email("admin@carevora.com")
+                        .passwordHash(passwordEncoder.encode("carevora_admin123"))
+                        .firstName("System")
+                        .lastName("Administrator")
+                        .role(UserRole.ADMIN)
+                        .active(true)
+                        .build());
+            }
             return;
         }
 
@@ -114,7 +138,7 @@ public class DataInitializer implements CommandLineRunner {
         elderHomeRepository.save(goldenSunset);
 
         // ==========================================
-        // 2. Seed Doctor (Clinical Specialist - Oversees all elder homes)
+        // 2. Seed Doctor (Scoped to Serene Valley ONLY via DoctorAssignment) & Admin
         // ==========================================
         User doctorUser = User.builder()
                 .email("dr.reed@carevora.com")
@@ -125,6 +149,22 @@ public class DataInitializer implements CommandLineRunner {
                 .active(true)
                 .build();
         userRepository.save(doctorUser);
+
+        doctorAssignmentRepository.save(DoctorAssignment.builder()
+                .doctorUser(doctorUser)
+                .elderHome(sereneValley)
+                .active(true)
+                .build());
+
+        User adminUser = User.builder()
+                .email("admin@carevora.com")
+                .passwordHash(passwordEncoder.encode("carevora_admin123"))
+                .firstName("System")
+                .lastName("Administrator")
+                .role(UserRole.ADMIN)
+                .active(true)
+                .build();
+        userRepository.save(adminUser);
 
         // ==========================================
         // 3. Seed Caregiver 1 (Serene Valley)

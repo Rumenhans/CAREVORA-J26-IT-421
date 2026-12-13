@@ -36,8 +36,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+        String msg = (ex.getMessage() != null && !ex.getMessage().isBlank())
+                ? ex.getMessage()
+                : "You are not authorized to perform this operation";
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.error("You are not authorized to perform this operation", "ACCESS_DENIED"));
+                .body(ApiResponse.error(msg, "ACCESS_DENIED"));
     }
 
     @ExceptionHandler(AiServiceException.class)

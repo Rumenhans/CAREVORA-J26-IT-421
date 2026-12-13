@@ -26,6 +26,12 @@ public class UserService {
     private final UserRepository userRepository;
     private final ResidentRepository residentRepository;
     private final CaregiverRepository caregiverRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     @Transactional(readOnly = true)
     public ApiResponse<List<UserSummaryResponse>> getAllUsersForDoctor(String search) {
@@ -37,6 +43,25 @@ public class UserService {
         }
 
         List<User> users = userRepository.findAll();
+        if (currentUser.getRole() == UserRole.DOCTOR && accessControlService != null) {
+            java.util.Set<Long> allowedHomeIds = accessControlService.getDoctorAssignedHomeIds(currentUser.getId());
+            java.util.Set<Long> allowedResIds = accessControlService.getDoctorAssignedResidentIds(currentUser.getId());
+            users = users.stream().filter(u -> {
+                if (u.getId().equals(currentUser.getId())) return true;
+                Optional<Resident> rOpt = residentRepository.findByUserId(u.getId());
+                if (rOpt.isPresent()) {
+                    Resident r = rOpt.get();
+                    return allowedResIds.contains(r.getId())
+                            || (r.getElderHome() != null && allowedHomeIds.contains(r.getElderHome().getId()));
+                }
+                Optional<Caregiver> cOpt = caregiverRepository.findByUserId(u.getId());
+                if (cOpt.isPresent()) {
+                    Caregiver c = cOpt.get();
+                    return c.getElderHome() != null && allowedHomeIds.contains(c.getElderHome().getId());
+                }
+                return false;
+            }).collect(Collectors.toList());
+        }
         if (search != null && !search.trim().isEmpty()) {
             String q = search.trim().toLowerCase();
             users = users.stream().filter(u ->

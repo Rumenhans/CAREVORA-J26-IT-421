@@ -10,6 +10,57 @@ EMOTION_CATEGORIES = ['angry', 'disgust', 'fear', 'happy', 'neutral', 'sad', 'su
 # 5 canonical elder facial affect classes requested for camera tracking
 FIVE_EMOTION_CLASSES = ['happy', 'sad', 'angry', 'fear', 'calm']
 
+# Continuous affective wellness weights (0-100) for probability-weighted facial scoring
+FIVE_CLASS_WELLNESS_WEIGHTS = {
+    'happy': 95.0,
+    'calm': 75.0,
+    'fear': 35.0,
+    'sad': 25.0,
+    'angry': 20.0,
+}
+
+MIN_FACIAL_CONFIDENCE = 0.35
+
+
+def compute_facial_affect_score(probs_5: dict, confidence: float) -> tuple[float | None, bool]:
+    """
+    Computes a continuous 0-100 facial affect wellness score directly from the model's
+    5-class probability distribution and confidence.
+    Returns (None, False) when confidence < MIN_FACIAL_CONFIDENCE or distribution is empty.
+    Formula: clamp(50.0 + confidence * (expected_valence - 50.0), 0.0, 100.0)
+    """
+    if not probs_5 or confidence is None:
+        return None, False
+    try:
+        conf = float(confidence)
+    except (ValueError, TypeError):
+        return None, False
+    if np.isnan(conf) or np.isinf(conf) or conf < MIN_FACIAL_CONFIDENCE:
+        return None, False
+
+    conf = float(np.clip(conf, 0.0, 1.0))
+    total_p = 0.0
+    weighted_sum = 0.0
+    for key, val in probs_5.items():
+        k = str(key).lower().strip()
+        if k == 'neutral':
+            k = 'calm'
+        if k in FIVE_CLASS_WELLNESS_WEIGHTS:
+            try:
+                p = float(val)
+            except (ValueError, TypeError):
+                continue
+            if not np.isnan(p) and not np.isinf(p) and p > 0.0:
+                total_p += p
+                weighted_sum += p * FIVE_CLASS_WELLNESS_WEIGHTS[k]
+
+    if total_p <= 0.0:
+        return None, False
+
+    expected_wellness = weighted_sum / total_p
+    score = 50.0 + conf * (expected_wellness - 50.0)
+    return round(float(np.clip(score, 0.0, 100.0)), 1), True
+
 # Emotion to simplified mood mapping (Happy, Sad, Angry, Fear, Calm)
 MOOD_SUMMARY = {
     'happy': 'HAPPY / UPLIFTED',
@@ -779,6 +830,10 @@ def analyze_facial_affect(image_bytes: bytes = None, simulated_cues: dict = None
         is_sad = dominant_emotion == 'sad'
 
         mood = MOOD_SUMMARY.get(dominant_emotion, dominant_emotion.upper())
+        affect_score, is_reliable = compute_facial_affect_score(
+            {FIVE_EMOTION_CLASSES[i]: float(ens5[i]) for i in range(len(FIVE_EMOTION_CLASSES))},
+            confidence,
+        )
 
         return {
             "status": "success",
@@ -792,9 +847,15 @@ def analyze_facial_affect(image_bytes: bytes = None, simulated_cues: dict = None
             "is_happy": is_happy,
             "is_sad": is_sad,
             "confidence": round(confidence, 4),
+            "affect_score": affect_score,
+            "is_reliable": is_reliable,
             "emotion_breakdown_percent": emotion_scores,
             "emotion_5class_percent": emotion_5class_percent,
-            "contributing_insight": f"Synthetic-calibrated ensemble analysis indicates person is {mood} with {round(confidence * 100, 1)}% confidence."
+            "contributing_insight": (
+                f"Ensemble analysis indicates {mood} with {round(confidence * 100, 1)}% confidence."
+                if is_reliable
+                else f"Low-confidence facial reading ({round(confidence * 100, 1)}% < {int(MIN_FACIAL_CONFIDENCE * 100)}% threshold); excluded from wellness fusion."
+            ),
         }
     except Exception as e:
         return {

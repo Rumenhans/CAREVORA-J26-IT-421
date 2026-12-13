@@ -1,153 +1,3427 @@
 {
-  "validation_strategy": "5-Fold GroupKFold (Resident-Independent, N=120 residents, 960 longitudinal test points)",
-  "baseline_comparison": [
-    {
-      "model": "1. Non-Personalized ML (Static Multimodal)",
-      "accuracy": 90.12,
-      "precision": 86.63,
-      "recall": 73.64,
-      "f1_score": 79.61,
-      "roc_auc": 0.9334,
-      "trajectory_accuracy": 77.26,
-      "trajectory_macro_f1": 76.48,
-      "mae": 3.628,
-      "rmse": 4.761
-    },
-    {
-      "model": "2. Population-Level Model (Cohort Avg)",
-      "accuracy": 89.29,
-      "precision": 84.95,
-      "recall": 71.82,
-      "f1_score": 77.83,
-      "roc_auc": 0.935,
-      "trajectory_accuracy": 78.21,
-      "trajectory_macro_f1": 77.21,
-      "mae": 3.629,
-      "rmse": 4.755
-    },
-    {
-      "model": "3. Current-State Prediction Model",
-      "accuracy": 88.1,
-      "precision": 79.13,
-      "recall": 74.09,
-      "f1_score": 76.53,
-      "roc_auc": 0.9153,
-      "trajectory_accuracy": 72.26,
-      "trajectory_macro_f1": 71.03,
-      "mae": 3.991,
-      "rmse": 5.158
-    },
-    {
-      "model": "4. Proposed RALPA (Baseline + Deviation + Trend)",
-      "accuracy": 92.98,
-      "precision": 87.1,
-      "recall": 85.91,
-      "f1_score": 86.5,
-      "roc_auc": 0.9705,
-      "trajectory_accuracy": 86.9,
-      "trajectory_macro_f1": 86.24,
-      "mae": 3.521,
-      "rmse": 4.555
+  "schema_version": "phase3_v1",
+  "generated_at_utc": "2026-12-13T03:24:52.345467+00:00",
+  "methodology_reference": "Section 3.3 (Comparative Benchmark), Section 3.4 (Metrics), Section 3.5 (Ablation Study)",
+  "dataset_transparency": {
+    "data_origin": "SYNTHETIC_LONGITUDINAL_COHORT",
+    "is_synthetic": true,
+    "real_data_samples": 0,
+    "synthetic_eval_samples": 1050,
+    "synthetic_raw_observations": 1500,
+    "n_unique_residents_total": 150,
+    "n_visits_per_resident": 10,
+    "empirical_clinical_validation_status": "PENDING_REAL_DATA_COLLECTION",
+    "disclosure": "All benchmark and ablation metrics in this report were produced on a reproducible synthetic longitudinal cohort. No real elderly-care resident longitudinal dataset is currently present in this repository; empirical clinical validation on real residents remains pending.",
+    "splits": {
+      "strategy": "Resident-Level Stratified-Free Random Split (60% Train / 20% Validation / 20% Test, zero resident overlap)",
+      "seed": 42,
+      "resident_overlap_verified_zero": true,
+      "future_leakage_prevented": true,
+      "train": {
+        "n_samples": 630,
+        "n_unique_residents": 90,
+        "binary_high_risk": {
+          "Not High Risk (0)": 439,
+          "High Risk (1)": 191
+        },
+        "trajectory_3class": {
+          "deteriorating": 217,
+          "improving": 133,
+          "stable": 280
+        }
+      },
+      "validation": {
+        "n_samples": 210,
+        "n_unique_residents": 30,
+        "binary_high_risk": {
+          "Not High Risk (0)": 135,
+          "High Risk (1)": 75
+        },
+        "trajectory_3class": {
+          "deteriorating": 84,
+          "improving": 49,
+          "stable": 77
+        }
+      },
+      "test": {
+        "n_samples": 210,
+        "n_unique_residents": 30,
+        "binary_high_risk": {
+          "Not High Risk (0)": 151,
+          "High Risk (1)": 59
+        },
+        "trajectory_3class": {
+          "deteriorating": 70,
+          "improving": 28,
+          "stable": 112
+        }
+      }
     }
-  ],
-  "ablation_study": [
-    {
-      "model": "Ablation A: Current State Only",
-      "accuracy": 88.1,
-      "precision": 79.13,
-      "recall": 74.09,
-      "f1_score": 76.53,
-      "roc_auc": 0.9153,
-      "trajectory_accuracy": 72.26,
-      "trajectory_macro_f1": 71.03,
-      "mae": 3.991,
-      "rmse": 5.158
-    },
-    {
-      "model": "Ablation B: + Multimodal Fusion",
-      "accuracy": 89.05,
-      "precision": 82.99,
-      "recall": 73.18,
-      "f1_score": 77.78,
-      "roc_auc": 0.9183,
-      "trajectory_accuracy": 74.05,
-      "trajectory_macro_f1": 72.96,
-      "mae": 4.09,
-      "rmse": 5.297
-    },
-    {
-      "model": "Ablation C: + Resident-Specific Baseline",
-      "accuracy": 90.83,
-      "precision": 82.65,
-      "recall": 82.27,
-      "f1_score": 82.46,
-      "roc_auc": 0.9674,
-      "trajectory_accuracy": 85.36,
-      "trajectory_macro_f1": 84.42,
-      "mae": 3.857,
-      "rmse": 5.021
-    },
-    {
-      "model": "Ablation D: + Temporal Trend (Full RALPA)",
-      "accuracy": 92.98,
-      "precision": 87.1,
-      "recall": 85.91,
-      "f1_score": 86.5,
-      "roc_auc": 0.9705,
-      "trajectory_accuracy": 86.9,
-      "trajectory_macro_f1": 86.24,
-      "mae": 3.521,
-      "rmse": 4.555
+  },
+  "comparative_benchmark": {
+    "primary_family": "lightgbm",
+    "by_model_family": {
+      "logistic_regression": [
+        {
+          "model_id": "model_1_non_personalized",
+          "model": "Model 1: Non-Personalized ML (Static Multimodal)",
+          "model_family": "logistic_regression",
+          "description": "Uses current-visit multimodal features (facial, vocal, questionnaire, social) without resident-specific baseline adaptation.",
+          "feature_count": 15,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 93.33,
+              "precision": 95.52,
+              "recall": 85.33,
+              "f1_score": 90.14,
+              "macro_f1": 92.55,
+              "roc_auc": 0.9781,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    132,
+                    3
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.31,
+                  "recall": 97.78,
+                  "f1_score": 94.96,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 95.52,
+                  "recall": 85.33,
+                  "f1_score": 90.14,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 75.71,
+              "macro_precision": 76.52,
+              "macro_recall": 72.67,
+              "macro_f1": 73.62,
+              "weighted_f1": 75.54,
+              "roc_auc_ovr_macro": 0.8995,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    72,
+                    0,
+                    12
+                  ],
+                  [
+                    1,
+                    26,
+                    22
+                  ],
+                  [
+                    8,
+                    8,
+                    61
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 88.89,
+                  "recall": 85.71,
+                  "f1_score": 87.27,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 76.47,
+                  "recall": 53.06,
+                  "f1_score": 62.65,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 64.21,
+                  "recall": 79.22,
+                  "f1_score": 70.93,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.268,
+              "rmse": 4.088
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 87.14,
+              "precision": 80.77,
+              "recall": 71.19,
+              "f1_score": 75.68,
+              "macro_f1": 83.47,
+              "roc_auc": 0.9121,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    141,
+                    10
+                  ],
+                  [
+                    17,
+                    42
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 89.24,
+                  "recall": 93.38,
+                  "f1_score": 91.26,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 80.77,
+                  "recall": 71.19,
+                  "f1_score": 75.68,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 64.29,
+              "macro_precision": 59.75,
+              "macro_recall": 58.93,
+              "macro_f1": 59.15,
+              "weighted_f1": 64.52,
+              "roc_auc_ovr_macro": 0.7945,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    45,
+                    0,
+                    25
+                  ],
+                  [
+                    0,
+                    12,
+                    16
+                  ],
+                  [
+                    15,
+                    19,
+                    78
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 75.0,
+                  "recall": 64.29,
+                  "f1_score": 69.23,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 38.71,
+                  "recall": 42.86,
+                  "f1_score": 40.68,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 65.55,
+                  "recall": 69.64,
+                  "f1_score": 67.53,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.396,
+              "rmse": 4.23
+            }
+          }
+        },
+        {
+          "model_id": "model_2_population_level",
+          "model": "Model 2: Population-Level Model (Cohort Curves)",
+          "model_family": "logistic_regression",
+          "description": "Uses population-level training-cohort means, standard deviations, and population-relative z-scores by visit month without individual resident history.",
+          "feature_count": 11,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 94.76,
+              "precision": 94.44,
+              "recall": 90.67,
+              "f1_score": 92.52,
+              "macro_f1": 94.24,
+              "roc_auc": 0.9836,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    131,
+                    4
+                  ],
+                  [
+                    7,
+                    68
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 94.93,
+                  "recall": 97.04,
+                  "f1_score": 95.97,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 94.44,
+                  "recall": 90.67,
+                  "f1_score": 92.52,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 77.14,
+              "macro_precision": 76.07,
+              "macro_recall": 73.29,
+              "macro_f1": 73.86,
+              "weighted_f1": 76.57,
+              "roc_auc_ovr_macro": 0.9273,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    77,
+                    0,
+                    7
+                  ],
+                  [
+                    2,
+                    24,
+                    23
+                  ],
+                  [
+                    6,
+                    10,
+                    61
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.59,
+                  "recall": 91.67,
+                  "f1_score": 91.12,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 70.59,
+                  "recall": 48.98,
+                  "f1_score": 57.83,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 67.03,
+                  "recall": 79.22,
+                  "f1_score": 72.62,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.286,
+              "rmse": 4.124
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 84.76,
+              "precision": 76.47,
+              "recall": 66.1,
+              "f1_score": 70.91,
+              "macro_f1": 80.29,
+              "roc_auc": 0.9175,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    139,
+                    12
+                  ],
+                  [
+                    20,
+                    39
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 87.42,
+                  "recall": 92.05,
+                  "f1_score": 89.68,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 76.47,
+                  "recall": 66.1,
+                  "f1_score": 70.91,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 60.48,
+              "macro_precision": 54.13,
+              "macro_recall": 53.15,
+              "macro_f1": 53.52,
+              "weighted_f1": 60.85,
+              "roc_auc_ovr_macro": 0.7956,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    46,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    8,
+                    20
+                  ],
+                  [
+                    16,
+                    23,
+                    73
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 74.19,
+                  "recall": 65.71,
+                  "f1_score": 69.7,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 25.81,
+                  "recall": 28.57,
+                  "f1_score": 27.12,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 62.39,
+                  "recall": 65.18,
+                  "f1_score": 63.76,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.428,
+              "rmse": 4.272
+            }
+          }
+        },
+        {
+          "model_id": "model_3_current_state",
+          "model": "Model 3: Current-State Prediction Model",
+          "model_family": "logistic_regression",
+          "description": "Uses only the latest single observation (current risk, emotional wellness, social isolation) without historical deviation or temporal trend.",
+          "feature_count": 3,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 94.29,
+              "precision": 97.01,
+              "recall": 86.67,
+              "f1_score": 91.55,
+              "macro_f1": 93.62,
+              "roc_auc": 0.9778,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    133,
+                    2
+                  ],
+                  [
+                    10,
+                    65
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.01,
+                  "recall": 98.52,
+                  "f1_score": 95.68,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 97.01,
+                  "recall": 86.67,
+                  "f1_score": 91.55,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 76.67,
+              "macro_precision": 76.31,
+              "macro_recall": 74.24,
+              "macro_f1": 74.91,
+              "weighted_f1": 76.66,
+              "roc_auc_ovr_macro": 0.9097,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    73,
+                    0,
+                    11
+                  ],
+                  [
+                    1,
+                    29,
+                    19
+                  ],
+                  [
+                    7,
+                    11,
+                    59
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.12,
+                  "recall": 86.9,
+                  "f1_score": 88.48,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 72.5,
+                  "recall": 59.18,
+                  "f1_score": 65.17,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 66.29,
+                  "recall": 76.62,
+                  "f1_score": 71.08,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.292,
+              "rmse": 4.125
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 88.1,
+              "precision": 81.48,
+              "recall": 74.58,
+              "f1_score": 77.88,
+              "macro_f1": 84.87,
+              "roc_auc": 0.9146,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    141,
+                    10
+                  ],
+                  [
+                    15,
+                    44
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 90.38,
+                  "recall": 93.38,
+                  "f1_score": 91.86,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 81.48,
+                  "recall": 74.58,
+                  "f1_score": 77.88,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 59.05,
+              "macro_precision": 52.43,
+              "macro_recall": 51.37,
+              "macro_f1": 51.77,
+              "weighted_f1": 59.56,
+              "roc_auc_ovr_macro": 0.76,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    46,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    7,
+                    21
+                  ],
+                  [
+                    16,
+                    25,
+                    71
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 74.19,
+                  "recall": 65.71,
+                  "f1_score": 69.7,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 21.88,
+                  "recall": 25.0,
+                  "f1_score": 23.33,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 61.21,
+                  "recall": 63.39,
+                  "f1_score": 62.28,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.411,
+              "rmse": 4.23
+            }
+          }
+        },
+        {
+          "model_id": "model_4_ralpa",
+          "model": "Model 4: Proposed RALPA (Baseline + Deviation + Trend)",
+          "model_family": "logistic_regression",
+          "description": "Uses multimodal fusion, resident-specific causal baseline, baseline deviation detection, and longitudinal temporal trend features.",
+          "feature_count": 48,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 92.86,
+              "precision": 91.67,
+              "recall": 88.0,
+              "f1_score": 89.8,
+              "macro_f1": 92.15,
+              "roc_auc": 0.9848,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    129,
+                    6
+                  ],
+                  [
+                    9,
+                    66
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.48,
+                  "recall": 95.56,
+                  "f1_score": 94.51,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 91.67,
+                  "recall": 88.0,
+                  "f1_score": 89.8,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 85.71,
+              "macro_precision": 88.82,
+              "macro_recall": 83.87,
+              "macro_f1": 85.33,
+              "weighted_f1": 85.75,
+              "roc_auc_ovr_macro": 0.9575,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    75,
+                    0,
+                    9
+                  ],
+                  [
+                    1,
+                    35,
+                    13
+                  ],
+                  [
+                    7,
+                    0,
+                    70
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.36,
+                  "recall": 89.29,
+                  "f1_score": 89.82,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 100.0,
+                  "recall": 71.43,
+                  "f1_score": 83.33,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 76.09,
+                  "recall": 90.91,
+                  "f1_score": 82.84,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.085,
+              "rmse": 3.908
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 92.86,
+              "precision": 90.74,
+              "recall": 83.05,
+              "f1_score": 86.73,
+              "macro_f1": 90.92,
+              "roc_auc": 0.9617,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    146,
+                    5
+                  ],
+                  [
+                    10,
+                    49
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.59,
+                  "recall": 96.69,
+                  "f1_score": 95.11,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 90.74,
+                  "recall": 83.05,
+                  "f1_score": 86.73,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 85.24,
+              "macro_precision": 85.26,
+              "macro_recall": 83.63,
+              "macro_f1": 84.27,
+              "weighted_f1": 85.18,
+              "roc_auc_ovr_macro": 0.9491,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    55,
+                    0,
+                    15
+                  ],
+                  [
+                    0,
+                    23,
+                    5
+                  ],
+                  [
+                    6,
+                    5,
+                    101
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.16,
+                  "recall": 78.57,
+                  "f1_score": 83.97,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 82.14,
+                  "recall": 82.14,
+                  "f1_score": 82.14,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 83.47,
+                  "recall": 90.18,
+                  "f1_score": 86.7,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.1,
+              "rmse": 3.872
+            }
+          }
+        }
+      ],
+      "lightgbm": [
+        {
+          "model_id": "model_1_non_personalized",
+          "model": "Model 1: Non-Personalized ML (Static Multimodal)",
+          "model_family": "lightgbm",
+          "description": "Uses current-visit multimodal features (facial, vocal, questionnaire, social) without resident-specific baseline adaptation.",
+          "feature_count": 15,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 91.43,
+              "precision": 90.14,
+              "recall": 85.33,
+              "f1_score": 87.67,
+              "macro_f1": 90.55,
+              "roc_auc": 0.9576,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    128,
+                    7
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.09,
+                  "recall": 94.81,
+                  "f1_score": 93.43,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 90.14,
+                  "recall": 85.33,
+                  "f1_score": 87.67,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 72.38,
+              "macro_precision": 70.92,
+              "macro_recall": 69.39,
+              "macro_f1": 69.89,
+              "weighted_f1": 72.61,
+              "roc_auc_ovr_macro": 0.8737,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    72,
+                    0,
+                    12
+                  ],
+                  [
+                    1,
+                    25,
+                    23
+                  ],
+                  [
+                    4,
+                    18,
+                    55
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 93.51,
+                  "recall": 85.71,
+                  "f1_score": 89.44,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 58.14,
+                  "recall": 51.02,
+                  "f1_score": 54.35,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 61.11,
+                  "recall": 71.43,
+                  "f1_score": 65.87,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.751,
+              "rmse": 4.714
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 86.67,
+              "precision": 78.18,
+              "recall": 72.88,
+              "f1_score": 75.44,
+              "macro_f1": 83.14,
+              "roc_auc": 0.9093,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    139,
+                    12
+                  ],
+                  [
+                    16,
+                    43
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 89.68,
+                  "recall": 92.05,
+                  "f1_score": 90.85,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 78.18,
+                  "recall": 72.88,
+                  "f1_score": 75.44,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 65.71,
+              "macro_precision": 59.0,
+              "macro_recall": 58.93,
+              "macro_f1": 58.94,
+              "weighted_f1": 65.91,
+              "roc_auc_ovr_macro": 0.7867,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    50,
+                    1,
+                    19
+                  ],
+                  [
+                    2,
+                    10,
+                    16
+                  ],
+                  [
+                    15,
+                    19,
+                    78
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 74.63,
+                  "recall": 71.43,
+                  "f1_score": 72.99,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 33.33,
+                  "recall": 35.71,
+                  "f1_score": 34.48,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 69.03,
+                  "recall": 69.64,
+                  "f1_score": 69.33,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 4.06,
+              "rmse": 5.026
+            }
+          }
+        },
+        {
+          "model_id": "model_2_population_level",
+          "model": "Model 2: Population-Level Model (Cohort Curves)",
+          "model_family": "lightgbm",
+          "description": "Uses population-level training-cohort means, standard deviations, and population-relative z-scores by visit month without individual resident history.",
+          "feature_count": 11,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 90.0,
+              "precision": 86.49,
+              "recall": 85.33,
+              "f1_score": 85.91,
+              "macro_f1": 89.08,
+              "roc_auc": 0.9715,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    125,
+                    10
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 91.91,
+                  "recall": 92.59,
+                  "f1_score": 92.25,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 86.49,
+                  "recall": 85.33,
+                  "f1_score": 85.91,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 79.05,
+              "macro_precision": 77.74,
+              "macro_recall": 77.78,
+              "macro_f1": 77.71,
+              "weighted_f1": 78.88,
+              "roc_auc_ovr_macro": 0.9188,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    76,
+                    2,
+                    6
+                  ],
+                  [
+                    3,
+                    35,
+                    11
+                  ],
+                  [
+                    10,
+                    12,
+                    55
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 85.39,
+                  "recall": 90.48,
+                  "f1_score": 87.86,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 71.43,
+                  "recall": 71.43,
+                  "f1_score": 71.43,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 76.39,
+                  "recall": 71.43,
+                  "f1_score": 73.83,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.444,
+              "rmse": 4.372
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 85.71,
+              "precision": 75.44,
+              "recall": 72.88,
+              "f1_score": 74.14,
+              "macro_f1": 82.13,
+              "roc_auc": 0.9232,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    137,
+                    14
+                  ],
+                  [
+                    16,
+                    43
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 89.54,
+                  "recall": 90.73,
+                  "f1_score": 90.13,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 75.44,
+                  "recall": 72.88,
+                  "f1_score": 74.14,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 65.71,
+              "macro_precision": 59.01,
+              "macro_recall": 60.0,
+              "macro_f1": 59.34,
+              "weighted_f1": 66.3,
+              "roc_auc_ovr_macro": 0.807,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    51,
+                    5,
+                    14
+                  ],
+                  [
+                    1,
+                    11,
+                    16
+                  ],
+                  [
+                    17,
+                    19,
+                    76
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 73.91,
+                  "recall": 72.86,
+                  "f1_score": 73.38,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 31.43,
+                  "recall": 39.29,
+                  "f1_score": 34.92,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 71.7,
+                  "recall": 67.86,
+                  "f1_score": 69.72,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.769,
+              "rmse": 4.795
+            }
+          }
+        },
+        {
+          "model_id": "model_3_current_state",
+          "model": "Model 3: Current-State Prediction Model",
+          "model_family": "lightgbm",
+          "description": "Uses only the latest single observation (current risk, emotional wellness, social isolation) without historical deviation or temporal trend.",
+          "feature_count": 3,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 91.9,
+              "precision": 90.28,
+              "recall": 86.67,
+              "f1_score": 88.44,
+              "macro_f1": 91.1,
+              "roc_auc": 0.9654,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    128,
+                    7
+                  ],
+                  [
+                    10,
+                    65
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.75,
+                  "recall": 94.81,
+                  "f1_score": 93.77,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 90.28,
+                  "recall": 86.67,
+                  "f1_score": 88.44,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 75.24,
+              "macro_precision": 74.33,
+              "macro_recall": 74.11,
+              "macro_f1": 74.13,
+              "weighted_f1": 75.47,
+              "roc_auc_ovr_macro": 0.8995,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    68,
+                    4,
+                    12
+                  ],
+                  [
+                    2,
+                    33,
+                    14
+                  ],
+                  [
+                    7,
+                    13,
+                    57
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 88.31,
+                  "recall": 80.95,
+                  "f1_score": 84.47,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 66.0,
+                  "recall": 67.35,
+                  "f1_score": 66.67,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 68.67,
+                  "recall": 74.03,
+                  "f1_score": 71.25,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.594,
+              "rmse": 4.473
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 86.67,
+              "precision": 80.39,
+              "recall": 69.49,
+              "f1_score": 74.55,
+              "macro_f1": 82.76,
+              "roc_auc": 0.9107,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    141,
+                    10
+                  ],
+                  [
+                    18,
+                    41
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 88.68,
+                  "recall": 93.38,
+                  "f1_score": 90.97,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 80.39,
+                  "recall": 69.49,
+                  "f1_score": 74.55,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 63.33,
+              "macro_precision": 56.62,
+              "macro_recall": 57.08,
+              "macro_f1": 56.73,
+              "weighted_f1": 63.86,
+              "roc_auc_ovr_macro": 0.7596,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    48,
+                    5,
+                    17
+                  ],
+                  [
+                    1,
+                    10,
+                    17
+                  ],
+                  [
+                    18,
+                    19,
+                    75
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 71.64,
+                  "recall": 68.57,
+                  "f1_score": 70.07,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 29.41,
+                  "recall": 35.71,
+                  "f1_score": 32.26,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 68.81,
+                  "recall": 66.96,
+                  "f1_score": 67.87,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.637,
+              "rmse": 4.669
+            }
+          }
+        },
+        {
+          "model_id": "model_4_ralpa",
+          "model": "Model 4: Proposed RALPA (Baseline + Deviation + Trend)",
+          "model_family": "lightgbm",
+          "description": "Uses multimodal fusion, resident-specific causal baseline, baseline deviation detection, and longitudinal temporal trend features.",
+          "feature_count": 48,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 91.43,
+              "precision": 90.14,
+              "recall": 85.33,
+              "f1_score": 87.67,
+              "macro_f1": 90.55,
+              "roc_auc": 0.9844,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    128,
+                    7
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.09,
+                  "recall": 94.81,
+                  "f1_score": 93.43,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 90.14,
+                  "recall": 85.33,
+                  "f1_score": 87.67,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 87.62,
+              "macro_precision": 89.8,
+              "macro_recall": 85.82,
+              "macro_f1": 87.02,
+              "weighted_f1": 87.63,
+              "roc_auc_ovr_macro": 0.9613,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    76,
+                    0,
+                    8
+                  ],
+                  [
+                    1,
+                    36,
+                    12
+                  ],
+                  [
+                    4,
+                    1,
+                    72
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 93.83,
+                  "recall": 90.48,
+                  "f1_score": 92.12,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 97.3,
+                  "recall": 73.47,
+                  "f1_score": 83.72,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 78.26,
+                  "recall": 93.51,
+                  "f1_score": 85.21,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.156,
+              "rmse": 4.057
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 91.9,
+              "precision": 88.89,
+              "recall": 81.36,
+              "f1_score": 84.96,
+              "macro_f1": 89.71,
+              "roc_auc": 0.9612,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    145,
+                    6
+                  ],
+                  [
+                    11,
+                    48
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.95,
+                  "recall": 96.03,
+                  "f1_score": 94.46,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 88.89,
+                  "recall": 81.36,
+                  "f1_score": 84.96,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 87.14,
+              "macro_precision": 88.1,
+              "macro_recall": 85.71,
+              "macro_f1": 86.71,
+              "weighted_f1": 87.03,
+              "roc_auc_ovr_macro": 0.9695,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    55,
+                    1,
+                    14
+                  ],
+                  [
+                    0,
+                    24,
+                    4
+                  ],
+                  [
+                    6,
+                    2,
+                    104
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.16,
+                  "recall": 78.57,
+                  "f1_score": 83.97,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 88.89,
+                  "recall": 85.71,
+                  "f1_score": 87.27,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 85.25,
+                  "recall": 92.86,
+                  "f1_score": 88.89,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.288,
+              "rmse": 4.134
+            }
+          }
+        }
+      ]
     }
-  ],
-  "top_feature_importances": [
+  },
+  "deployed_ralpa_model_evaluation": {
+    "available": true,
+    "model_id": "deployed_ralpa_149f",
+    "model": "Deployed RALPA 149-Feature Ensemble (Colab v2)",
+    "feature_count": 149,
+    "high_risk_threshold": 0.31000000000000005,
+    "high_risk_ensemble_models": [
+      "LGBMClassifier",
+      "LGBMClassifier",
+      "Pipeline",
+      "HistGradientBoostingClassifier"
+    ],
+    "trajectory_ensemble_models": [
+      "LGBMClassifier",
+      "LGBMClassifier",
+      "Pipeline"
+    ],
+    "note": "Evaluates the actual deployed 149-feature joblib ensembles on the identical held-out test split without refitting on this benchmark cohort (cross-distribution evaluation). Continuous next-visit risk uses the deployed causal linear trend extrapolation.",
+    "test": {
+      "binary_high_risk": {
+        "accuracy": 80.95,
+        "precision": 69.39,
+        "recall": 57.63,
+        "f1_score": 62.96,
+        "macro_f1": 75.07,
+        "roc_auc": 0.8687,
+        "confusion_matrix": {
+          "labels": [
+            "Not High Risk",
+            "High Risk"
+          ],
+          "matrix": [
+            [
+              136,
+              15
+            ],
+            [
+              25,
+              34
+            ]
+          ]
+        },
+        "per_class": {
+          "Not High Risk": {
+            "precision": 84.47,
+            "recall": 90.07,
+            "f1_score": 87.18,
+            "support": 151
+          },
+          "High Risk": {
+            "precision": 69.39,
+            "recall": 57.63,
+            "f1_score": 62.96,
+            "support": 59
+          }
+        }
+      },
+      "trajectory_3class": {
+        "accuracy": 50.95,
+        "macro_precision": 38.21,
+        "macro_recall": 37.74,
+        "macro_f1": 37.83,
+        "weighted_f1": 50.72,
+        "roc_auc_ovr_macro": 0.6408,
+        "confusion_matrix": {
+          "labels": [
+            "deteriorating",
+            "improving",
+            "stable"
+          ],
+          "matrix": [
+            [
+              23,
+              24,
+              23
+            ],
+            [
+              12,
+              2,
+              14
+            ],
+            [
+              23,
+              7,
+              82
+            ]
+          ]
+        },
+        "per_class": {
+          "deteriorating": {
+            "precision": 39.66,
+            "recall": 32.86,
+            "f1_score": 35.94,
+            "support": 70
+          },
+          "improving": {
+            "precision": 6.06,
+            "recall": 7.14,
+            "f1_score": 6.56,
+            "support": 28
+          },
+          "stable": {
+            "precision": 68.91,
+            "recall": 73.21,
+            "f1_score": 71.0,
+            "support": 112
+          }
+        }
+      },
+      "risk_forecasting": {
+        "mae": 3.211,
+        "rmse": 4.137
+      }
+    }
+  },
+  "ablation_study": {
+    "by_model_family": {
+      "logistic_regression": [
+        {
+          "model_id": "ablation_1_current_state",
+          "model": "Ablation 1: Current-State Only",
+          "model_family": "logistic_regression",
+          "description": "Latest fused risk, wellness, and social isolation scores only.",
+          "feature_count": 3,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 94.29,
+              "precision": 97.01,
+              "recall": 86.67,
+              "f1_score": 91.55,
+              "macro_f1": 93.62,
+              "roc_auc": 0.9778,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    133,
+                    2
+                  ],
+                  [
+                    10,
+                    65
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.01,
+                  "recall": 98.52,
+                  "f1_score": 95.68,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 97.01,
+                  "recall": 86.67,
+                  "f1_score": 91.55,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 76.67,
+              "macro_precision": 76.31,
+              "macro_recall": 74.24,
+              "macro_f1": 74.91,
+              "weighted_f1": 76.66,
+              "roc_auc_ovr_macro": 0.9097,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    73,
+                    0,
+                    11
+                  ],
+                  [
+                    1,
+                    29,
+                    19
+                  ],
+                  [
+                    7,
+                    11,
+                    59
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.12,
+                  "recall": 86.9,
+                  "f1_score": 88.48,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 72.5,
+                  "recall": 59.18,
+                  "f1_score": 65.17,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 66.29,
+                  "recall": 76.62,
+                  "f1_score": 71.08,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.292,
+              "rmse": 4.125
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 88.1,
+              "precision": 81.48,
+              "recall": 74.58,
+              "f1_score": 77.88,
+              "macro_f1": 84.87,
+              "roc_auc": 0.9146,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    141,
+                    10
+                  ],
+                  [
+                    15,
+                    44
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 90.38,
+                  "recall": 93.38,
+                  "f1_score": 91.86,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 81.48,
+                  "recall": 74.58,
+                  "f1_score": 77.88,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 59.05,
+              "macro_precision": 52.43,
+              "macro_recall": 51.37,
+              "macro_f1": 51.77,
+              "weighted_f1": 59.56,
+              "roc_auc_ovr_macro": 0.76,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    46,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    7,
+                    21
+                  ],
+                  [
+                    16,
+                    25,
+                    71
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 74.19,
+                  "recall": 65.71,
+                  "f1_score": 69.7,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 21.88,
+                  "recall": 25.0,
+                  "f1_score": 23.33,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 61.21,
+                  "recall": 63.39,
+                  "f1_score": 62.28,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.411,
+              "rmse": 4.23
+            }
+          }
+        },
+        {
+          "model_id": "ablation_2_multimodal_fusion",
+          "model": "Ablation 2: Current-State + Multimodal Fusion",
+          "model_family": "logistic_regression",
+          "description": "Adds full current-visit facial, vocal, questionnaire, and social-behavioral multimodal features.",
+          "feature_count": 15,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 93.33,
+              "precision": 95.52,
+              "recall": 85.33,
+              "f1_score": 90.14,
+              "macro_f1": 92.55,
+              "roc_auc": 0.9781,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    132,
+                    3
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.31,
+                  "recall": 97.78,
+                  "f1_score": 94.96,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 95.52,
+                  "recall": 85.33,
+                  "f1_score": 90.14,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 75.71,
+              "macro_precision": 76.52,
+              "macro_recall": 72.67,
+              "macro_f1": 73.62,
+              "weighted_f1": 75.54,
+              "roc_auc_ovr_macro": 0.8995,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    72,
+                    0,
+                    12
+                  ],
+                  [
+                    1,
+                    26,
+                    22
+                  ],
+                  [
+                    8,
+                    8,
+                    61
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 88.89,
+                  "recall": 85.71,
+                  "f1_score": 87.27,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 76.47,
+                  "recall": 53.06,
+                  "f1_score": 62.65,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 64.21,
+                  "recall": 79.22,
+                  "f1_score": 70.93,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.268,
+              "rmse": 4.088
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 87.14,
+              "precision": 80.77,
+              "recall": 71.19,
+              "f1_score": 75.68,
+              "macro_f1": 83.47,
+              "roc_auc": 0.9121,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    141,
+                    10
+                  ],
+                  [
+                    17,
+                    42
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 89.24,
+                  "recall": 93.38,
+                  "f1_score": 91.26,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 80.77,
+                  "recall": 71.19,
+                  "f1_score": 75.68,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 64.29,
+              "macro_precision": 59.75,
+              "macro_recall": 58.93,
+              "macro_f1": 59.15,
+              "weighted_f1": 64.52,
+              "roc_auc_ovr_macro": 0.7945,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    45,
+                    0,
+                    25
+                  ],
+                  [
+                    0,
+                    12,
+                    16
+                  ],
+                  [
+                    15,
+                    19,
+                    78
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 75.0,
+                  "recall": 64.29,
+                  "f1_score": 69.23,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 38.71,
+                  "recall": 42.86,
+                  "f1_score": 40.68,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 65.55,
+                  "recall": 69.64,
+                  "f1_score": 67.53,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.396,
+              "rmse": 4.23
+            }
+          }
+        },
+        {
+          "model_id": "ablation_3_resident_baseline",
+          "model": "Ablation 3: Multimodal Fusion + Resident-Specific Baseline",
+          "model_family": "logistic_regression",
+          "description": "Adds strictly causal resident-specific historical baseline mean/std and baseline deviation features.",
+          "feature_count": 21,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 94.29,
+              "precision": 95.65,
+              "recall": 88.0,
+              "f1_score": 91.67,
+              "macro_f1": 93.66,
+              "roc_auc": 0.9859,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    132,
+                    3
+                  ],
+                  [
+                    9,
+                    66
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.62,
+                  "recall": 97.78,
+                  "f1_score": 95.65,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 95.65,
+                  "recall": 88.0,
+                  "f1_score": 91.67,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 84.76,
+              "macro_precision": 88.47,
+              "macro_recall": 82.27,
+              "macro_f1": 83.82,
+              "weighted_f1": 84.68,
+              "roc_auc_ovr_macro": 0.944,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    75,
+                    0,
+                    9
+                  ],
+                  [
+                    1,
+                    32,
+                    16
+                  ],
+                  [
+                    6,
+                    0,
+                    71
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 91.46,
+                  "recall": 89.29,
+                  "f1_score": 90.36,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 100.0,
+                  "recall": 65.31,
+                  "f1_score": 79.01,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 73.96,
+                  "recall": 92.21,
+                  "f1_score": 82.08,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.232,
+              "rmse": 4.079
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 90.95,
+              "precision": 87.04,
+              "recall": 79.66,
+              "f1_score": 83.19,
+              "macro_f1": 88.5,
+              "roc_auc": 0.9522,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    144,
+                    7
+                  ],
+                  [
+                    12,
+                    47
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.31,
+                  "recall": 95.36,
+                  "f1_score": 93.81,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 87.04,
+                  "recall": 79.66,
+                  "f1_score": 83.19,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 80.95,
+              "macro_precision": 79.74,
+              "macro_recall": 77.02,
+              "macro_f1": 78.1,
+              "weighted_f1": 80.9,
+              "roc_auc_ovr_macro": 0.9316,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    53,
+                    0,
+                    17
+                  ],
+                  [
+                    0,
+                    19,
+                    9
+                  ],
+                  [
+                    6,
+                    8,
+                    98
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 89.83,
+                  "recall": 75.71,
+                  "f1_score": 82.17,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 70.37,
+                  "recall": 67.86,
+                  "f1_score": 69.09,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 79.03,
+                  "recall": 87.5,
+                  "f1_score": 83.05,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.332,
+              "rmse": 4.209
+            }
+          }
+        },
+        {
+          "model_id": "ablation_4_full_ralpa",
+          "model": "Ablation 4: Full RALPA (+ Temporal Trend Analysis)",
+          "model_family": "logistic_regression",
+          "description": "Adds causal temporal OLS slope, lag-1, and first-difference (delta-1) trajectory features.",
+          "feature_count": 48,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 92.86,
+              "precision": 91.67,
+              "recall": 88.0,
+              "f1_score": 89.8,
+              "macro_f1": 92.15,
+              "roc_auc": 0.9848,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    129,
+                    6
+                  ],
+                  [
+                    9,
+                    66
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.48,
+                  "recall": 95.56,
+                  "f1_score": 94.51,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 91.67,
+                  "recall": 88.0,
+                  "f1_score": 89.8,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 85.71,
+              "macro_precision": 88.82,
+              "macro_recall": 83.87,
+              "macro_f1": 85.33,
+              "weighted_f1": 85.75,
+              "roc_auc_ovr_macro": 0.9575,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    75,
+                    0,
+                    9
+                  ],
+                  [
+                    1,
+                    35,
+                    13
+                  ],
+                  [
+                    7,
+                    0,
+                    70
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.36,
+                  "recall": 89.29,
+                  "f1_score": 89.82,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 100.0,
+                  "recall": 71.43,
+                  "f1_score": 83.33,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 76.09,
+                  "recall": 90.91,
+                  "f1_score": 82.84,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.085,
+              "rmse": 3.908
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 92.86,
+              "precision": 90.74,
+              "recall": 83.05,
+              "f1_score": 86.73,
+              "macro_f1": 90.92,
+              "roc_auc": 0.9617,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    146,
+                    5
+                  ],
+                  [
+                    10,
+                    49
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.59,
+                  "recall": 96.69,
+                  "f1_score": 95.11,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 90.74,
+                  "recall": 83.05,
+                  "f1_score": 86.73,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 85.24,
+              "macro_precision": 85.26,
+              "macro_recall": 83.63,
+              "macro_f1": 84.27,
+              "weighted_f1": 85.18,
+              "roc_auc_ovr_macro": 0.9491,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    55,
+                    0,
+                    15
+                  ],
+                  [
+                    0,
+                    23,
+                    5
+                  ],
+                  [
+                    6,
+                    5,
+                    101
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.16,
+                  "recall": 78.57,
+                  "f1_score": 83.97,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 82.14,
+                  "recall": 82.14,
+                  "f1_score": 82.14,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 83.47,
+                  "recall": 90.18,
+                  "f1_score": 86.7,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.1,
+              "rmse": 3.872
+            }
+          }
+        }
+      ],
+      "lightgbm": [
+        {
+          "model_id": "ablation_1_current_state",
+          "model": "Ablation 1: Current-State Only",
+          "model_family": "lightgbm",
+          "description": "Latest fused risk, wellness, and social isolation scores only.",
+          "feature_count": 3,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 91.9,
+              "precision": 90.28,
+              "recall": 86.67,
+              "f1_score": 88.44,
+              "macro_f1": 91.1,
+              "roc_auc": 0.9654,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    128,
+                    7
+                  ],
+                  [
+                    10,
+                    65
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.75,
+                  "recall": 94.81,
+                  "f1_score": 93.77,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 90.28,
+                  "recall": 86.67,
+                  "f1_score": 88.44,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 75.24,
+              "macro_precision": 74.33,
+              "macro_recall": 74.11,
+              "macro_f1": 74.13,
+              "weighted_f1": 75.47,
+              "roc_auc_ovr_macro": 0.8995,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    68,
+                    4,
+                    12
+                  ],
+                  [
+                    2,
+                    33,
+                    14
+                  ],
+                  [
+                    7,
+                    13,
+                    57
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 88.31,
+                  "recall": 80.95,
+                  "f1_score": 84.47,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 66.0,
+                  "recall": 67.35,
+                  "f1_score": 66.67,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 68.67,
+                  "recall": 74.03,
+                  "f1_score": 71.25,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.594,
+              "rmse": 4.473
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 86.67,
+              "precision": 80.39,
+              "recall": 69.49,
+              "f1_score": 74.55,
+              "macro_f1": 82.76,
+              "roc_auc": 0.9107,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    141,
+                    10
+                  ],
+                  [
+                    18,
+                    41
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 88.68,
+                  "recall": 93.38,
+                  "f1_score": 90.97,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 80.39,
+                  "recall": 69.49,
+                  "f1_score": 74.55,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 63.33,
+              "macro_precision": 56.62,
+              "macro_recall": 57.08,
+              "macro_f1": 56.73,
+              "weighted_f1": 63.86,
+              "roc_auc_ovr_macro": 0.7596,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    48,
+                    5,
+                    17
+                  ],
+                  [
+                    1,
+                    10,
+                    17
+                  ],
+                  [
+                    18,
+                    19,
+                    75
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 71.64,
+                  "recall": 68.57,
+                  "f1_score": 70.07,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 29.41,
+                  "recall": 35.71,
+                  "f1_score": 32.26,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 68.81,
+                  "recall": 66.96,
+                  "f1_score": 67.87,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.637,
+              "rmse": 4.669
+            }
+          }
+        },
+        {
+          "model_id": "ablation_2_multimodal_fusion",
+          "model": "Ablation 2: Current-State + Multimodal Fusion",
+          "model_family": "lightgbm",
+          "description": "Adds full current-visit facial, vocal, questionnaire, and social-behavioral multimodal features.",
+          "feature_count": 15,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 91.43,
+              "precision": 90.14,
+              "recall": 85.33,
+              "f1_score": 87.67,
+              "macro_f1": 90.55,
+              "roc_auc": 0.9576,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    128,
+                    7
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.09,
+                  "recall": 94.81,
+                  "f1_score": 93.43,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 90.14,
+                  "recall": 85.33,
+                  "f1_score": 87.67,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 72.38,
+              "macro_precision": 70.92,
+              "macro_recall": 69.39,
+              "macro_f1": 69.89,
+              "weighted_f1": 72.61,
+              "roc_auc_ovr_macro": 0.8737,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    72,
+                    0,
+                    12
+                  ],
+                  [
+                    1,
+                    25,
+                    23
+                  ],
+                  [
+                    4,
+                    18,
+                    55
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 93.51,
+                  "recall": 85.71,
+                  "f1_score": 89.44,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 58.14,
+                  "recall": 51.02,
+                  "f1_score": 54.35,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 61.11,
+                  "recall": 71.43,
+                  "f1_score": 65.87,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.751,
+              "rmse": 4.714
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 86.67,
+              "precision": 78.18,
+              "recall": 72.88,
+              "f1_score": 75.44,
+              "macro_f1": 83.14,
+              "roc_auc": 0.9093,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    139,
+                    12
+                  ],
+                  [
+                    16,
+                    43
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 89.68,
+                  "recall": 92.05,
+                  "f1_score": 90.85,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 78.18,
+                  "recall": 72.88,
+                  "f1_score": 75.44,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 65.71,
+              "macro_precision": 59.0,
+              "macro_recall": 58.93,
+              "macro_f1": 58.94,
+              "weighted_f1": 65.91,
+              "roc_auc_ovr_macro": 0.7867,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    50,
+                    1,
+                    19
+                  ],
+                  [
+                    2,
+                    10,
+                    16
+                  ],
+                  [
+                    15,
+                    19,
+                    78
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 74.63,
+                  "recall": 71.43,
+                  "f1_score": 72.99,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 33.33,
+                  "recall": 35.71,
+                  "f1_score": 34.48,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 69.03,
+                  "recall": 69.64,
+                  "f1_score": 69.33,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 4.06,
+              "rmse": 5.026
+            }
+          }
+        },
+        {
+          "model_id": "ablation_3_resident_baseline",
+          "model": "Ablation 3: Multimodal Fusion + Resident-Specific Baseline",
+          "model_family": "lightgbm",
+          "description": "Adds strictly causal resident-specific historical baseline mean/std and baseline deviation features.",
+          "feature_count": 21,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 94.29,
+              "precision": 95.65,
+              "recall": 88.0,
+              "f1_score": 91.67,
+              "macro_f1": 93.66,
+              "roc_auc": 0.9836,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    132,
+                    3
+                  ],
+                  [
+                    9,
+                    66
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 93.62,
+                  "recall": 97.78,
+                  "f1_score": 95.65,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 95.65,
+                  "recall": 88.0,
+                  "f1_score": 91.67,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 82.86,
+              "macro_precision": 85.57,
+              "macro_recall": 80.57,
+              "macro_f1": 81.93,
+              "weighted_f1": 82.82,
+              "roc_auc_ovr_macro": 0.9336,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    74,
+                    1,
+                    9
+                  ],
+                  [
+                    0,
+                    32,
+                    17
+                  ],
+                  [
+                    8,
+                    1,
+                    68
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.24,
+                  "recall": 88.1,
+                  "f1_score": 89.16,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 94.12,
+                  "recall": 65.31,
+                  "f1_score": 77.11,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 72.34,
+                  "recall": 88.31,
+                  "f1_score": 79.53,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.231,
+              "rmse": 4.223
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 90.0,
+              "precision": 85.19,
+              "recall": 77.97,
+              "f1_score": 81.42,
+              "macro_f1": 87.29,
+              "roc_auc": 0.9512,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    143,
+                    8
+                  ],
+                  [
+                    13,
+                    46
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 91.67,
+                  "recall": 94.7,
+                  "f1_score": 93.16,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 85.19,
+                  "recall": 77.97,
+                  "f1_score": 81.42,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 77.14,
+              "macro_precision": 75.82,
+              "macro_recall": 70.89,
+              "macro_f1": 72.87,
+              "weighted_f1": 76.84,
+              "roc_auc_ovr_macro": 0.926,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    52,
+                    0,
+                    18
+                  ],
+                  [
+                    0,
+                    15,
+                    13
+                  ],
+                  [
+                    10,
+                    7,
+                    95
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 83.87,
+                  "recall": 74.29,
+                  "f1_score": 78.79,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 68.18,
+                  "recall": 53.57,
+                  "f1_score": 60.0,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 75.4,
+                  "recall": 84.82,
+                  "f1_score": 79.83,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.745,
+              "rmse": 4.761
+            }
+          }
+        },
+        {
+          "model_id": "ablation_4_full_ralpa",
+          "model": "Ablation 4: Full RALPA (+ Temporal Trend Analysis)",
+          "model_family": "lightgbm",
+          "description": "Adds causal temporal OLS slope, lag-1, and first-difference (delta-1) trajectory features.",
+          "feature_count": 48,
+          "validation": {
+            "binary_high_risk": {
+              "accuracy": 91.43,
+              "precision": 90.14,
+              "recall": 85.33,
+              "f1_score": 87.67,
+              "macro_f1": 90.55,
+              "roc_auc": 0.9844,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    128,
+                    7
+                  ],
+                  [
+                    11,
+                    64
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.09,
+                  "recall": 94.81,
+                  "f1_score": 93.43,
+                  "support": 135
+                },
+                "High Risk": {
+                  "precision": 90.14,
+                  "recall": 85.33,
+                  "f1_score": 87.67,
+                  "support": 75
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 87.62,
+              "macro_precision": 89.8,
+              "macro_recall": 85.82,
+              "macro_f1": 87.02,
+              "weighted_f1": 87.63,
+              "roc_auc_ovr_macro": 0.9613,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    76,
+                    0,
+                    8
+                  ],
+                  [
+                    1,
+                    36,
+                    12
+                  ],
+                  [
+                    4,
+                    1,
+                    72
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 93.83,
+                  "recall": 90.48,
+                  "f1_score": 92.12,
+                  "support": 84
+                },
+                "improving": {
+                  "precision": 97.3,
+                  "recall": 73.47,
+                  "f1_score": 83.72,
+                  "support": 49
+                },
+                "stable": {
+                  "precision": 78.26,
+                  "recall": 93.51,
+                  "f1_score": 85.21,
+                  "support": 77
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.156,
+              "rmse": 4.057
+            }
+          },
+          "test": {
+            "binary_high_risk": {
+              "accuracy": 91.9,
+              "precision": 88.89,
+              "recall": 81.36,
+              "f1_score": 84.96,
+              "macro_f1": 89.71,
+              "roc_auc": 0.9612,
+              "confusion_matrix": {
+                "labels": [
+                  "Not High Risk",
+                  "High Risk"
+                ],
+                "matrix": [
+                  [
+                    145,
+                    6
+                  ],
+                  [
+                    11,
+                    48
+                  ]
+                ]
+              },
+              "per_class": {
+                "Not High Risk": {
+                  "precision": 92.95,
+                  "recall": 96.03,
+                  "f1_score": 94.46,
+                  "support": 151
+                },
+                "High Risk": {
+                  "precision": 88.89,
+                  "recall": 81.36,
+                  "f1_score": 84.96,
+                  "support": 59
+                }
+              }
+            },
+            "trajectory_3class": {
+              "accuracy": 87.14,
+              "macro_precision": 88.1,
+              "macro_recall": 85.71,
+              "macro_f1": 86.71,
+              "weighted_f1": 87.03,
+              "roc_auc_ovr_macro": 0.9695,
+              "confusion_matrix": {
+                "labels": [
+                  "deteriorating",
+                  "improving",
+                  "stable"
+                ],
+                "matrix": [
+                  [
+                    55,
+                    1,
+                    14
+                  ],
+                  [
+                    0,
+                    24,
+                    4
+                  ],
+                  [
+                    6,
+                    2,
+                    104
+                  ]
+                ]
+              },
+              "per_class": {
+                "deteriorating": {
+                  "precision": 90.16,
+                  "recall": 78.57,
+                  "f1_score": 83.97,
+                  "support": 70
+                },
+                "improving": {
+                  "precision": 88.89,
+                  "recall": 85.71,
+                  "f1_score": 87.27,
+                  "support": 28
+                },
+                "stable": {
+                  "precision": 85.25,
+                  "recall": 92.86,
+                  "f1_score": 88.89,
+                  "support": 112
+                }
+              }
+            },
+            "risk_forecasting": {
+              "mae": 3.288,
+              "rmse": 4.134
+            }
+          }
+        }
+      ]
+    }
+  },
+  "top_feature_importances_train_lgbm": [
     {
-      "feature": "true_risk_score_0_100_vs_hist",
-      "importance_pct": 11.51
-    },
-    {
-      "feature": "wellness_baseline_deviation",
-      "importance_pct": 5.04
+      "feature": "risk_temporal_slope",
+      "importance_pct": 9.23
     },
     {
       "feature": "true_risk_score_0_100_lag1",
-      "importance_pct": 5.04
+      "importance_pct": 8.47
+    },
+    {
+      "feature": "true_risk_score_0_100_vs_hist",
+      "importance_pct": 7.05
     },
     {
       "feature": "social_isolation_score_0_10_lag1",
-      "importance_pct": 4.86
+      "importance_pct": 4.26
     },
     {
-      "feature": "vocal_positive_score_vs_hist",
-      "importance_pct": 4.77
-    },
-    {
-      "feature": "social_baseline_deviation",
-      "importance_pct": 3.74
-    },
-    {
-      "feature": "social_isolation_score_0_10",
-      "importance_pct": 3.47
+      "feature": "true_risk_score_0_100_expstd",
+      "importance_pct": 4.23
     },
     {
       "feature": "conversation_minutes_per_assessment",
-      "importance_pct": 3.3
+      "importance_pct": 3.93
     },
     {
-      "feature": "true_risk_score_0_100_delta1",
-      "importance_pct": 3.27
+      "feature": "questionnaire_loneliness_score_0_10",
+      "importance_pct": 3.54
     },
     {
-      "feature": "true_risk_score_0_100_expmean",
-      "importance_pct": 3.12
-    },
-    {
-      "feature": "social_isolation_score_0_10_vs_hist",
-      "importance_pct": 3.06
+      "feature": "questionnaire_loneliness_score_0_10_vs_hist",
+      "importance_pct": 3.09
     },
     {
       "feature": "vocal_positive_score",
-      "importance_pct": 2.89
+      "importance_pct": 2.99
+    },
+    {
+      "feature": "response_latency_sec",
+      "importance_pct": 2.99
+    },
+    {
+      "feature": "questionnaire_loneliness_score_0_10_lag1",
+      "importance_pct": 2.93
+    },
+    {
+      "feature": "vocal_positive_score_vs_hist",
+      "importance_pct": 2.72
     }
   ]
 }

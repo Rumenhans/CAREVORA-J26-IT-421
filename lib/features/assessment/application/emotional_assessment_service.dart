@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/config/app_config.dart';
@@ -60,8 +60,55 @@ class EmotionalAssessmentException implements Exception {
   String toString() => message;
 }
 
+/// Result of unified 4-modality research fusion (0.40 Q, 0.25 S, 0.20 F, 0.15 V)
+/// with mathematically normalized reweighting across observed modalities only.
+class MultimodalFusionResult {
+  final double wellnessScore;
+  final double lonelinessRisk;
+  final double effWeightQ;
+  final double effWeightS;
+  final double effWeightF;
+  final double effWeightV;
+  final int activeModalityCount;
+  final String riskTier;
+  final String formulaSummary;
+
+  const MultimodalFusionResult({
+    required this.wellnessScore,
+    required this.lonelinessRisk,
+    required this.effWeightQ,
+    required this.effWeightS,
+    required this.effWeightF,
+    required this.effWeightV,
+    required this.activeModalityCount,
+    required this.riskTier,
+    required this.formulaSummary,
+  });
+}
+
+/// Explicit result wrapper for RALPA trajectory fetches so UI displays
+/// an honest error/unavailable state instead of fabricated predictions.
+class RalpaTrajectoryFetchResult {
+  final Map<String, dynamic>? data;
+  final bool isAvailable;
+  final String? errorMessage;
+  final int? statusCode;
+
+  const RalpaTrajectoryFetchResult({
+    this.data,
+    required this.isAvailable,
+    this.errorMessage,
+    this.statusCode,
+  });
+}
+
 /// Service handling score calculation and authenticated submission for emotional assessments.
 class EmotionalAssessmentService {
+  /// Research Methodology Sec 3.2 canonical multimodal fusion weights.
+  static const double weightQuestionnaire = 0.40;
+  static const double weightSocial = 0.25;
+  static const double weightFacial = 0.20;
+  static const double weightVocal = 0.15;
   /// Question IDs with Negative Polarity (Reverse-Scored):
   /// Q4: "Do you often feel left out or lonely when people gather around?"
   /// Q5: "Do you find yourself spending most of your day alone in your room?"
@@ -151,20 +198,114 @@ class EmotionalAssessmentService {
   }
 
   /// Builds the `List<int>` answers payload matching Spring Boot AssessmentSubmissionRequest.
+  /// Strictly requires all [totalQuestions] items to be answered; never converts null/skipped to 1.
   static List<int> buildAnswersPayload(
     Map<int, bool?> answers, {
     int totalQuestions = 10,
   }) {
+    final missing = getUnansweredQuestions(answers, totalQuestions: totalQuestions);
+    if (missing.isNotEmpty) {
+      throw EmotionalAssessmentException(
+        'All $totalQuestions questionnaire questions must be answered before submission. '
+        'Unanswered questions: ${missing.map((q) => 'Q$q').join(', ')}.',
+        statusCode: 400,
+      );
+    }
+
     final List<int> payload = [];
     for (int i = 1; i <= totalQuestions; i++) {
-      final ans = answers[i];
-      if (ans == null) {
-        payload.add(1);
-      } else {
-        payload.add(mapAnswerToBackendIndex(i, ans));
-      }
+      final ans = answers[i]!;
+      payload.add(mapAnswerToBackendIndex(i, ans));
     }
     return payload;
+  }
+
+  /// Computes unified 4-modality wellness and risk scores using Sec 3.2 weights
+  /// (Questionnaire=0.40, Social=0.25, Facial=0.20, Vocal=0.15), reweighting strictly
+  /// across observed (non-null, finite) modalities without fabricating missing scores.
+  static MultimodalFusionResult computeMultimodalFusion({
+    double? questionnaireScore,
+    double? socialScore,
+    double? facialScore,
+    double? vocalScore,
+  }) {
+    double? sanitize(double? val) {
+      if (val == null || val.isNaN || val.isInfinite) return null;
+      return val.clamp(0.0, 100.0).toDouble();
+    }
+
+    final double? q = sanitize(questionnaireScore);
+    final double? s = sanitize(socialScore);
+    final double? f = sanitize(facialScore);
+    final double? v = sanitize(vocalScore);
+
+    double totalActiveWeight = 0.0;
+    int activeCount = 0;
+    if (q != null) {
+      totalActiveWeight += weightQuestionnaire;
+      activeCount++;
+    }
+    if (s != null) {
+      totalActiveWeight += weightSocial;
+      activeCount++;
+    }
+    if (f != null) {
+      totalActiveWeight += weightFacial;
+      activeCount++;
+    }
+    if (v != null) {
+      totalActiveWeight += weightVocal;
+      activeCount++;
+    }
+
+    if (totalActiveWeight <= 0.0) {
+      return const MultimodalFusionResult(
+        wellnessScore: 0.0,
+        lonelinessRisk: 100.0,
+        effWeightQ: 0.0,
+        effWeightS: 0.0,
+        effWeightF: 0.0,
+        effWeightV: 0.0,
+        activeModalityCount: 0,
+        riskTier: 'High Risk',
+        formulaSummary: 'No observed modalities recorded.',
+      );
+    }
+
+    final double effQ = q != null ? (weightQuestionnaire / totalActiveWeight) : 0.0;
+    final double effS = s != null ? (weightSocial / totalActiveWeight) : 0.0;
+    final double effF = f != null ? (weightFacial / totalActiveWeight) : 0.0;
+    final double effV = v != null ? (weightVocal / totalActiveWeight) : 0.0;
+
+    final double weightedSum =
+        (q != null ? q * effQ : 0.0) +
+        (s != null ? s * effS : 0.0) +
+        (f != null ? f * effF : 0.0) +
+        (v != null ? v * effV : 0.0);
+
+    final double wellness = double.parse(weightedSum.clamp(0.0, 100.0).toStringAsFixed(1));
+    final double risk = double.parse((100.0 - wellness).clamp(0.0, 100.0).toStringAsFixed(1));
+    final String riskTier = risk >= 65.0
+        ? 'High Risk'
+        : (risk >= 40.0 ? 'Moderate Risk' : 'Low Risk');
+
+    final List<String> parts = [];
+    if (q != null) parts.add('(${(effQ * 100).round()}% Q × ${q.round()}%)');
+    if (s != null) parts.add('(${(effS * 100).round()}% S × ${s.round()}%)');
+    if (f != null) parts.add('(${(effF * 100).round()}% F × ${f.round()}%)');
+    if (v != null) parts.add('(${(effV * 100).round()}% V × ${v.round()}%)');
+
+    return MultimodalFusionResult(
+      wellnessScore: wellness,
+      lonelinessRisk: risk,
+      effWeightQ: double.parse(effQ.toStringAsFixed(4)),
+      effWeightS: double.parse(effS.toStringAsFixed(4)),
+      effWeightF: double.parse(effF.toStringAsFixed(4)),
+      effWeightV: double.parse(effV.toStringAsFixed(4)),
+      activeModalityCount: activeCount,
+      riskTier: riskTier,
+      formulaSummary: 'Formula: ${parts.join(' + ')} = $wellness%',
+    );
   }
 
   /// Submits the completed assessment to Spring Boot endpoint POST /api/assessments/submit.
@@ -255,6 +396,7 @@ class EmotionalAssessmentService {
 
   static final Map<int, List<Map<String, dynamic>>> _localSubmittedAssessments = {};
   static const String _elderSummaryStorageKey = 'carevora_elder_assessment_summaries_v1';
+  static const String _elderSummaryOwnerStorageKey = 'carevora_elder_assessment_summaries_owner_v1';
 
   /// Live reactive list of latest Elder Assessment Summaries shared with Caregivers.
   static final ValueNotifier<List<Map<String, dynamic>>> liveElderSummariesNotifier =
@@ -277,37 +419,37 @@ class EmotionalAssessmentService {
 
   static Map<String, dynamic> applyFixedMultimodalFormula(Map<String, dynamic> raw) {
     final copy = Map<String, dynamic>.from(raw);
-    final double qScore = (copy['questionnaireWellness'] as num?)?.toDouble() ?? 0.0;
+    final double? qScore = (copy['questionnaireWellness'] as num?)?.toDouble();
+    final bool hasSocial = copy['hasSocialAudit'] == true || copy['socialScore'] != null;
+    final double? socialScore = hasSocial ? (copy['socialScore'] as num?)?.toDouble() : null;
     final bool hasFacial = copy['hasFacialActivity'] == true;
-    final double facialScore = hasFacial ? ((copy['facialScore'] as num?)?.toDouble() ?? 0.0) : 0.0;
+    final double? facialScore = hasFacial ? (copy['facialScore'] as num?)?.toDouble() : null;
     final bool hasVoice = copy['hasVoiceSession'] == true;
-    final double voiceScore = hasVoice ? ((copy['voiceScore'] as num?)?.toDouble() ?? 0.0) : 0.0;
+    final double? voiceScore = hasVoice ? (copy['voiceScore'] as num?)?.toDouble() : null;
 
-    const double effW_Q = 0.50;
-    const double effW_F = 0.30;
-    const double effW_V = 0.20;
-
-    final double wellness = double.parse(
-      ((effW_Q * qScore) + (effW_F * facialScore) + (effW_V * voiceScore))
-          .clamp(0.0, 100.0)
-          .toStringAsFixed(1),
+    final fusion = computeMultimodalFusion(
+      questionnaireScore: qScore,
+      socialScore: socialScore,
+      facialScore: facialScore,
+      vocalScore: voiceScore,
     );
-    final double risk = double.parse((100.0 - wellness).clamp(0.0, 100.0).toStringAsFixed(1));
-    final String riskTier = risk >= 65.0
-        ? 'High Risk'
-        : (risk >= 40.0 ? 'Moderate Risk' : 'Low Risk');
 
-    copy['effWeightQ'] = effW_Q;
-    copy['effWeightF'] = effW_F;
-    copy['effWeightV'] = effW_V;
-    copy['facialScore'] = facialScore;
-    copy['voiceScore'] = voiceScore;
-    copy['wellnessScore'] = wellness;
-    copy['lonelinessRisk'] = risk;
-    copy['riskTier'] = riskTier;
-    copy['isHighRisk'] = risk >= 65.0;
-    copy['formulaSummary'] =
-        'Formula: (50% × ${qScore.round()}%) + (30% × ${facialScore.round()}%) + (20% × ${voiceScore.round()}%) = $wellness%';
+    copy['effWeightQ'] = fusion.effWeightQ;
+    copy['effWeightS'] = fusion.effWeightS;
+    copy['effWeightF'] = fusion.effWeightF;
+    copy['effWeightV'] = fusion.effWeightV;
+    copy['hasSocialAudit'] = socialScore != null;
+    if (socialScore != null) {
+      copy['socialScore'] = socialScore;
+    }
+    copy['facialScore'] = facialScore ?? 0.0;
+    copy['voiceScore'] = voiceScore ?? 0.0;
+    copy['activeModalityCount'] = fusion.activeModalityCount;
+    copy['wellnessScore'] = fusion.wellnessScore;
+    copy['lonelinessRisk'] = fusion.lonelinessRisk;
+    copy['riskTier'] = fusion.riskTier;
+    copy['isHighRisk'] = fusion.lonelinessRisk >= 65.0;
+    copy['formulaSummary'] = fusion.formulaSummary;
     return copy;
   }
 
@@ -330,10 +472,77 @@ class EmotionalAssessmentService {
     return filtered;
   }
 
+  /// Clears locally cached resident summaries (`carevora_elder_assessment_summaries_v1` +
+  /// in-memory notifier). Pass `residentId` to purge only a specific resident (e.g. after
+  /// consent withdrawal or data erasure), or omit `residentId` to wipe all cached summaries
+  /// (e.g. on logout or account switch).
+  static Future<void> clearLocalCachedSummaries({int? residentId}) async {
+    if (residentId == null) {
+      liveElderSummariesNotifier.value = <Map<String, dynamic>>[];
+      _localSubmittedAssessments.clear();
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_elderSummaryStorageKey);
+        await prefs.remove(_elderSummaryOwnerStorageKey);
+      } catch (_) {}
+      return;
+    }
+
+    _localSubmittedAssessments.remove(residentId);
+    final filtered = liveElderSummariesNotifier.value
+        .where((item) => (item['residentId'] as num?)?.toInt() != residentId)
+        .toList();
+    liveElderSummariesNotifier.value = filtered;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_elderSummaryStorageKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          final remaining = decoded
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .where((item) => (item['residentId'] as num?)?.toInt() != residentId)
+              .toList();
+          if (remaining.isEmpty) {
+            await prefs.remove(_elderSummaryStorageKey);
+          } else {
+            await prefs.setString(_elderSummaryStorageKey, jsonEncode(remaining));
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  /// Ensures cached SharedPreferences summaries belong to the active authenticated email;
+  /// if another user signs in on the same device without clean logout, wipes stale cache.
+  static Future<void> bindCacheToSession({required String? ownerEmail}) async {
+    final normalized = ownerEmail?.trim().toLowerCase() ?? '';
+    if (normalized.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final existingOwner = prefs.getString(_elderSummaryOwnerStorageKey)?.trim().toLowerCase();
+      if (existingOwner != null && existingOwner.isNotEmpty && existingOwner != normalized) {
+        await clearLocalCachedSummaries();
+      }
+      await prefs.setString(_elderSummaryOwnerStorageKey, normalized);
+    } catch (_) {}
+  }
+
   static Future<void> loadElderAssessmentSummaries() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.reload();
+      final currentEmail = prefs.getString('carevora_email')?.trim().toLowerCase();
+      final cacheOwner = prefs.getString(_elderSummaryOwnerStorageKey)?.trim().toLowerCase();
+      if (currentEmail != null &&
+          currentEmail.isNotEmpty &&
+          cacheOwner != null &&
+          cacheOwner.isNotEmpty &&
+          currentEmail != cacheOwner) {
+        await clearLocalCachedSummaries();
+        return;
+      }
       final raw = prefs.getString(_elderSummaryStorageKey);
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
@@ -429,25 +638,17 @@ class EmotionalAssessmentService {
       }
     }
 
-    const double effW_Q = 0.50;
-    const double effW_F = 0.30;
-    const double effW_V = 0.20;
-    final double effFacial = hasFacial ? facialScore : 0.0;
-    final double effVoice = hasVoice ? voiceScore : 0.0;
-
-    final double wellness = double.parse(
-      ((effW_Q * qScore) + (effW_F * effFacial) + (effW_V * effVoice)).clamp(0.0, 100.0).toStringAsFixed(1),
+    final double? socialScore = (record['socialScore'] as num?)?.toDouble();
+    final fusion = computeMultimodalFusion(
+      questionnaireScore: qScore,
+      socialScore: socialScore,
+      facialScore: hasFacial ? facialScore : null,
+      vocalScore: hasVoice ? voiceScore : null,
     );
-    final double risk = double.parse((100.0 - wellness).clamp(0.0, 100.0).toStringAsFixed(1));
-    final String riskTier = risk >= 65.0
-        ? 'High Risk'
-        : (risk >= 40.0 ? 'Moderate Risk' : 'Low Risk');
 
-    final List<String> formulaParts = [
-      '(50% × ${qScore.round()}%)',
-      '(30% × ${effFacial.round()}%)',
-      '(20% × ${effVoice.round()}%)',
-    ];
+    final double wellness = fusion.wellnessScore;
+    final double risk = fusion.lonelinessRisk;
+    final String riskTier = fusion.riskTier;
 
     final int favorableCount = (qScore / 10.0).round().clamp(0, 10);
     final Map<String, dynamic> rawReasons = record['negativeReasons'] is Map
@@ -465,6 +666,8 @@ class EmotionalAssessmentService {
       'riskTier': riskTier,
       'isHighRisk': risk >= 65.0,
       'questionnaireWellness': qScore,
+      'hasSocialAudit': socialScore != null,
+      if (socialScore != null) 'socialScore': socialScore,
       'favorableCount': favorableCount,
       'skippedCount': 0,
       'answeredCount': 10,
@@ -477,10 +680,12 @@ class EmotionalAssessmentService {
       'voiceScore': voiceScore,
       'voiceEmotion': voiceEmotion,
       'voiceConf': voiceConf,
-      'effWeightQ': effW_Q,
-      'effWeightF': effW_F,
-      'effWeightV': effW_V,
-      'formulaSummary': 'Formula: ${formulaParts.join(' + ')} = $wellness%',
+      'effWeightQ': fusion.effWeightQ,
+      'effWeightS': fusion.effWeightS,
+      'effWeightF': fusion.effWeightF,
+      'effWeightV': fusion.effWeightV,
+      'activeModalityCount': fusion.activeModalityCount,
+      'formulaSummary': fusion.formulaSummary,
       'submitted': true,
       'negativeReasons': rawReasons,
     };
@@ -649,10 +854,12 @@ class EmotionalAssessmentService {
     return merged.values.toList();
   }
 
-  /// Fetches real RALPA trajectory prediction from GET /api/ai/trajectory/{residentId}.
-  static Future<Map<String, dynamic>?> fetchRalpaTrajectory({
+  /// Fetches real RALPA trajectory prediction from GET /api/ai/trajectory/{residentId}
+  /// and returns an explicit status/error result without fabricating fallback forecasts.
+  static Future<RalpaTrajectoryFetchResult> fetchRalpaTrajectoryResult({
     required int residentId,
     String? token,
+    http.Client? client,
   }) async {
     final uri = Uri.parse('$baseUrl/api/ai/trajectory/$residentId');
     final Map<String, String> headers = {
@@ -663,16 +870,352 @@ class EmotionalAssessmentService {
       headers['Authorization'] = 'Bearer $token';
     }
 
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
     try {
-      final res = await http.get(uri, headers: headers).timeout(const Duration(seconds: 10));
-      if (res.statusCode == 200) {
-        final decoded = jsonDecode(res.body) as Map<String, dynamic>?;
-        if (decoded != null && decoded['success'] == true && decoded['data'] is Map) {
-          return Map<String, dynamic>.from(decoded['data'] as Map);
+      final res = await httpClient.get(uri, headers: headers).timeout(const Duration(seconds: 10));
+      Map<String, dynamic>? decoded;
+      try {
+        decoded = jsonDecode(res.body) as Map<String, dynamic>?;
+      } catch (_) {}
+
+      if (res.statusCode == 200 && decoded != null && decoded['success'] == true && decoded['data'] is Map) {
+        return RalpaTrajectoryFetchResult(
+          data: Map<String, dynamic>.from(decoded['data'] as Map),
+          isAvailable: true,
+          statusCode: res.statusCode,
+        );
+      }
+
+      final String errMsg = decoded?['message']?.toString() ??
+          (res.statusCode == 503
+              ? 'RALPA AI prediction service is currently unavailable (HTTP 503).'
+              : 'Unable to retrieve RALPA trajectory prediction (HTTP ${res.statusCode}).');
+      return RalpaTrajectoryFetchResult(
+        data: null,
+        isAvailable: false,
+        errorMessage: errMsg,
+        statusCode: res.statusCode,
+      );
+    } catch (e) {
+      return RalpaTrajectoryFetchResult(
+        data: null,
+        isAvailable: false,
+        errorMessage: 'RALPA AI service unreachable: $e',
+      );
+    } finally {
+      if (ownsClient) {
+        httpClient.close();
+      }
+    }
+  }
+
+  /// Fetches real RALPA trajectory prediction from GET /api/ai/trajectory/{residentId}.
+  static Future<Map<String, dynamic>?> fetchRalpaTrajectory({
+    required int residentId,
+    String? token,
+  }) async {
+    final result = await fetchRalpaTrajectoryResult(
+      residentId: residentId,
+      token: token,
+    );
+    return result.data;
+  }
+
+  /// Fetches verified Phase 3 RALPA comparative evaluation results from
+  /// GET /api/ai/ralpa-evaluation without fabricating or zeroing unavailable metrics.
+  static Future<RalpaTrajectoryFetchResult> fetchRalpaEvaluationResult({
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/ai/ralpa-evaluation');
+    final Map<String, String> headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient.get(uri, headers: headers).timeout(const Duration(seconds: 10));
+      Map<String, dynamic>? decoded;
+      try {
+        decoded = jsonDecode(res.body) as Map<String, dynamic>?;
+      } catch (_) {}
+
+      if (res.statusCode == 200 && decoded != null && decoded['success'] == true && decoded['data'] is Map) {
+        final data = Map<String, dynamic>.from(decoded['data'] as Map);
+        if (data['comparative_benchmark'] is Map) {
+          return RalpaTrajectoryFetchResult(
+            data: data,
+            isAvailable: true,
+            statusCode: res.statusCode,
+          );
         }
       }
-    } catch (_) {}
-    return null;
+
+      final String errMsg = decoded?['message']?.toString() ??
+          (res.statusCode == 503
+              ? 'RALPA comparative evaluation results are currently unavailable (HTTP 503).'
+              : 'Unable to load RALPA evaluation results (HTTP ${res.statusCode}).');
+      return RalpaTrajectoryFetchResult(
+        data: null,
+        isAvailable: false,
+        errorMessage: errMsg,
+        statusCode: res.statusCode,
+      );
+    } catch (e) {
+      return RalpaTrajectoryFetchResult(
+        data: null,
+        isAvailable: false,
+        errorMessage: 'Evaluation endpoint unreachable: $e',
+      );
+    } finally {
+      if (ownsClient) {
+        httpClient.close();
+      }
+    }
+  }
+
+  /// Phase 4D Strict Opt-In Consent check against Spring Boot:
+  /// GET /api/residents/{residentId}/consents/status?scope={scope}
+  static Future<Map<String, dynamic>> fetchConsentStatus({
+    required int residentId,
+    String scope = 'ALL',
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/consents/status?scope=$scope');
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(res.body);
+      if (res.statusCode == 200 && decoded is Map && decoded['data'] is Map) {
+        return Map<String, dynamic>.from(decoded['data'] as Map);
+      }
+      return {'active': false, 'state': 'UNAVAILABLE', 'statusCode': res.statusCode};
+    } catch (_) {
+      return {'active': false, 'state': 'UNREACHABLE'};
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Records a versioned resident or guardian consent via POST /api/residents/{residentId}/consents.
+  static Future<bool> recordResidentConsent({
+    required int residentId,
+    required String consentVersion,
+    required String modalityScope,
+    required String authorizedBy,
+    String? guardianName,
+    String? ercProtocolId,
+    String? expiresAtUtc,
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/consents');
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final body = <String, dynamic>{
+      'consentVersion': consentVersion,
+      'modalityScope': modalityScope,
+      'authorizedBy': authorizedBy,
+      if (guardianName != null && guardianName.isNotEmpty) 'guardianName': guardianName,
+      if (ercProtocolId != null && ercProtocolId.isNotEmpty) 'ercProtocolId': ercProtocolId,
+      if (expiresAtUtc != null && expiresAtUtc.isNotEmpty) 'expiresAtUtc': expiresAtUtc,
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient
+          .post(uri, headers: headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 8));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Withdraws a resident consent and immediately purges locally cached summaries for that resident.
+  static Future<bool> withdrawResidentConsent({
+    required int residentId,
+    required int consentId,
+    String? reason,
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/consents/$consentId/withdraw');
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient
+          .post(uri, headers: headers, body: jsonEncode({'reason': reason ?? 'Withdrawn by resident/guardian'}))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        await clearLocalCachedSummaries(residentId: residentId);
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Executes ADMIN right-to-erasure and purges all locally cached summaries for that resident.
+  static Future<bool> executeAdminResidentErasure({
+    required int residentId,
+    String? reason,
+    String? token,
+    http.Client? client,
+  }) async {
+    final query = reason != null && reason.isNotEmpty ? '?reason=${Uri.encodeQueryComponent(reason)}' : '';
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/erasure$query');
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient.delete(uri, headers: headers).timeout(const Duration(seconds: 10));
+      if (res.statusCode == 200) {
+        await clearLocalCachedSummaries(residentId: residentId);
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+}
+
+/// Guards navigation away from the Elder Emotional Wellness page once activities
+/// have started until all 3 Elder activities (Questionnaire 10/10, Facial FER,
+/// Voice Analysis) are submitted, with an urgent-only exit path back to Elder Home.
+class ElderAssessmentNavigationGuard {
+  static final ValueNotifier<bool> sessionInProgress = ValueNotifier<bool>(false);
+  static bool _isCompletedOrUnlocked = false;
+
+  static void resetOnEnter() {
+    _isCompletedOrUnlocked = false;
+    if (sessionInProgress.value) {
+      sessionInProgress.value = false;
+    }
+  }
+
+  static void setSessionLocked(bool locked) {
+    if (_isCompletedOrUnlocked && locked) return;
+    if (sessionInProgress.value != locked) {
+      sessionInProgress.value = locked;
+    }
+  }
+
+  static void markCompletedAndUnlock() {
+    _isCompletedOrUnlocked = true;
+    if (sessionInProgress.value) {
+      sessionInProgress.value = false;
+    }
+  }
+
+  static Future<bool> handleNavigationAttempt(
+    BuildContext context, {
+    required String targetRoute,
+    required bool isSinhala,
+    VoidCallback? onConfirmUrgentExitToHome,
+  }) async {
+    if (!sessionInProgress.value) return true;
+    if (targetRoute == '/dashboard/emotional') return true;
+
+    final bool isHomeTarget = targetRoute == '/dashboard/elder-home';
+    if (!isHomeTarget) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              isSinhala
+                  ? '⚠️ ක්‍රියාකාරකම් ආරම්භ කර ඇති බැවින් ප්‍රශ්නාවලිය (10/10), හඬ සහ කැමරා ක්‍රියාකාරකම් 3ම සම්පූර්ණ කර සුරැකෙන තුරු වෙනත් පිටු වලට යා නොහැක.'
+                  : '⚠️ Session in progress: complete and save Questionnaire (10/10), Voice & Facial activities before visiting other pages.',
+            ),
+            backgroundColor: const Color(0xFFB45309),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      return false;
+    }
+
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isSinhala ? 'හදිසි අවස්ථාවක්ද?' : 'Urgent Exit to Home?',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          isSinhala
+              ? 'ඔබගේ මානසික සුවතා ක්‍රියාකාරකම් 3ම (ප්‍රශ්නාවලිය, හඬ, කැමරාව) තවම සම්පූර්ණ කර සුරැකී නැත.\n\nහදිසි අවස්ථාවක් නම් පමණක් මුල් පිටුවට යා හැක.'
+              : 'Your 3 emotional wellness activities (Questionnaire, Voice & Camera) are not completed and saved yet.\n\nOnly return to the Home page in an urgent situation.',
+          style: const TextStyle(fontSize: 13.5, height: 1.45),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6D28D9),
+              foregroundColor: Colors.white,
+            ),
+            child: Text(isSinhala ? 'දිගටම කරගෙන යන්න' : 'Continue Session'),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFFB91C1C),
+              side: const BorderSide(color: Color(0xFFFCA5A5)),
+            ),
+            child: Text(isSinhala ? 'හදිසියක්: මුල් පිටුවට යන්න' : 'Urgent: Go to Home'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      markCompletedAndUnlock();
+      onConfirmUrgentExitToHome?.call();
+      return true;
+    }
+    return false;
   }
 }
 

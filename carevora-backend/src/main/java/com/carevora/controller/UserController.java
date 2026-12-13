@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/users")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     @Operation(summary = "Get all system users across facilities (Doctor & Admin only)")
     public ResponseEntity<ApiResponse<List<UserSummaryResponse>>> getAllUsers(
             @RequestParam(required = false) String search
@@ -28,6 +30,7 @@ public class UserController {
     }
 
     @GetMapping("/doctor/all-users")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR')")
     @Operation(summary = "Doctor portal view of all users, caregivers and elders")
     public ResponseEntity<ApiResponse<List<UserSummaryResponse>>> getDoctorUsersView(
             @RequestParam(required = false) String search

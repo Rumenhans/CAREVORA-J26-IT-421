@@ -3,6 +3,7 @@ package com.carevora.controller;
 import com.carevora.dto.ApiResponse;
 import com.carevora.dto.socialaudit.SocialAuditRequest;
 import com.carevora.dto.socialaudit.SocialAuditResponse;
+import com.carevora.security.ResidentAccessControlService;
 import com.carevora.service.SocialAuditService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,6 +23,8 @@ import java.util.List;
 public class SocialAuditController {
 
     private final SocialAuditService socialAuditService;
+    private final ResidentAccessControlService accessControlService;
+    private final com.carevora.service.ConsentAndErasureService consentAndErasureService;
 
     @PostMapping
     @PreAuthorize("hasAnyRole('CAREGIVER', 'DOCTOR', 'ADMIN')")
@@ -31,6 +34,8 @@ public class SocialAuditController {
             @Valid @RequestBody SocialAuditRequest request,
             Authentication authentication
     ) {
+        accessControlService.assertCanAccessResident(residentId);
+        consentAndErasureService.assertActiveConsent(residentId, "SOCIAL_AUDIT");
         String authenticatedEmail = authentication != null ? authentication.getName() : null;
         return ResponseEntity.ok(socialAuditService.createSocialAudit(residentId, request, authenticatedEmail));
     }
@@ -41,6 +46,7 @@ public class SocialAuditController {
             @PathVariable Long residentId,
             Authentication authentication
     ) {
+        accessControlService.assertCanAccessResident(residentId);
         String email = authentication != null ? authentication.getName() : null;
         return ResponseEntity.ok(socialAuditService.getAuditsByResident(residentId, email));
     }
@@ -51,6 +57,7 @@ public class SocialAuditController {
             @PathVariable Long residentId,
             Authentication authentication
     ) {
+        accessControlService.assertCanAccessResident(residentId);
         String email = authentication != null ? authentication.getName() : null;
         return ResponseEntity.ok(socialAuditService.getLatestAudit(residentId, email));
     }
@@ -61,6 +68,7 @@ public class SocialAuditController {
             @PathVariable Long residentId,
             @PathVariable Long auditId
     ) {
+        accessControlService.assertCanAccessResident(residentId);
         return ResponseEntity.ok(socialAuditService.getAuditById(residentId, auditId));
     }
 }

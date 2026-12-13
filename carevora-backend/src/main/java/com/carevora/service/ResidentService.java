@@ -30,6 +30,7 @@ public class ResidentService {
     private final UserRepository userRepository;
     private final CaregiverRepository caregiverRepository;
     private final com.carevora.repository.CognitiveAssessmentRepository cognitiveAssessmentRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
 
     @org.springframework.beans.factory.annotation.Autowired
     public ResidentService(
@@ -43,6 +44,11 @@ public class ResidentService {
         this.userRepository = userRepository;
         this.caregiverRepository = caregiverRepository;
         this.cognitiveAssessmentRepository = cognitiveAssessmentRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
     }
 
     @Transactional(readOnly = true)
@@ -61,13 +67,21 @@ public class ResidentService {
         User currentUser = currentUserOpt.get();
         UserRole role = currentUser.getRole();
 
-        // 1. DOCTOR & ADMIN: Can see ALL elders across all elder homes
-        if (role == UserRole.DOCTOR || role == UserRole.ADMIN) {
+        // 1. ADMIN: Can see all residents; DOCTOR: Strictly scoped to assigned facilities/residents
+        if (role == UserRole.ADMIN) {
             if (search != null && !search.trim().isEmpty()) {
                 list = residentRepository.searchResidents(search.trim());
             } else {
                 list = residentRepository.findAll();
             }
+        }
+        else if (role == UserRole.DOCTOR) {
+            List<Resident> candidates = (search != null && !search.trim().isEmpty())
+                    ? residentRepository.searchResidents(search.trim())
+                    : residentRepository.findAll();
+            list = accessControlService != null
+                    ? accessControlService.filterAccessibleResidents(currentUser, candidates)
+                    : Collections.emptyList();
         }
         // 2. CAREGIVER: Can ONLY see elders who belong to their assigned Elder Home
         else if (role == UserRole.CAREGIVER) {
@@ -120,7 +134,12 @@ public class ResidentService {
                     throw new AccessDeniedException("Access denied: Elders are not authorized to view other elders' confidential records.");
                 }
             }
-            // Doctor and Admin have full access across all facilities
+            // Doctor must be explicitly assigned to resident or their ElderHome
+            else if (role == UserRole.DOCTOR) {
+                if (accessControlService != null) {
+                    accessControlService.assertUserCanAccessResident(currentUser, resident);
+                }
+            }
         }
 
         return ApiResponse.ok(mapToResponse(resident));

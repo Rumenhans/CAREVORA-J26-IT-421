@@ -1,0 +1,2111 @@
+{
+  "schema_version": "phase4_multiseed_v1",
+  "generated_at_utc": "2026-12-13T03:40:19.641028+00:00",
+  "dataset_transparency": {
+    "data_origin": "SYNTHETIC_LONGITUDINAL_COHORT",
+    "is_synthetic": true,
+    "real_data_samples": 0,
+    "n_seeds": 10,
+    "seeds": [
+      7,
+      13,
+      21,
+      42,
+      77,
+      101,
+      202,
+      303,
+      404,
+      505
+    ],
+    "n_residents_per_seed": 150,
+    "n_visits_per_resident": 10,
+    "split_strategy": "Resident-Level 60% Train / 20% Validation / 20% Test (verified zero resident overlap & zero future leakage per seed)",
+    "empirical_clinical_validation_status": "PENDING_REAL_DATA_COLLECTION",
+    "disclosure": "All multi-seed metrics and statistical tests were executed on reproducible synthetic longitudinal cohorts. They measure algorithmic reliability and variance under synthetic data-generating assumptions and do NOT constitute clinical or real-world elderly-care validation."
+  },
+  "comparative_benchmark_multiseed": {
+    "logistic_regression": {
+      "model_1_non_personalized": {
+        "model": "Model 1: Non-Personalized ML (Static Multimodal)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 88.284,
+            "std": 4.9864,
+            "ci_95_low": 84.7169,
+            "ci_95_high": 91.8511,
+            "min": 75.71,
+            "max": 94.29
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 81.945,
+            "std": 5.2589,
+            "ci_95_low": 78.183,
+            "ci_95_high": 85.707,
+            "min": 74.23,
+            "max": 90.32
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 77.715,
+            "std": 5.5902,
+            "ci_95_low": 73.716,
+            "ci_95_high": 81.714,
+            "min": 71.19,
+            "max": 86.96
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 79.596,
+            "std": 3.5961,
+            "ci_95_low": 77.0235,
+            "ci_95_high": 82.1685,
+            "min": 73.85,
+            "max": 84.06
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9323,
+            "std": 0.0305,
+            "ci_95_low": 0.9105,
+            "ci_95_high": 0.9542,
+            "min": 0.8601,
+            "max": 0.9649
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 65.809,
+            "std": 6.6013,
+            "ci_95_low": 61.0867,
+            "ci_95_high": 70.5313,
+            "min": 57.14,
+            "max": 77.14
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 64.789,
+            "std": 6.5283,
+            "ci_95_low": 60.119,
+            "ci_95_high": 69.459,
+            "min": 57.31,
+            "max": 75.26
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8257,
+            "std": 0.0495,
+            "ci_95_low": 0.7903,
+            "ci_95_high": 0.8611,
+            "min": 0.7473,
+            "max": 0.8968
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3657,
+            "std": 0.2501,
+            "ci_95_low": 3.1868,
+            "ci_95_high": 3.5446,
+            "min": 2.953,
+            "max": 3.644
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.2114,
+            "std": 0.3325,
+            "ci_95_low": 3.9735,
+            "ci_95_high": 4.4493,
+            "min": 3.657,
+            "max": 4.608
+          }
+        }
+      },
+      "model_2_population_level": {
+        "model": "Model 2: Population-Level Model (Cohort Curves)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 88.094,
+            "std": 4.6496,
+            "ci_95_low": 84.7679,
+            "ci_95_high": 91.4201,
+            "min": 77.14,
+            "max": 93.33
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 82.694,
+            "std": 4.6589,
+            "ci_95_low": 79.3612,
+            "ci_95_high": 86.0268,
+            "min": 76.47,
+            "max": 89.13
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 75.172,
+            "std": 4.7012,
+            "ci_95_low": 71.8089,
+            "ci_95_high": 78.5351,
+            "min": 66.1,
+            "max": 82.61
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 78.664,
+            "std": 3.742,
+            "ci_95_low": 75.9871,
+            "ci_95_high": 81.3409,
+            "min": 70.91,
+            "max": 83.05
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9367,
+            "std": 0.0303,
+            "ci_95_low": 0.915,
+            "ci_95_high": 0.9584,
+            "min": 0.8646,
+            "max": 0.9678
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 66.761,
+            "std": 6.1511,
+            "ci_95_low": 62.3607,
+            "ci_95_high": 71.1613,
+            "min": 58.57,
+            "max": 78.1
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 65.156,
+            "std": 7.1774,
+            "ci_95_low": 60.0216,
+            "ci_95_high": 70.2904,
+            "min": 53.52,
+            "max": 77.14
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8523,
+            "std": 0.0541,
+            "ci_95_low": 0.8136,
+            "ci_95_high": 0.891,
+            "min": 0.773,
+            "max": 0.9291
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3595,
+            "std": 0.2508,
+            "ci_95_low": 3.1801,
+            "ci_95_high": 3.5389,
+            "min": 2.937,
+            "max": 3.659
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.2127,
+            "std": 0.3285,
+            "ci_95_low": 3.9777,
+            "ci_95_high": 4.4477,
+            "min": 3.637,
+            "max": 4.556
+          }
+        }
+      },
+      "model_3_current_state": {
+        "model": "Model 3: Current-State Prediction Model",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 88.38,
+            "std": 4.757,
+            "ci_95_low": 84.977,
+            "ci_95_high": 91.783,
+            "min": 76.19,
+            "max": 93.33
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 83.709,
+            "std": 4.7313,
+            "ci_95_low": 80.3244,
+            "ci_95_high": 87.0936,
+            "min": 76.09,
+            "max": 90.91
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 75.512,
+            "std": 4.8742,
+            "ci_95_low": 72.0252,
+            "ci_95_high": 78.9988,
+            "min": 69.44,
+            "max": 85.07
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 79.224,
+            "std": 2.679,
+            "ci_95_low": 77.3076,
+            "ci_95_high": 81.1404,
+            "min": 73.68,
+            "max": 83.82
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9318,
+            "std": 0.0301,
+            "ci_95_low": 0.9102,
+            "ci_95_high": 0.9533,
+            "min": 0.8602,
+            "max": 0.9638
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 65.333,
+            "std": 7.9064,
+            "ci_95_low": 59.6771,
+            "ci_95_high": 70.9889,
+            "min": 55.24,
+            "max": 80.0
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 63.827,
+            "std": 8.6229,
+            "ci_95_low": 57.6586,
+            "ci_95_high": 69.9954,
+            "min": 51.77,
+            "max": 78.78
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8283,
+            "std": 0.0568,
+            "ci_95_low": 0.7877,
+            "ci_95_high": 0.8689,
+            "min": 0.7461,
+            "max": 0.904
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3588,
+            "std": 0.243,
+            "ci_95_low": 3.185,
+            "ci_95_high": 3.5326,
+            "min": 2.954,
+            "max": 3.663
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.2002,
+            "std": 0.318,
+            "ci_95_low": 3.9727,
+            "ci_95_high": 4.4277,
+            "min": 3.65,
+            "max": 4.555
+          }
+        }
+      },
+      "model_4_ralpa": {
+        "model": "Model 4: Proposed RALPA (Baseline + Deviation + Trend)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 91.716,
+            "std": 2.2918,
+            "ci_95_low": 90.0765,
+            "ci_95_high": 93.3555,
+            "min": 88.1,
+            "max": 94.29
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 87.695,
+            "std": 4.3964,
+            "ci_95_low": 84.55,
+            "ci_95_high": 90.84,
+            "min": 77.27,
+            "max": 92.5
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 83.104,
+            "std": 5.6392,
+            "ci_95_low": 79.07,
+            "ci_95_high": 87.138,
+            "min": 74.6,
+            "max": 91.89
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 85.115,
+            "std": 2.3187,
+            "ci_95_low": 83.4563,
+            "ci_95_high": 86.7737,
+            "min": 81.03,
+            "max": 88.19
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9628,
+            "std": 0.0165,
+            "ci_95_low": 0.951,
+            "ci_95_high": 0.9746,
+            "min": 0.932,
+            "max": 0.985
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 85.383,
+            "std": 3.02,
+            "ci_95_low": 83.2226,
+            "ci_95_high": 87.5434,
+            "min": 79.05,
+            "max": 90.0
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 85.002,
+            "std": 3.0467,
+            "ci_95_low": 82.8225,
+            "ci_95_high": 87.1815,
+            "min": 79.45,
+            "max": 90.25
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.9523,
+            "std": 0.0153,
+            "ci_95_low": 0.9414,
+            "ci_95_high": 0.9633,
+            "min": 0.9252,
+            "max": 0.974
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.1047,
+            "std": 0.245,
+            "ci_95_low": 2.9294,
+            "ci_95_high": 3.28,
+            "min": 2.699,
+            "max": 3.421
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 3.8821,
+            "std": 0.3047,
+            "ci_95_low": 3.6642,
+            "ci_95_high": 4.1,
+            "min": 3.404,
+            "max": 4.274
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "model_1_non_personalized": {
+        "model": "Model 1: Non-Personalized ML (Static Multimodal)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 85.62,
+            "std": 3.6112,
+            "ci_95_low": 83.0367,
+            "ci_95_high": 88.2033,
+            "min": 76.67,
+            "max": 88.57
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 75.217,
+            "std": 7.2372,
+            "ci_95_low": 70.0398,
+            "ci_95_high": 80.3942,
+            "min": 62.22,
+            "max": 88.33
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 73.12,
+            "std": 5.455,
+            "ci_95_low": 69.2177,
+            "ci_95_high": 77.0223,
+            "min": 60.87,
+            "max": 78.26
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 74.046,
+            "std": 5.5238,
+            "ci_95_low": 70.0945,
+            "ci_95_high": 77.9975,
+            "min": 61.54,
+            "max": 80.3
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9115,
+            "std": 0.0269,
+            "ci_95_low": 0.8923,
+            "ci_95_high": 0.9308,
+            "min": 0.8616,
+            "max": 0.947
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 62.81,
+            "std": 5.8037,
+            "ci_95_low": 58.6583,
+            "ci_95_high": 66.9617,
+            "min": 53.81,
+            "max": 71.43
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 61.267,
+            "std": 5.839,
+            "ci_95_low": 57.0901,
+            "ci_95_high": 65.4439,
+            "min": 51.54,
+            "max": 71.24
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8056,
+            "std": 0.0467,
+            "ci_95_low": 0.7722,
+            "ci_95_high": 0.8391,
+            "min": 0.7099,
+            "max": 0.8731
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.8098,
+            "std": 0.2559,
+            "ci_95_low": 3.6268,
+            "ci_95_high": 3.9928,
+            "min": 3.405,
+            "max": 4.136
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.824,
+            "std": 0.3087,
+            "ci_95_low": 4.6032,
+            "ci_95_high": 5.0448,
+            "min": 4.316,
+            "max": 5.261
+          }
+        }
+      },
+      "model_2_population_level": {
+        "model": "Model 2: Population-Level Model (Cohort Curves)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 87.047,
+            "std": 4.3987,
+            "ci_95_low": 83.9004,
+            "ci_95_high": 90.1936,
+            "min": 77.14,
+            "max": 91.43
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 79.123,
+            "std": 5.6119,
+            "ci_95_low": 75.1085,
+            "ci_95_high": 83.1375,
+            "min": 72.06,
+            "max": 87.93
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 75.721,
+            "std": 6.5838,
+            "ci_95_low": 71.0112,
+            "ci_95_high": 80.4308,
+            "min": 66.33,
+            "max": 87.3
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 77.094,
+            "std": 3.4593,
+            "ci_95_low": 74.6194,
+            "ci_95_high": 79.5686,
+            "min": 72.59,
+            "max": 83.33
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9292,
+            "std": 0.0278,
+            "ci_95_low": 0.9093,
+            "ci_95_high": 0.9491,
+            "min": 0.8622,
+            "max": 0.9602
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 65.476,
+            "std": 5.7192,
+            "ci_95_low": 61.3847,
+            "ci_95_high": 69.5673,
+            "min": 57.14,
+            "max": 76.19
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 63.775,
+            "std": 6.791,
+            "ci_95_low": 58.917,
+            "ci_95_high": 68.633,
+            "min": 51.79,
+            "max": 74.69
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8351,
+            "std": 0.049,
+            "ci_95_low": 0.8001,
+            "ci_95_high": 0.8701,
+            "min": 0.743,
+            "max": 0.909
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.6412,
+            "std": 0.309,
+            "ci_95_low": 3.4202,
+            "ci_95_high": 3.8622,
+            "min": 3.199,
+            "max": 4.08
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.5673,
+            "std": 0.3598,
+            "ci_95_low": 4.3099,
+            "ci_95_high": 4.8247,
+            "min": 4.003,
+            "max": 4.979
+          }
+        }
+      },
+      "model_3_current_state": {
+        "model": "Model 3: Current-State Prediction Model",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 85.952,
+            "std": 3.7846,
+            "ci_95_low": 83.2447,
+            "ci_95_high": 88.6593,
+            "min": 76.19,
+            "max": 89.52
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 77.003,
+            "std": 6.6802,
+            "ci_95_low": 72.2242,
+            "ci_95_high": 81.7818,
+            "min": 66.0,
+            "max": 86.54
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 73.275,
+            "std": 6.9322,
+            "ci_95_low": 68.316,
+            "ci_95_high": 78.234,
+            "min": 62.5,
+            "max": 85.71
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 74.687,
+            "std": 3.6275,
+            "ci_95_low": 72.0921,
+            "ci_95_high": 77.2819,
+            "min": 68.75,
+            "max": 81.2
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9191,
+            "std": 0.0247,
+            "ci_95_low": 0.9015,
+            "ci_95_high": 0.9368,
+            "min": 0.8622,
+            "max": 0.9489
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 63.238,
+            "std": 5.1018,
+            "ci_95_low": 59.5884,
+            "ci_95_high": 66.8876,
+            "min": 55.24,
+            "max": 71.9
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 61.981,
+            "std": 5.8747,
+            "ci_95_low": 57.7785,
+            "ci_95_high": 66.1835,
+            "min": 54.2,
+            "max": 71.36
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8085,
+            "std": 0.0502,
+            "ci_95_low": 0.7726,
+            "ci_95_high": 0.8444,
+            "min": 0.7333,
+            "max": 0.8849
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.6382,
+            "std": 0.3194,
+            "ci_95_low": 3.4097,
+            "ci_95_high": 3.8667,
+            "min": 3.159,
+            "max": 4.152
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.5961,
+            "std": 0.365,
+            "ci_95_low": 4.335,
+            "ci_95_high": 4.8572,
+            "min": 4.033,
+            "max": 5.082
+          }
+        }
+      },
+      "model_4_ralpa": {
+        "model": "Model 4: Proposed RALPA (Baseline + Deviation + Trend)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 92.523,
+            "std": 2.3871,
+            "ci_95_low": 90.8154,
+            "ci_95_high": 94.2306,
+            "min": 88.1,
+            "max": 96.67
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 89.119,
+            "std": 2.0503,
+            "ci_95_low": 87.6523,
+            "ci_95_high": 90.5857,
+            "min": 84.09,
+            "max": 91.67
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 84.335,
+            "std": 4.7309,
+            "ci_95_low": 80.9507,
+            "ci_95_high": 87.7193,
+            "min": 78.26,
+            "max": 90.91
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 86.61,
+            "std": 3.0176,
+            "ci_95_low": 84.4514,
+            "ci_95_high": 88.7686,
+            "min": 82.22,
+            "max": 90.48
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.961,
+            "std": 0.0185,
+            "ci_95_low": 0.9478,
+            "ci_95_high": 0.9743,
+            "min": 0.9258,
+            "max": 0.9862
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 87.286,
+            "std": 3.4348,
+            "ci_95_low": 84.8289,
+            "ci_95_high": 89.7431,
+            "min": 81.43,
+            "max": 91.43
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 86.807,
+            "std": 3.4634,
+            "ci_95_low": 84.3294,
+            "ci_95_high": 89.2846,
+            "min": 81.58,
+            "max": 92.05
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.9591,
+            "std": 0.0141,
+            "ci_95_low": 0.9491,
+            "ci_95_high": 0.9692,
+            "min": 0.9427,
+            "max": 0.9804
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3004,
+            "std": 0.2425,
+            "ci_95_low": 3.1269,
+            "ci_95_high": 3.4739,
+            "min": 2.896,
+            "max": 3.729
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.1989,
+            "std": 0.2988,
+            "ci_95_low": 3.9852,
+            "ci_95_high": 4.4126,
+            "min": 3.717,
+            "max": 4.705
+          }
+        }
+      }
+    }
+  },
+  "paired_statistical_tests": {
+    "logistic_regression": {
+      "ralpa_vs_model_1_non_personalized": {
+        "baseline_model": "Model 1: Non-Personalized ML (Static Multimodal)",
+        "comparisons": {
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 5.519,
+            "std_diff": 4.97,
+            "ci_95_diff_low": 1.9636,
+            "ci_95_diff_high": 9.0744,
+            "paired_t_stat": 3.5116,
+            "paired_t_p_value": 0.006602,
+            "wilcoxon_stat": 3.0,
+            "wilcoxon_p_value": 0.009766,
+            "cohens_dz": 1.1105,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 0.0305,
+            "std_diff": 0.0194,
+            "ci_95_diff_low": 0.0166,
+            "ci_95_diff_high": 0.0443,
+            "paired_t_stat": 4.9763,
+            "paired_t_p_value": 0.000763,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 1.5736,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 20.213,
+            "std_diff": 6.7726,
+            "ci_95_diff_low": 15.3681,
+            "ci_95_diff_high": 25.0579,
+            "paired_t_stat": 9.4378,
+            "paired_t_p_value": 6e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.9845,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.261,
+            "std_diff": 0.0614,
+            "ci_95_diff_low": -0.3049,
+            "ci_95_diff_high": -0.2171,
+            "paired_t_stat": -13.4454,
+            "paired_t_p_value": 0.0,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -4.2518,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3293,
+            "std_diff": 0.067,
+            "ci_95_diff_low": -0.3772,
+            "ci_95_diff_high": -0.2814,
+            "paired_t_stat": -15.5537,
+            "paired_t_p_value": 0.0,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -4.9185,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          }
+        }
+      },
+      "ralpa_vs_model_2_population_level": {
+        "baseline_model": "Model 2: Population-Level Model (Cohort Curves)",
+        "comparisons": {
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 6.451,
+            "std_diff": 4.7116,
+            "ci_95_diff_low": 3.0805,
+            "ci_95_diff_high": 9.8215,
+            "paired_t_stat": 4.3297,
+            "paired_t_p_value": 0.001906,
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p_value": 0.003906,
+            "cohens_dz": 1.3692,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 0.0261,
+            "std_diff": 0.0202,
+            "ci_95_diff_low": 0.0116,
+            "ci_95_diff_high": 0.0406,
+            "paired_t_stat": 4.0741,
+            "paired_t_p_value": 0.002782,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 1.2884,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 19.846,
+            "std_diff": 7.3567,
+            "ci_95_diff_low": 14.5833,
+            "ci_95_diff_high": 25.1087,
+            "paired_t_stat": 8.5308,
+            "paired_t_p_value": 1.3e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.6977,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.2548,
+            "std_diff": 0.0833,
+            "ci_95_diff_low": -0.3144,
+            "ci_95_diff_high": -0.1952,
+            "paired_t_stat": -9.6685,
+            "paired_t_p_value": 5e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -3.0575,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3306,
+            "std_diff": 0.0844,
+            "ci_95_diff_low": -0.391,
+            "ci_95_diff_high": -0.2702,
+            "paired_t_stat": -12.3826,
+            "paired_t_p_value": 1e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -3.9157,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          }
+        }
+      },
+      "ralpa_vs_model_3_current_state": {
+        "baseline_model": "Model 3: Current-State Prediction Model",
+        "comparisons": {
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 5.891,
+            "std_diff": 3.9516,
+            "ci_95_diff_low": 3.0642,
+            "ci_95_diff_high": 8.7178,
+            "paired_t_stat": 4.7143,
+            "paired_t_p_value": 0.001098,
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p_value": 0.003906,
+            "cohens_dz": 1.4908,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 0.031,
+            "std_diff": 0.02,
+            "ci_95_diff_low": 0.0167,
+            "ci_95_diff_high": 0.0453,
+            "paired_t_stat": 4.9097,
+            "paired_t_p_value": 0.000836,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 1.5526,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 21.175,
+            "std_diff": 8.8995,
+            "ci_95_diff_low": 14.8087,
+            "ci_95_diff_high": 27.5413,
+            "paired_t_stat": 7.5242,
+            "paired_t_p_value": 3.6e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.3794,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.2541,
+            "std_diff": 0.0848,
+            "ci_95_diff_low": -0.3148,
+            "ci_95_diff_high": -0.1934,
+            "paired_t_stat": -9.477,
+            "paired_t_p_value": 6e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -2.9969,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3181,
+            "std_diff": 0.0803,
+            "ci_95_diff_low": -0.3755,
+            "ci_95_diff_high": -0.2607,
+            "paired_t_stat": -12.5348,
+            "paired_t_p_value": 1e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -3.9639,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "ralpa_vs_model_1_non_personalized": {
+        "baseline_model": "Model 1: Non-Personalized ML (Static Multimodal)",
+        "comparisons": {
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 12.564,
+            "std_diff": 5.5892,
+            "ci_95_diff_low": 8.5658,
+            "ci_95_diff_high": 16.5622,
+            "paired_t_stat": 7.1086,
+            "paired_t_p_value": 5.6e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.2479,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 0.0495,
+            "std_diff": 0.02,
+            "ci_95_diff_low": 0.0352,
+            "ci_95_diff_high": 0.0638,
+            "paired_t_stat": 7.819,
+            "paired_t_p_value": 2.7e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.4726,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 25.54,
+            "std_diff": 7.0963,
+            "ci_95_diff_low": 20.4636,
+            "ci_95_diff_high": 30.6164,
+            "paired_t_stat": 11.3812,
+            "paired_t_p_value": 1e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 3.5991,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.5094,
+            "std_diff": 0.2175,
+            "ci_95_diff_low": -0.665,
+            "ci_95_diff_high": -0.3538,
+            "paired_t_stat": -7.4057,
+            "paired_t_p_value": 4.1e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -2.3419,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.6251,
+            "std_diff": 0.2483,
+            "ci_95_diff_low": -0.8027,
+            "ci_95_diff_high": -0.4475,
+            "paired_t_stat": -7.96,
+            "paired_t_p_value": 2.3e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -2.5172,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          }
+        }
+      },
+      "ralpa_vs_model_2_population_level": {
+        "baseline_model": "Model 2: Population-Level Model (Cohort Curves)",
+        "comparisons": {
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 9.516,
+            "std_diff": 3.4933,
+            "ci_95_diff_low": 7.017,
+            "ci_95_diff_high": 12.015,
+            "paired_t_stat": 8.6142,
+            "paired_t_p_value": 1.2e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.724,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 0.0319,
+            "std_diff": 0.016,
+            "ci_95_diff_low": 0.0204,
+            "ci_95_diff_high": 0.0433,
+            "paired_t_stat": 6.2943,
+            "paired_t_p_value": 0.000142,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 1.9904,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 23.032,
+            "std_diff": 7.7756,
+            "ci_95_diff_low": 17.4697,
+            "ci_95_diff_high": 28.5943,
+            "paired_t_stat": 9.367,
+            "paired_t_p_value": 6e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.9621,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3408,
+            "std_diff": 0.2216,
+            "ci_95_diff_low": -0.4993,
+            "ci_95_diff_high": -0.1823,
+            "paired_t_stat": -4.8643,
+            "paired_t_p_value": 0.000891,
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p_value": 0.003906,
+            "cohens_dz": -1.5382,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3684,
+            "std_diff": 0.2405,
+            "ci_95_diff_low": -0.5405,
+            "ci_95_diff_high": -0.1963,
+            "paired_t_stat": -4.8431,
+            "paired_t_p_value": 0.000917,
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p_value": 0.003906,
+            "cohens_dz": -1.5315,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          }
+        }
+      },
+      "ralpa_vs_model_3_current_state": {
+        "baseline_model": "Model 3: Current-State Prediction Model",
+        "comparisons": {
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 11.923,
+            "std_diff": 4.1616,
+            "ci_95_diff_low": 8.946,
+            "ci_95_diff_high": 14.9,
+            "paired_t_stat": 9.0599,
+            "paired_t_p_value": 8e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.865,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 0.0419,
+            "std_diff": 0.0164,
+            "ci_95_diff_low": 0.0302,
+            "ci_95_diff_high": 0.0536,
+            "paired_t_stat": 8.0801,
+            "paired_t_p_value": 2e-05,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 2.5551,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": 24.826,
+            "std_diff": 6.8535,
+            "ci_95_diff_low": 19.9233,
+            "ci_95_diff_high": 29.7287,
+            "paired_t_stat": 11.455,
+            "paired_t_p_value": 1e-06,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": 3.6224,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3378,
+            "std_diff": 0.2172,
+            "ci_95_diff_low": -0.4932,
+            "ci_95_diff_high": -0.1824,
+            "paired_t_stat": -4.9181,
+            "paired_t_p_value": 0.000827,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -1.5552,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean_diff_ralpa_minus_baseline": -0.3972,
+            "std_diff": 0.2193,
+            "ci_95_diff_low": -0.5541,
+            "ci_95_diff_high": -0.2403,
+            "paired_t_stat": -5.7272,
+            "paired_t_p_value": 0.000284,
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p_value": 0.001953,
+            "cohens_dz": -1.8111,
+            "statistically_significant_alpha_0_05": true,
+            "direction_favors_ralpa": true
+          }
+        }
+      }
+    }
+  },
+  "ablation_study_multiseed": {
+    "logistic_regression": {
+      "ablation_1_current_state": {
+        "stage": "Ablation 1: Current-State Only",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 88.38,
+            "std": 4.757,
+            "ci_95_low": 84.977,
+            "ci_95_high": 91.783,
+            "min": 76.19,
+            "max": 93.33
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 83.709,
+            "std": 4.7313,
+            "ci_95_low": 80.3244,
+            "ci_95_high": 87.0936,
+            "min": 76.09,
+            "max": 90.91
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 75.512,
+            "std": 4.8742,
+            "ci_95_low": 72.0252,
+            "ci_95_high": 78.9988,
+            "min": 69.44,
+            "max": 85.07
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 79.224,
+            "std": 2.679,
+            "ci_95_low": 77.3076,
+            "ci_95_high": 81.1404,
+            "min": 73.68,
+            "max": 83.82
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9318,
+            "std": 0.0301,
+            "ci_95_low": 0.9102,
+            "ci_95_high": 0.9533,
+            "min": 0.8602,
+            "max": 0.9638
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 65.333,
+            "std": 7.9064,
+            "ci_95_low": 59.6771,
+            "ci_95_high": 70.9889,
+            "min": 55.24,
+            "max": 80.0
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 63.827,
+            "std": 8.6229,
+            "ci_95_low": 57.6586,
+            "ci_95_high": 69.9954,
+            "min": 51.77,
+            "max": 78.78
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8283,
+            "std": 0.0568,
+            "ci_95_low": 0.7877,
+            "ci_95_high": 0.8689,
+            "min": 0.7461,
+            "max": 0.904
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3588,
+            "std": 0.243,
+            "ci_95_low": 3.185,
+            "ci_95_high": 3.5326,
+            "min": 2.954,
+            "max": 3.663
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.2002,
+            "std": 0.318,
+            "ci_95_low": 3.9727,
+            "ci_95_high": 4.4277,
+            "min": 3.65,
+            "max": 4.555
+          }
+        }
+      },
+      "ablation_2_multimodal_fusion": {
+        "stage": "Ablation 2: Current-State + Multimodal Fusion",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 88.284,
+            "std": 4.9864,
+            "ci_95_low": 84.7169,
+            "ci_95_high": 91.8511,
+            "min": 75.71,
+            "max": 94.29
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 81.945,
+            "std": 5.2589,
+            "ci_95_low": 78.183,
+            "ci_95_high": 85.707,
+            "min": 74.23,
+            "max": 90.32
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 77.715,
+            "std": 5.5902,
+            "ci_95_low": 73.716,
+            "ci_95_high": 81.714,
+            "min": 71.19,
+            "max": 86.96
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 79.596,
+            "std": 3.5961,
+            "ci_95_low": 77.0235,
+            "ci_95_high": 82.1685,
+            "min": 73.85,
+            "max": 84.06
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9323,
+            "std": 0.0305,
+            "ci_95_low": 0.9105,
+            "ci_95_high": 0.9542,
+            "min": 0.8601,
+            "max": 0.9649
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 65.809,
+            "std": 6.6013,
+            "ci_95_low": 61.0867,
+            "ci_95_high": 70.5313,
+            "min": 57.14,
+            "max": 77.14
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 64.789,
+            "std": 6.5283,
+            "ci_95_low": 60.119,
+            "ci_95_high": 69.459,
+            "min": 57.31,
+            "max": 75.26
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8257,
+            "std": 0.0495,
+            "ci_95_low": 0.7903,
+            "ci_95_high": 0.8611,
+            "min": 0.7473,
+            "max": 0.8968
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3657,
+            "std": 0.2501,
+            "ci_95_low": 3.1868,
+            "ci_95_high": 3.5446,
+            "min": 2.953,
+            "max": 3.644
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.2114,
+            "std": 0.3325,
+            "ci_95_low": 3.9735,
+            "ci_95_high": 4.4493,
+            "min": 3.657,
+            "max": 4.608
+          }
+        }
+      },
+      "ablation_3_resident_baseline": {
+        "stage": "Ablation 3: Multimodal Fusion + Resident-Specific Baseline",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 91.332,
+            "std": 2.2997,
+            "ci_95_low": 89.6869,
+            "ci_95_high": 92.9771,
+            "min": 87.14,
+            "max": 94.29
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 87.62,
+            "std": 2.9895,
+            "ci_95_low": 85.4815,
+            "ci_95_high": 89.7585,
+            "min": 80.49,
+            "max": 91.07
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 81.56,
+            "std": 4.6338,
+            "ci_95_low": 78.2452,
+            "ci_95_high": 84.8748,
+            "min": 74.6,
+            "max": 89.19
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 84.343,
+            "std": 1.6786,
+            "ci_95_low": 83.1422,
+            "ci_95_high": 85.5438,
+            "min": 81.03,
+            "max": 86.49
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9588,
+            "std": 0.0154,
+            "ci_95_low": 0.9478,
+            "ci_95_high": 0.9699,
+            "min": 0.9323,
+            "max": 0.9812
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 81.763,
+            "std": 4.236,
+            "ci_95_low": 78.7327,
+            "ci_95_high": 84.7933,
+            "min": 73.81,
+            "max": 88.1
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 81.164,
+            "std": 4.5154,
+            "ci_95_low": 77.9339,
+            "ci_95_high": 84.3941,
+            "min": 74.13,
+            "max": 88.68
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.9354,
+            "std": 0.0175,
+            "ci_95_low": 0.9229,
+            "ci_95_high": 0.9479,
+            "min": 0.9118,
+            "max": 0.968
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3409,
+            "std": 0.254,
+            "ci_95_low": 3.1592,
+            "ci_95_high": 3.5226,
+            "min": 2.916,
+            "max": 3.652
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.1939,
+            "std": 0.3461,
+            "ci_95_low": 3.9463,
+            "ci_95_high": 4.4415,
+            "min": 3.607,
+            "max": 4.614
+          }
+        }
+      },
+      "ablation_4_full_ralpa": {
+        "stage": "Ablation 4: Full RALPA (+ Temporal Trend Analysis)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 91.716,
+            "std": 2.2918,
+            "ci_95_low": 90.0765,
+            "ci_95_high": 93.3555,
+            "min": 88.1,
+            "max": 94.29
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 87.695,
+            "std": 4.3964,
+            "ci_95_low": 84.55,
+            "ci_95_high": 90.84,
+            "min": 77.27,
+            "max": 92.5
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 83.104,
+            "std": 5.6392,
+            "ci_95_low": 79.07,
+            "ci_95_high": 87.138,
+            "min": 74.6,
+            "max": 91.89
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 85.115,
+            "std": 2.3187,
+            "ci_95_low": 83.4563,
+            "ci_95_high": 86.7737,
+            "min": 81.03,
+            "max": 88.19
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9628,
+            "std": 0.0165,
+            "ci_95_low": 0.951,
+            "ci_95_high": 0.9746,
+            "min": 0.932,
+            "max": 0.985
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 85.383,
+            "std": 3.02,
+            "ci_95_low": 83.2226,
+            "ci_95_high": 87.5434,
+            "min": 79.05,
+            "max": 90.0
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 85.002,
+            "std": 3.0467,
+            "ci_95_low": 82.8225,
+            "ci_95_high": 87.1815,
+            "min": 79.45,
+            "max": 90.25
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.9523,
+            "std": 0.0153,
+            "ci_95_low": 0.9414,
+            "ci_95_high": 0.9633,
+            "min": 0.9252,
+            "max": 0.974
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.1047,
+            "std": 0.245,
+            "ci_95_low": 2.9294,
+            "ci_95_high": 3.28,
+            "min": 2.699,
+            "max": 3.421
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 3.8821,
+            "std": 0.3047,
+            "ci_95_low": 3.6642,
+            "ci_95_high": 4.1,
+            "min": 3.404,
+            "max": 4.274
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "ablation_1_current_state": {
+        "stage": "Ablation 1: Current-State Only",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 85.952,
+            "std": 3.7846,
+            "ci_95_low": 83.2447,
+            "ci_95_high": 88.6593,
+            "min": 76.19,
+            "max": 89.52
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 77.003,
+            "std": 6.6802,
+            "ci_95_low": 72.2242,
+            "ci_95_high": 81.7818,
+            "min": 66.0,
+            "max": 86.54
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 73.275,
+            "std": 6.9322,
+            "ci_95_low": 68.316,
+            "ci_95_high": 78.234,
+            "min": 62.5,
+            "max": 85.71
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 74.687,
+            "std": 3.6275,
+            "ci_95_low": 72.0921,
+            "ci_95_high": 77.2819,
+            "min": 68.75,
+            "max": 81.2
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9191,
+            "std": 0.0247,
+            "ci_95_low": 0.9015,
+            "ci_95_high": 0.9368,
+            "min": 0.8622,
+            "max": 0.9489
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 63.238,
+            "std": 5.1018,
+            "ci_95_low": 59.5884,
+            "ci_95_high": 66.8876,
+            "min": 55.24,
+            "max": 71.9
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 61.981,
+            "std": 5.8747,
+            "ci_95_low": 57.7785,
+            "ci_95_high": 66.1835,
+            "min": 54.2,
+            "max": 71.36
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8085,
+            "std": 0.0502,
+            "ci_95_low": 0.7726,
+            "ci_95_high": 0.8444,
+            "min": 0.7333,
+            "max": 0.8849
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.6382,
+            "std": 0.3194,
+            "ci_95_low": 3.4097,
+            "ci_95_high": 3.8667,
+            "min": 3.159,
+            "max": 4.152
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.5961,
+            "std": 0.365,
+            "ci_95_low": 4.335,
+            "ci_95_high": 4.8572,
+            "min": 4.033,
+            "max": 5.082
+          }
+        }
+      },
+      "ablation_2_multimodal_fusion": {
+        "stage": "Ablation 2: Current-State + Multimodal Fusion",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 85.62,
+            "std": 3.6112,
+            "ci_95_low": 83.0367,
+            "ci_95_high": 88.2033,
+            "min": 76.67,
+            "max": 88.57
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 75.217,
+            "std": 7.2372,
+            "ci_95_low": 70.0398,
+            "ci_95_high": 80.3942,
+            "min": 62.22,
+            "max": 88.33
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 73.12,
+            "std": 5.455,
+            "ci_95_low": 69.2177,
+            "ci_95_high": 77.0223,
+            "min": 60.87,
+            "max": 78.26
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 74.046,
+            "std": 5.5238,
+            "ci_95_low": 70.0945,
+            "ci_95_high": 77.9975,
+            "min": 61.54,
+            "max": 80.3
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9115,
+            "std": 0.0269,
+            "ci_95_low": 0.8923,
+            "ci_95_high": 0.9308,
+            "min": 0.8616,
+            "max": 0.947
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 62.81,
+            "std": 5.8037,
+            "ci_95_low": 58.6583,
+            "ci_95_high": 66.9617,
+            "min": 53.81,
+            "max": 71.43
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 61.267,
+            "std": 5.839,
+            "ci_95_low": 57.0901,
+            "ci_95_high": 65.4439,
+            "min": 51.54,
+            "max": 71.24
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.8056,
+            "std": 0.0467,
+            "ci_95_low": 0.7722,
+            "ci_95_high": 0.8391,
+            "min": 0.7099,
+            "max": 0.8731
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.8098,
+            "std": 0.2559,
+            "ci_95_low": 3.6268,
+            "ci_95_high": 3.9928,
+            "min": 3.405,
+            "max": 4.136
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.824,
+            "std": 0.3087,
+            "ci_95_low": 4.6032,
+            "ci_95_high": 5.0448,
+            "min": 4.316,
+            "max": 5.261
+          }
+        }
+      },
+      "ablation_3_resident_baseline": {
+        "stage": "Ablation 3: Multimodal Fusion + Resident-Specific Baseline",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 91.761,
+            "std": 3.3142,
+            "ci_95_low": 89.3901,
+            "ci_95_high": 94.1319,
+            "min": 84.76,
+            "max": 97.14
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 89.486,
+            "std": 3.4359,
+            "ci_95_low": 87.0281,
+            "ci_95_high": 91.9439,
+            "min": 85.19,
+            "max": 94.64
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 81.704,
+            "std": 4.9743,
+            "ci_95_low": 78.1456,
+            "ci_95_high": 85.2624,
+            "min": 73.02,
+            "max": 89.19
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 85.342,
+            "std": 3.4743,
+            "ci_95_low": 82.8566,
+            "ci_95_high": 87.8274,
+            "min": 80.0,
+            "max": 91.67
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.9566,
+            "std": 0.0162,
+            "ci_95_low": 0.945,
+            "ci_95_high": 0.9682,
+            "min": 0.9284,
+            "max": 0.9795
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 80.522,
+            "std": 3.4079,
+            "ci_95_low": 78.0841,
+            "ci_95_high": 82.9599,
+            "min": 74.76,
+            "max": 87.14
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 79.55,
+            "std": 4.2702,
+            "ci_95_low": 76.4953,
+            "ci_95_high": 82.6047,
+            "min": 72.87,
+            "max": 87.61
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.9292,
+            "std": 0.0192,
+            "ci_95_low": 0.9154,
+            "ci_95_high": 0.9429,
+            "min": 0.9012,
+            "max": 0.972
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.5698,
+            "std": 0.2889,
+            "ci_95_low": 3.3631,
+            "ci_95_high": 3.7765,
+            "min": 3.108,
+            "max": 4.055
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.586,
+            "std": 0.2928,
+            "ci_95_low": 4.3765,
+            "ci_95_high": 4.7955,
+            "min": 4.036,
+            "max": 4.944
+          }
+        }
+      },
+      "ablation_4_full_ralpa": {
+        "stage": "Ablation 4: Full RALPA (+ Temporal Trend Analysis)",
+        "metrics": {
+          "binary_accuracy": {
+            "n_seeds": 10,
+            "mean": 92.523,
+            "std": 2.3871,
+            "ci_95_low": 90.8154,
+            "ci_95_high": 94.2306,
+            "min": 88.1,
+            "max": 96.67
+          },
+          "binary_precision": {
+            "n_seeds": 10,
+            "mean": 89.119,
+            "std": 2.0503,
+            "ci_95_low": 87.6523,
+            "ci_95_high": 90.5857,
+            "min": 84.09,
+            "max": 91.67
+          },
+          "binary_recall": {
+            "n_seeds": 10,
+            "mean": 84.335,
+            "std": 4.7309,
+            "ci_95_low": 80.9507,
+            "ci_95_high": 87.7193,
+            "min": 78.26,
+            "max": 90.91
+          },
+          "binary_f1": {
+            "n_seeds": 10,
+            "mean": 86.61,
+            "std": 3.0176,
+            "ci_95_low": 84.4514,
+            "ci_95_high": 88.7686,
+            "min": 82.22,
+            "max": 90.48
+          },
+          "binary_roc_auc": {
+            "n_seeds": 10,
+            "mean": 0.961,
+            "std": 0.0185,
+            "ci_95_low": 0.9478,
+            "ci_95_high": 0.9743,
+            "min": 0.9258,
+            "max": 0.9862
+          },
+          "trajectory_accuracy": {
+            "n_seeds": 10,
+            "mean": 87.286,
+            "std": 3.4348,
+            "ci_95_low": 84.8289,
+            "ci_95_high": 89.7431,
+            "min": 81.43,
+            "max": 91.43
+          },
+          "trajectory_macro_f1": {
+            "n_seeds": 10,
+            "mean": 86.807,
+            "std": 3.4634,
+            "ci_95_low": 84.3294,
+            "ci_95_high": 89.2846,
+            "min": 81.58,
+            "max": 92.05
+          },
+          "trajectory_roc_auc_ovr": {
+            "n_seeds": 10,
+            "mean": 0.9591,
+            "std": 0.0141,
+            "ci_95_low": 0.9491,
+            "ci_95_high": 0.9692,
+            "min": 0.9427,
+            "max": 0.9804
+          },
+          "risk_mae": {
+            "n_seeds": 10,
+            "mean": 3.3004,
+            "std": 0.2425,
+            "ci_95_low": 3.1269,
+            "ci_95_high": 3.4739,
+            "min": 2.896,
+            "max": 3.729
+          },
+          "risk_rmse": {
+            "n_seeds": 10,
+            "mean": 4.1989,
+            "std": 0.2988,
+            "ci_95_low": 3.9852,
+            "ci_95_high": 4.4126,
+            "min": 3.717,
+            "max": 4.705
+          }
+        }
+      }
+    }
+  },
+  "deployed_ralpa_149f_multiseed": {
+    "available": true,
+    "note": "Actual deployed 149-feature Colab v2 ensembles evaluated across all 10 synthetic held-out test splits without refitting (cross-distribution stability).",
+    "metrics": {
+      "binary_accuracy": {
+        "n_seeds": 10,
+        "mean": 85.857,
+        "std": 5.513,
+        "ci_95_low": 81.9133,
+        "ci_95_high": 89.8007,
+        "min": 74.76,
+        "max": 92.38
+      },
+      "binary_precision": {
+        "n_seeds": 10,
+        "mean": 78.201,
+        "std": 7.6068,
+        "ci_95_low": 72.7594,
+        "ci_95_high": 83.6426,
+        "min": 69.39,
+        "max": 90.91
+      },
+      "binary_recall": {
+        "n_seeds": 10,
+        "mean": 72.078,
+        "std": 8.3532,
+        "ci_95_low": 66.1025,
+        "ci_95_high": 78.0535,
+        "min": 57.63,
+        "max": 85.71
+      },
+      "binary_f1": {
+        "n_seeds": 10,
+        "mean": 74.681,
+        "std": 5.9242,
+        "ci_95_low": 70.443,
+        "ci_95_high": 78.919,
+        "min": 62.96,
+        "max": 81.54
+      },
+      "binary_roc_auc": {
+        "n_seeds": 10,
+        "mean": 0.9025,
+        "std": 0.0331,
+        "ci_95_low": 0.8789,
+        "ci_95_high": 0.9262,
+        "min": 0.8517,
+        "max": 0.949
+      },
+      "trajectory_accuracy": {
+        "n_seeds": 10,
+        "mean": 45.571,
+        "std": 9.2914,
+        "ci_95_low": 38.9243,
+        "ci_95_high": 52.2177,
+        "min": 36.67,
+        "max": 63.33
+      },
+      "trajectory_macro_f1": {
+        "n_seeds": 10,
+        "mean": 36.125,
+        "std": 7.6663,
+        "ci_95_low": 30.6408,
+        "ci_95_high": 41.6092,
+        "min": 27.42,
+        "max": 51.65
+      },
+      "trajectory_roc_auc_ovr": {
+        "n_seeds": 10,
+        "mean": 0.5953,
+        "std": 0.0682,
+        "ci_95_low": 0.5465,
+        "ci_95_high": 0.6441,
+        "min": 0.4697,
+        "max": 0.6745
+      },
+      "risk_mae": {
+        "n_seeds": 10,
+        "mean": 3.2358,
+        "std": 0.2358,
+        "ci_95_low": 3.0671,
+        "ci_95_high": 3.4045,
+        "min": 2.84,
+        "max": 3.622
+      },
+      "risk_rmse": {
+        "n_seeds": 10,
+        "mean": 4.1027,
+        "std": 0.3555,
+        "ci_95_low": 3.8484,
+        "ci_95_high": 4.357,
+        "min": 3.548,
+        "max": 4.467
+      }
+    }
+  }
+}

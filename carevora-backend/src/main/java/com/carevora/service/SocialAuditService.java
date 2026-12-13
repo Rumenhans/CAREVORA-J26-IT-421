@@ -41,6 +41,12 @@ public class SocialAuditService {
     private final ResidentRepository residentRepository;
     private final UserRepository userRepository;
     private final CaregiverRepository caregiverRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     @Transactional
     public ApiResponse<SocialAuditResponse> createSocialAudit(
@@ -61,7 +67,7 @@ public class SocialAuditService {
             throw new AccessDeniedException("User role " + caregiverUser.getRole() + " is not authorized to submit caregiver social audits");
         }
 
-        // If caregiver, verify elder home scope when both have an assigned elder home
+        // Verify caregiver/doctor scope
         if (caregiverUser.getRole() == UserRole.CAREGIVER) {
             Optional<Caregiver> cgOpt = caregiverRepository.findByUserId(caregiverUser.getId());
             if (cgOpt.isPresent() && cgOpt.get().getElderHome() != null && resident.getElderHome() != null) {
@@ -71,6 +77,8 @@ public class SocialAuditService {
                     throw new AccessDeniedException("Caregiver is not authorized to audit residents of a different elder home");
                 }
             }
+        } else if (caregiverUser.getRole() == UserRole.DOCTOR && accessControlService != null) {
+            accessControlService.assertUserCanAccessResident(caregiverUser, resident);
         }
 
         // Validate activity participation consistency
@@ -262,6 +270,11 @@ public class SocialAuditService {
                 if (elderRes == null || !elderRes.getId().equals(residentId)) {
                     throw new AccessDeniedException("Elders are only authorized to view their own social audit records.");
                 }
+            } else if (user.getRole() == UserRole.DOCTOR && accessControlService != null) {
+                Resident target = residentRepository.findById(residentId).orElse(null);
+                if (target != null) {
+                    accessControlService.assertUserCanAccessResident(user, target);
+                }
             }
         });
     }
@@ -276,6 +289,13 @@ public class SocialAuditService {
             if (cg != null && cg.getElderHome() != null) {
                 return cg.getElderHome().getId();
             }
+        }
+        if (user.getRole() == UserRole.DOCTOR && accessControlService != null) {
+            java.util.Set<Long> homeIds = accessControlService.getDoctorAssignedHomeIds(user.getId());
+            if (homeIds.size() == 1) {
+                return homeIds.iterator().next();
+            }
+            return homeIds.isEmpty() ? -1L : homeIds.iterator().next();
         }
         return null;
     }

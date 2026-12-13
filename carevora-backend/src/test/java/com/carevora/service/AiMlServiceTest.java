@@ -236,4 +236,96 @@ class AiMlServiceTest {
         assertThrows(com.carevora.exception.BadRequestException.class, () -> aiMlService.predictMetabolic(Map.of()));
         assertThrows(com.carevora.exception.AiServiceException.class, () -> aiMlService.predictMetabolic(Map.of()));
     }
+
+    @Test
+    void predictTrajectory_ThrowsAiServiceExceptionWhenFastApiUnavailable_NoFakeFallback() {
+        Long residentId = 1L;
+        com.carevora.entity.Resident resident = com.carevora.entity.Resident.builder()
+                .id(residentId)
+                .emotionalScore(75.0)
+                .socialScore(80.0)
+                .build();
+        when(residentRepository.findById(residentId)).thenReturn(Optional.of(resident));
+        when(socialAuditRepository.findByResidentIdOrderByAuditDateDesc(residentId)).thenReturn(Collections.emptyList());
+        when(assessmentRepository.findByResidentIdOrderByCreatedAtDesc(residentId)).thenReturn(Collections.emptyList());
+        when(restTemplate.postForEntity(eq("http://127.0.0.1:8000/api/ml/predict-ralpa"), any(), eq(Map.class)))
+                .thenThrow(new org.springframework.web.client.ResourceAccessException("Connection refused"));
+
+        assertThrows(com.carevora.exception.AiServiceException.class, () -> aiMlService.predictTrajectory(residentId));
+    }
+
+    @Test
+    void predictTrajectory_PreservesHistoricalSocialAuditsAndDoesNotBackfillCurrentSocialScore() {
+        Long residentId = 10L;
+        java.time.LocalDateTime t1 = java.time.LocalDateTime.of(2026, 1, 1, 10, 0);
+        java.time.LocalDateTime t2 = java.time.LocalDateTime.of(2026, 1, 15, 10, 0);
+        java.time.LocalDateTime t3 = java.time.LocalDateTime.of(2026, 2, 1, 10, 0);
+
+        com.carevora.entity.Resident resident = com.carevora.entity.Resident.builder()
+                .id(residentId)
+                .emotionalScore(80.0)
+                .socialScore(95.0) // Current social score
+                .build();
+
+        // Historical social audit only exists at t2 (score=60.0) and t3 (score=95.0)
+        com.carevora.entity.SocialAudit auditT2 = com.carevora.entity.SocialAudit.builder()
+                .id(1L).auditDate(t2).socialScore(60.0).familyInPersonVisits(1).familyPhoneVideoContacts(1).build();
+        com.carevora.entity.SocialAudit auditT3 = com.carevora.entity.SocialAudit.builder()
+                .id(2L).auditDate(t3).socialScore(95.0).familyInPersonVisits(4).familyPhoneVideoContacts(3).build();
+
+        // Assessment 1 at t1 has socialScore=null and NO prior SocialAudit -> must NOT get current 95.0!
+        com.carevora.entity.Assessment a1 = com.carevora.entity.Assessment.builder()
+                .id(101L).emotionalScore(70.0).overallScore(70.0).socialScore(null).createdAt(t1).build();
+        // Assessment 2 at t2 + 1 day has socialScore=null -> matches causal auditT2 (60.0, 2 contacts)
+        com.carevora.entity.Assessment a2 = com.carevora.entity.Assessment.builder()
+                .id(102L).emotionalScore(80.0).overallScore(80.0).socialScore(null).createdAt(t2.plusDays(1)).build();
+
+        when(residentRepository.findById(residentId)).thenReturn(Optional.of(resident));
+        when(socialAuditRepository.findByResidentIdOrderByAuditDateDesc(residentId)).thenReturn(List.of(auditT3, auditT2));
+        when(assessmentRepository.findByResidentIdOrderByCreatedAtDesc(residentId)).thenReturn(List.of(a2, a1));
+
+        Map<String, Object> mockData = Map.of("trajectory", "STABLE", "current_risk_score", 20.0);
+        when(restTemplate.postForEntity(eq("http://127.0.0.1:8000/api/ml/predict-ralpa"), any(), eq(Map.class)))
+                .thenReturn(new ResponseEntity<>(Map.of("success", true, "data", mockData), HttpStatus.OK));
+
+        aiMlService.predictTrajectory(residentId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> captor = ArgumentCaptor.forClass(Map.class);
+        verify(restTemplate).postForEntity(eq("http://127.0.0.1:8000/api/ml/predict-ralpa"), captor.capture(), eq(Map.class));
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> hist = (List<Map<String, Object>>) captor.getValue().get("history_scores");
+        assertEquals(2, hist.size());
+
+        // Session 1 (t1): NO social score leaked from current resident (95.0) or future auditT2
+        assertFalse(hist.get(0).containsKey("social"));
+        assertFalse(hist.get(0).containsKey("family_contacts_per_week"));
+
+        // Session 2 (t2+1d): matched causal historical auditT2 (social=60.0, contacts=2.0), NOT future auditT3 (95.0, 7.0)
+        assertEquals(60.0, (Double) hist.get(1).get("social"), 0.001);
+        assertEquals(2.0, (Double) hist.get(1).get("family_contacts_per_week"), 0.001);
+
+        // Phase 2: Historical timestamps and current_timestamp forwarded for actual elapsed-day trend
+        assertEquals(t1.toString(), hist.get(0).get("timestamp"));
+        assertEquals(t2.plusDays(1).toString(), hist.get(1).get("timestamp"));
+        assertNotNull(captor.getValue().get("current_timestamp"));
+    }
+
+    @Test
+    void getRalpaEvaluationResults_ReturnsVerifiedDataAndThrowsOnOutage() {
+        Map<String, Object> evalData = Map.of(
+                "schema_version", "phase3_v1",
+                "comparative_benchmark", Map.of("primary_family", "lightgbm")
+        );
+        when(restTemplate.getForEntity(eq("http://127.0.0.1:8000/api/ml/ralpa-evaluation"), eq(Map.class)))
+                .thenReturn(new ResponseEntity<>(Map.of("success", true, "data", evalData), HttpStatus.OK))
+                .thenThrow(new org.springframework.web.client.ResourceAccessException("Connection refused"));
+
+        var okRes = aiMlService.getRalpaEvaluationResults();
+        assertTrue(okRes.isSuccess());
+        assertEquals("phase3_v1", okRes.getData().get("schema_version"));
+
+        assertThrows(com.carevora.exception.AiServiceException.class, () -> aiMlService.getRalpaEvaluationResults());
+    }
 }

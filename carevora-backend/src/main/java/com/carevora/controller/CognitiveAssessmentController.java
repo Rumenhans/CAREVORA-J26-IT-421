@@ -21,9 +21,15 @@ import java.util.List;
 public class CognitiveAssessmentController {
 
     private final CognitiveAssessmentService cognitiveAssessmentService;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
 
     public CognitiveAssessmentController(CognitiveAssessmentService cognitiveAssessmentService) {
         this.cognitiveAssessmentService = cognitiveAssessmentService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
     }
 
     @PostMapping("/sessions/start")
@@ -31,6 +37,9 @@ public class CognitiveAssessmentController {
     public ResponseEntity<ApiResponse<CognitiveSessionResponse>> startSession(
             @Valid @RequestBody StartCognitiveSessionRequest request
     ) {
+        if (accessControlService != null && request != null && request.getResidentId() != null) {
+            accessControlService.assertCanAccessResident(request.getResidentId());
+        }
         return ResponseEntity.ok(cognitiveAssessmentService.startSession(request));
     }
 
@@ -48,6 +57,9 @@ public class CognitiveAssessmentController {
     public ResponseEntity<ApiResponse<CognitiveSessionResponse>> getPendingSession(
             @PathVariable Long residentId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(cognitiveAssessmentService.getPendingSession(residentId));
     }
 
@@ -56,6 +68,9 @@ public class CognitiveAssessmentController {
     public ResponseEntity<ApiResponse<CognitiveAssessmentResponse>> submitAssessment(
             @Valid @RequestBody CognitiveAssessmentSubmissionRequest request
     ) {
+        if (accessControlService != null && request != null && request.getResidentId() != null) {
+            accessControlService.assertCanAccessResident(request.getResidentId());
+        }
         return ResponseEntity.ok(cognitiveAssessmentService.submitAssessment(request));
     }
 
@@ -64,6 +79,9 @@ public class CognitiveAssessmentController {
     public ResponseEntity<ApiResponse<List<CognitiveAssessmentResponse>>> getResidentCognitiveAssessments(
             @PathVariable Long residentId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(cognitiveAssessmentService.getResidentCognitiveAssessments(residentId));
     }
 }

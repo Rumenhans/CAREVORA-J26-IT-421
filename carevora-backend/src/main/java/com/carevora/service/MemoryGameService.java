@@ -32,6 +32,12 @@ public class MemoryGameService {
     private final ResidentRepository residentRepository;
     private final UserRepository userRepository;
     private final CaregiverRepository caregiverRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     @Transactional
     public ApiResponse<MemoryGameSessionResponse> saveGameSession(MemoryGameSessionRequest request) {
@@ -262,7 +268,10 @@ public class MemoryGameService {
                 throw new AccessDeniedException("Access denied: Elders are not authorized to view other elders' game records.");
             }
         }
-        // 3. DOCTOR and ADMIN have facility-wide access
+        // 3. DOCTOR must be explicitly assigned to resident or their ElderHome
+        else if (role == UserRole.DOCTOR && accessControlService != null) {
+            accessControlService.assertUserCanAccessResident(currentUser, resident);
+        }
     }
 
     private MemoryGameSessionResponse mapToResponse(MemoryGameSession session) {

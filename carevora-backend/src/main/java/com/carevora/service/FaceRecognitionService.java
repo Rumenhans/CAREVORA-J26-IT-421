@@ -49,6 +49,7 @@ public class FaceRecognitionService {
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
     private final String aiServiceBaseUrl;
+    private String aiServiceApiKey = "";
 
     public FaceRecognitionService(
             RestTemplate restTemplate,
@@ -63,6 +64,11 @@ public class FaceRecognitionService {
         this.aiServiceBaseUrl = (aiServiceBaseUrl != null && aiServiceBaseUrl.endsWith("/"))
                 ? aiServiceBaseUrl.substring(0, aiServiceBaseUrl.length() - 1)
                 : aiServiceBaseUrl;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAiServiceApiKey(@Value("${application.ai-service.api-key:}") String aiServiceApiKey) {
+        this.aiServiceApiKey = aiServiceApiKey != null ? aiServiceApiKey.trim() : "";
     }
 
     public static class FaceEmbeddingPayload {
@@ -114,6 +120,9 @@ public class FaceRecognitionService {
             String url = aiServiceBaseUrl + "/api/ml/face/extract-embedding-base64";
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
+            if (!aiServiceApiKey.isEmpty()) {
+                headers.set("X-Carevora-Internal-Key", aiServiceApiKey);
+            }
 
             Map<String, Object> body = new HashMap<>();
             body.put("image_base64", imageBase64);
