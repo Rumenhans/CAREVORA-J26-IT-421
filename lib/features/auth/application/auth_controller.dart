@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/config/app_config.dart';
+import '../../assessment/application/emotional_assessment_service.dart';
 
 enum UserRole {
   admin,
@@ -269,6 +270,7 @@ class AuthNotifier extends ChangeNotifier {
             prefs: prefs,
             cancelBackend: false,
           );
+          await EmotionalAssessmentService.bindCacheToSession(ownerEmail: normalizedEmail);
           if (rememberMe) {
             await prefs.setBool('carevora_auth', true);
             await prefs.setString('carevora_email', normalizedEmail);
@@ -790,6 +792,7 @@ class AuthNotifier extends ChangeNotifier {
     await prefs.remove('carevora_caregiver_id');
     await prefs.remove('carevora_avatar_url');
     await prefs.remove('carevora_face_login_enabled');
+    await EmotionalAssessmentService.clearLocalCachedSummaries();
     _state = const AuthState(isAuthenticated: false);
     notifyListeners();
   }

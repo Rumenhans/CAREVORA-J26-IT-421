@@ -30,6 +30,12 @@ public class MedicationService {
     private final ResidentRepository residentRepository;
     private final UserRepository userRepository;
     private final CaregiverRepository caregiverRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     public MedicationService(
             PrescriptionRepository prescriptionRepository,
@@ -57,9 +63,35 @@ public class MedicationService {
         } else {
             User user = currentUserOpt.get();
             UserRole role = user.getRole();
-            if (role == UserRole.DOCTOR || role == UserRole.ADMIN) {
+            if (role == UserRole.ADMIN) {
                 prescriptions = prescriptionRepository.findAllWithResident();
                 doseEvents = doseEventRepository.findAllWithRefs();
+            } else if (role == UserRole.DOCTOR) {
+                if (accessControlService != null) {
+                    prescriptions = prescriptionRepository.findAllWithResident().stream()
+                            .filter(p -> {
+                                if (p.getResident() == null) return false;
+                                try {
+                                    accessControlService.assertUserCanAccessResident(user, p.getResident());
+                                    return true;
+                                } catch (org.springframework.security.access.AccessDeniedException ex) {
+                                    return false;
+                                }
+                            }).collect(Collectors.toList());
+                    doseEvents = doseEventRepository.findAllWithRefs().stream()
+                            .filter(d -> {
+                                if (d.getResident() == null) return false;
+                                try {
+                                    accessControlService.assertUserCanAccessResident(user, d.getResident());
+                                    return true;
+                                } catch (org.springframework.security.access.AccessDeniedException ex) {
+                                    return false;
+                                }
+                            }).collect(Collectors.toList());
+                } else {
+                    prescriptions = Collections.emptyList();
+                    doseEvents = Collections.emptyList();
+                }
             } else if (role == UserRole.CAREGIVER) {
                 Optional<Caregiver> cg = caregiverRepository.findByUserId(user.getId());
                 if (cg.isPresent() && cg.get().getElderHome() != null) {
@@ -97,6 +129,9 @@ public class MedicationService {
         }
         Resident resident = residentRepository.findById(residentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Resident not found: " + residentId));
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(resident.getId());
+        }
 
         String medicineName = str(body.get("medicineName"), "").trim();
         if (medicineName.isEmpty()) {
@@ -164,6 +199,9 @@ public class MedicationService {
     public ApiResponse<Map<String, Object>> stopPrescription(Long id, Map<String, Object> body) {
         PrescriptionEntity rx = prescriptionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Prescription not found: " + id));
+        if (accessControlService != null && rx.getResident() != null) {
+            accessControlService.assertCanAccessResident(rx.getResident().getId());
+        }
         rx.setStatus("stopped");
         rx.setStopReason(str(body != null ? body.get("reason") : null, "Stopped by care team"));
         prescriptionRepository.save(rx);
@@ -185,6 +223,9 @@ public class MedicationService {
     public ApiResponse<Map<String, Object>> updateDoseStatus(Long doseId, Map<String, Object> body) {
         DoseEventEntity dose = doseEventRepository.findById(doseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dose event not found: " + doseId));
+        if (accessControlService != null && dose.getResident() != null) {
+            accessControlService.assertCanAccessResident(dose.getResident().getId());
+        }
 
         Optional<User> currentUserOpt = SecurityUtils.getCurrentUser(userRepository);
         String defaultActor = currentUserOpt.map(User::getFullName).orElse("Caregiver");
@@ -209,6 +250,9 @@ public class MedicationService {
         LocalDate date = parseDate(body.get("date"), LocalDate.now());
         if (residentId == null || slot.isEmpty()) {
             return ApiResponse.error("residentId and slot are required", "VALIDATION_ERROR");
+        }
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
         }
 
         Optional<User> currentUserOpt = SecurityUtils.getCurrentUser(userRepository);

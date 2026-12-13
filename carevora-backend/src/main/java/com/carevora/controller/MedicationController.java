@@ -5,6 +5,7 @@ import com.carevora.service.MedicationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class MedicationController {
     }
 
     @PostMapping("/prescriptions")
+    @PreAuthorize("hasAnyRole('CAREGIVER', 'DOCTOR', 'ADMIN')")
     @Operation(summary = "Create and persist a prescription and automatically schedule its daily doses")
     public ResponseEntity<ApiResponse<Map<String, Object>>> createPrescription(
             @RequestBody Map<String, Object> body
@@ -36,6 +38,7 @@ public class MedicationController {
     }
 
     @PutMapping("/prescriptions/{id}/stop")
+    @PreAuthorize("hasAnyRole('CAREGIVER', 'DOCTOR', 'ADMIN')")
     @Operation(summary = "Stop an active prescription and remove future pending doses")
     public ResponseEntity<ApiResponse<Map<String, Object>>> stopPrescription(
             @PathVariable Long id,
@@ -45,6 +48,7 @@ public class MedicationController {
     }
 
     @PutMapping("/doses/{id}/status")
+    @PreAuthorize("hasAnyRole('CAREGIVER', 'DOCTOR', 'ADMIN')")
     @Operation(summary = "Update a single dose administration status (given, refused, held, missed, pending)")
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateDoseStatus(
             @PathVariable Long id,
@@ -54,6 +58,7 @@ public class MedicationController {
     }
 
     @PutMapping("/doses/mark-slot-given")
+    @PreAuthorize("hasAnyRole('CAREGIVER', 'DOCTOR', 'ADMIN')")
     @Operation(summary = "Mark all pending doses for a resident in a specific slot and date as given")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> markSlotGiven(
             @RequestBody Map<String, Object> body

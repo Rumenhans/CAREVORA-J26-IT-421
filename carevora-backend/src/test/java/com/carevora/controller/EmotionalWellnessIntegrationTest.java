@@ -29,6 +29,27 @@ class EmotionalWellnessIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private com.carevora.repository.ResidentConsentRepository residentConsentRepository;
+
+    @Autowired
+    private com.carevora.repository.ResidentRepository residentRepository;
+
+    private void ensureActiveAllConsentForResident(Long residentId) {
+        if (residentConsentRepository.findByResidentIdOrderByGrantedAtDesc(residentId).isEmpty()) {
+            var res = residentRepository.findById(residentId).orElseThrow();
+            residentConsentRepository.save(com.carevora.entity.ResidentConsent.builder()
+                    .resident(res)
+                    .consentVersion("v1.0")
+                    .modalityScope("ALL")
+                    .authorizedBy("RESIDENT")
+                    .recordedByUserId(res.getUser().getId())
+                    .status("GRANTED")
+                    .grantedAt(java.time.Instant.now())
+                    .build());
+        }
+    }
+
     private String obtainToken(String email, String password) throws Exception {
         LoginRequest req = new LoginRequest();
         req.setEmail(email);
@@ -47,14 +68,20 @@ class EmotionalWellnessIntegrationTest {
     }
 
     @Test
-    @DisplayName("Doctor can view all residents across all elder homes")
-    void doctorCanViewAllResidents() throws Exception {
+    @DisplayName("Doctor can view only assigned home residents (Serene Valley) and is denied unrelated home (Golden Sunset)")
+    void doctorCanViewOnlyAssignedResidents() throws Exception {
         String token = obtainToken("dr.reed@carevora.com", "doctor123");
 
         mockMvc.perform(get("/api/residents")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(greaterThanOrEqualTo(4))));
+                .andExpect(jsonPath("$.data", hasSize(greaterThanOrEqualTo(2))))
+                .andExpect(jsonPath("$.data[*].elderHomeName", everyItem(is("Serene Valley Senior Living"))));
+
+        // Resident 3 belongs to Golden Sunset (unassigned home for Dr. Reed) -> 403 FORBIDDEN
+        mockMvc.perform(get("/api/residents/3")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -98,8 +125,10 @@ class EmotionalWellnessIntegrationTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
     @DisplayName("Submit assessment and verify persistence in database with valid 10-item answers")
     void submitAssessmentAndVerifyPersistence() throws Exception {
+        ensureActiveAllConsentForResident(1L);
         String token = obtainToken("dr.reed@carevora.com", "doctor123");
 
         String payload = """
@@ -107,17 +136,20 @@ class EmotionalWellnessIntegrationTest {
                     "residentId": 1,
                     "answers": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0],
                     "includeFacialCheck": true,
-                    "includeVoiceCheck": true
+                    "includeVoiceCheck": true,
+                    "facialScore": 80.0,
+                    "vocalScore": 70.0
                 }
                 """;
 
+        // Sarah socialScore=82.0, Q=70.0, F=80.0, V=70.0 -> 0.40*70 + 0.25*82 + 0.20*80 + 0.15*70 = 75.0
         mockMvc.perform(post("/api/assessments/submit")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.residentId", is(1)))
-                .andExpect(jsonPath("$.data.overallScore", is(70.0)))
+                .andExpect(jsonPath("$.data.overallScore", is(75.0)))
                 .andExpect(jsonPath("$.data.emotionalScore", is(70.0)))
                 .andExpect(jsonPath("$.data.contributingFactors", hasSize(3)))
                 .andExpect(jsonPath("$.data.recommendations", hasSize(greaterThanOrEqualTo(1))));
@@ -130,8 +162,10 @@ class EmotionalWellnessIntegrationTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
     @DisplayName("Submit assessment with all favorable answers (all 0s) yields 100.0 wellness")
     void submitAssessmentAllFavorableYields100() throws Exception {
+        ensureActiveAllConsentForResident(1L);
         String token = obtainToken("dr.reed@carevora.com", "doctor123");
 
         String payload = """
@@ -143,20 +177,23 @@ class EmotionalWellnessIntegrationTest {
                 }
                 """;
 
+        // Sarah socialScore=82.0, Q=100.0 -> (100*0.40 + 82*0.25) / 0.65 = 93.1
         mockMvc.perform(post("/api/assessments/submit")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.overallScore", is(100.0)))
+                .andExpect(jsonPath("$.data.overallScore", is(93.1)))
                 .andExpect(jsonPath("$.data.emotionalScore", is(100.0)))
                 .andExpect(jsonPath("$.data.riskLevel", is("LOW")))
                 .andExpect(jsonPath("$.data.status", is("LOOKING_GOOD")));
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
     @DisplayName("Submit assessment with all adverse answers (all 1s) yields 0.0 wellness")
     void submitAssessmentAllAdverseYields0() throws Exception {
+        ensureActiveAllConsentForResident(1L);
         String token = obtainToken("dr.reed@carevora.com", "doctor123");
 
         String payload = """
@@ -168,12 +205,13 @@ class EmotionalWellnessIntegrationTest {
                 }
                 """;
 
+        // Sarah socialScore=82.0, Q=0.0 -> (0*0.40 + 82*0.25) / 0.65 = 31.5
         mockMvc.perform(post("/api/assessments/submit")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.overallScore", is(0.0)))
+                .andExpect(jsonPath("$.data.overallScore", is(31.5)))
                 .andExpect(jsonPath("$.data.emotionalScore", is(0.0)))
                 .andExpect(jsonPath("$.data.riskLevel", is("HIGH")))
                 .andExpect(jsonPath("$.data.status", is("NEEDS_ATTENTION")));
@@ -207,6 +245,25 @@ class EmotionalWellnessIntegrationTest {
                 {
                     "residentId": 1,
                     "answers": [0, 2, 0, 1, 0, 0, 1, 0, 0, 0]
+                }
+                """;
+
+        mockMvc.perform(post("/api/assessments/submit")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Submit assessment with null answer element rejected with 400 Bad Request")
+    void submitAssessmentNullAnswerElementRejected() throws Exception {
+        String token = obtainToken("dr.reed@carevora.com", "doctor123");
+
+        String payload = """
+                {
+                    "residentId": 1,
+                    "answers": [0, null, 0, 1, 0, 0, 1, 0, 0, 0]
                 }
                 """;
 

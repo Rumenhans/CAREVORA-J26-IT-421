@@ -42,13 +42,21 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/api/auth/**",
-                    "/api/elder-homes/**",
+                    "/api/elder-homes",
+                    "/api/elder-homes/register",
+                    "/api/elder-homes/request-access",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
                     "/v3/api-docs/**",
+                    "/actuator/health"
+                ).permitAll()
+                .requestMatchers(
+                    "/api/elder-homes/*/assign-resident/*",
+                    "/api/elder-homes/*/assign-caregiver/*",
                     "/actuator/**",
                     "/h2-console/**"
-                ).permitAll()
+                ).hasRole("ADMIN")
+                .requestMatchers("/api/elder-homes/*/caregivers").hasAnyRole("CAREGIVER", "DOCTOR", "ADMIN")
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex
@@ -59,8 +67,15 @@ public class SecurityConfig {
                         "{\"success\":false,\"message\":\"Full authentication is required to access this resource. Please provide a valid Bearer token.\",\"data\":null,\"errorCode\":\"UNAUTHORIZED\"}"
                     );
                 })
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.setContentType("application/json");
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.getWriter().write(
+                        "{\"success\":false,\"message\":\"Access denied: insufficient privileges for this resource.\",\"data\":null,\"errorCode\":\"FORBIDDEN\"}"
+                    );
+                })
             )
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

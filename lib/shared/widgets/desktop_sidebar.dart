@@ -10,6 +10,7 @@ import '../../core/localization/app_language.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/localization/sinhala_name_transliterator.dart';
 import '../../features/auth/application/auth_controller.dart';
+import '../../features/assessment/application/emotional_assessment_service.dart';
 import 'carevora_avatar.dart';
 
 class DesktopSidebar extends ConsumerWidget {
@@ -262,6 +263,12 @@ class DesktopSidebar extends ConsumerWidget {
                 ? IconButton(
                     icon: const Icon(LucideIcons.logOut, color: AppColors.riskHigh),
                     onPressed: () async {
+                      final allowed = await ElderAssessmentNavigationGuard.handleNavigationAttempt(
+                        context,
+                        targetRoute: '/login',
+                        isSinhala: strings.isSinhala,
+                      );
+                      if (!allowed) return;
                       await ref.read(authProvider).logout();
                       if (context.mounted) context.go('/login');
                     },
@@ -354,6 +361,12 @@ class DesktopSidebar extends ConsumerWidget {
                       // Log Out Capsule Button
                       InkWell(
                         onTap: () async {
+                          final allowed = await ElderAssessmentNavigationGuard.handleNavigationAttempt(
+                            context,
+                            targetRoute: '/login',
+                            isSinhala: strings.isSinhala,
+                          );
+                          if (!allowed) return;
                           await ref.read(authProvider).logout();
                           if (context.mounted) context.go('/login');
                         },
@@ -516,83 +529,128 @@ class DesktopSidebar extends ConsumerWidget {
 
     final effectiveIconColor = _resolveIconColor(icon);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: InkWell(
-        onTap: () => context.go(route),
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isCollapsed ? 10 : 13,
-            vertical: isCollapsed ? 10 : 8.5,
-          ),
-          decoration: BoxDecoration(
-            gradient: isActive
-                ? const LinearGradient(
-                    colors: [Color(0xFF6D28D9), Color(0xFF7C3AED)],
-                  )
-                : null,
-            color: isActive ? null : Colors.white.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isActive ? const Color(0xFF6D28D9) : const Color(0xFFF3E8FF),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isActive
-                    ? const Color(0xFF7C3AED).withValues(alpha: 0.35)
-                    : Colors.black.withValues(alpha: 0.02),
-                blurRadius: isActive ? 10 : 4,
-                offset: Offset(0, isActive ? 3 : 1),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment:
-                isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
-                size: 19,
-                color: isActive ? Colors.white : effectiveIconColor,
-              ),
-              if (!isCollapsed) ...[
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
-                      color: isActive ? Colors.white : const Color(0xFF1E1B4B),
-                      letterSpacing: 0.1,
-                    ),
-                  ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: ElderAssessmentNavigationGuard.sessionInProgress,
+      builder: (context, isSessionLocked, _) {
+        final bool isRouteLocked = isSessionLocked &&
+            route != '/dashboard/emotional' &&
+            route != '/dashboard/elder-home';
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 7),
+          child: Opacity(
+            opacity: isRouteLocked ? 0.55 : 1.0,
+            child: InkWell(
+              onTap: () async {
+                final isSi = ProviderScope.containerOf(context, listen: false)
+                    .read(languageProvider)
+                    .isSinhala;
+                final allowed =
+                    await ElderAssessmentNavigationGuard.handleNavigationAttempt(
+                  context,
+                  targetRoute: route,
+                  isSinhala: isSi,
+                );
+                if (allowed && context.mounted) {
+                  context.go(route);
+                }
+              },
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isCollapsed ? 10 : 13,
+                  vertical: isCollapsed ? 10 : 8.5,
                 ),
-                if (badge != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                    decoration: BoxDecoration(
-                      color: isActive ? Colors.white : const Color(0xFF7C3AED),
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                    child: Text(
-                      badge,
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
-                        color: isActive ? const Color(0xFF7C3AED) : Colors.white,
-                      ),
-                    ),
+                decoration: BoxDecoration(
+                  gradient: isActive
+                      ? const LinearGradient(
+                          colors: [Color(0xFF6D28D9), Color(0xFF7C3AED)],
+                        )
+                      : null,
+                  color: isActive ? null : Colors.white.withValues(alpha: 0.95),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: isActive
+                        ? const Color(0xFF6D28D9)
+                        : const Color(0xFFF3E8FF),
+                    width: 1.2,
                   ),
-              ],
-            ],
+                  boxShadow: [
+                    BoxShadow(
+                      color: isActive
+                          ? const Color(0xFF7C3AED).withValues(alpha: 0.35)
+                          : Colors.black.withValues(alpha: 0.02),
+                      blurRadius: isActive ? 10 : 4,
+                      offset: Offset(0, isActive ? 3 : 1),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: isCollapsed
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.start,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 19,
+                      color: isActive ? Colors.white : effectiveIconColor,
+                    ),
+                    if (!isCollapsed) ...[
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight:
+                                isActive ? FontWeight.w800 : FontWeight.w700,
+                            color: isActive
+                                ? Colors.white
+                                : const Color(0xFF1E1B4B),
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                      if (isRouteLocked)
+                        const Padding(
+                          padding: EdgeInsets.only(left: 4),
+                          child: Icon(
+                            LucideIcons.lock,
+                            size: 13,
+                            color: Color(0xFF94A3B8),
+                          ),
+                        )
+                      else if (badge != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2.5),
+                          decoration: BoxDecoration(
+                            color: isActive
+                                ? Colors.white
+                                : const Color(0xFF7C3AED),
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          child: Text(
+                            badge,
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.bold,
+                              color: isActive
+                                  ? const Color(0xFF7C3AED)
+                                  : Colors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

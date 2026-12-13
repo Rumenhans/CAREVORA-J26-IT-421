@@ -57,6 +57,11 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
   List<ResidentRalpaProfile> _filteredResidents = [];
 
   Map<String, dynamic>? _liveRalpaTrajectory;
+  String? _ralpaErrorMessage;
+  Map<String, dynamic>? _evaluationData;
+  String? _evaluationError;
+  bool _isLoadingEvaluation = true;
+  String _selectedBenchmarkFamily = 'lightgbm';
   List<Map<String, dynamic>> _residentAssessments = [];
   List<SocialAuditRecord> _residentSocialAudits = [];
   bool _isLoading = false;
@@ -67,6 +72,27 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     super.initState();
     _searchController.addListener(_onSearchChanged);
     _loadResidentsFromBackend();
+    _loadRalpaEvaluationResults();
+  }
+
+  Future<void> _loadRalpaEvaluationResults() async {
+    setState(() {
+      _isLoadingEvaluation = true;
+      _evaluationError = null;
+    });
+    final token = ref.read(authProvider).state.token;
+    final res = await EmotionalAssessmentService.fetchRalpaEvaluationResult(token: token);
+    if (!mounted) return;
+    setState(() {
+      _isLoadingEvaluation = false;
+      if (res.isAvailable && res.data != null) {
+        _evaluationData = res.data;
+        _evaluationError = null;
+      } else {
+        _evaluationData = null;
+        _evaluationError = res.errorMessage ?? 'Verified RALPA evaluation results are currently unavailable.';
+      }
+    });
   }
 
   @override
@@ -191,7 +217,7 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     final parsedId = int.tryParse(r.id) ?? 1;
 
     try {
-      final trajFuture = EmotionalAssessmentService.fetchRalpaTrajectory(
+      final trajFuture = EmotionalAssessmentService.fetchRalpaTrajectoryResult(
         residentId: parsedId,
         token: authState.token,
       );
@@ -205,13 +231,16 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
       );
 
       final results = await Future.wait([trajFuture, assessmentsFuture, auditsFuture]);
-      final traj = results[0] as Map<String, dynamic>?;
+      final trajResult = results[0] as RalpaTrajectoryFetchResult;
       final assessments = (results[1] as List<Map<String, dynamic>>?) ?? [];
       final audits = (results[2] as List<SocialAuditRecord>?) ?? [];
 
       if (mounted) {
         setState(() {
-          _liveRalpaTrajectory = traj;
+          _liveRalpaTrajectory = trajResult.isAvailable ? trajResult.data : null;
+          _ralpaErrorMessage = trajResult.isAvailable
+              ? null
+              : (trajResult.errorMessage ?? 'RALPA AI prediction service is currently unavailable.');
           _residentAssessments = assessments;
           _residentSocialAudits = audits;
           _isLoading = false;
@@ -220,6 +249,8 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     } catch (e) {
       if (mounted) {
         setState(() {
+          _liveRalpaTrajectory = null;
+          _ralpaErrorMessage = 'Failed to retrieve RALPA trajectory prediction: $e';
           _isLoading = false;
         });
       }
@@ -231,6 +262,7 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     setState(() {
       _selectedResident = r;
       _liveRalpaTrajectory = null;
+      _ralpaErrorMessage = null;
       _residentAssessments = [];
       _residentSocialAudits = [];
     });
@@ -354,7 +386,7 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
 
     final bool isHighRisk = currentLoneliness > 65.0 || deltaLoneliness > 8.0 || (resident.riskLevel == 'HIGH');
 
-    // 14-Day Trajectory projection evaluated every 2 days (දින 2න් 2ට)
+    // 14-Day Trajectory projection from live RALPA AI microservice ONLY (no fabricated fallbacks)
     List<double> forecastValues = [];
     final trajData = _liveRalpaTrajectory;
     if (trajData != null && trajData['forecast_14_days'] is List && (trajData['forecast_14_days'] as List).isNotEmpty) {
@@ -369,15 +401,6 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
         if (raw14.length > 10) raw14[10],
         if (raw14.length > 13) raw14[13] else if (raw14.isNotEmpty) raw14.last,
       ];
-    } else if (trajData != null && trajData['forecastTrend'] is List && (trajData['forecastTrend'] as List).isNotEmpty) {
-      forecastValues = (trajData['forecastTrend'] as List).map((e) => (e as num).toDouble()).toList();
-    } else if (chronologicalAssessments.length >= 2) {
-      forecastValues = List.generate(
-        8,
-        (i) => (currentLoneliness + ((i * 2) * trendSlope)).clamp(10.0, 95.0),
-      );
-    } else {
-      forecastValues = List.generate(8, (_) => currentLoneliness);
     }
 
     return Scaffold(
@@ -393,6 +416,44 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
 
             // Resident Selection Strip & Status Header
             _buildResidentSelectorHeader(resident, isHighRisk, deltaLoneliness),
+            if (_ralpaErrorMessage != null && _liveRalpaTrajectory == null) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(LucideIcons.alertTriangle, size: 18, color: AppColors.riskHigh),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'RALPA AI Service Unavailable',
+                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF991B1B)),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _ralpaErrorMessage!,
+                            style: const TextStyle(fontSize: 11, color: Color(0xFF7F1D1D)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _isLoading ? null : () => _fetchLiveResidentData(resident),
+                      icon: const Icon(LucideIcons.refreshCw, size: 13),
+                      label: const Text('Retry', style: TextStyle(fontSize: 11.5)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
 
             // --- 2. RESIDENT BASELINE & DRIFT DEVIATION CARD ---
@@ -877,7 +938,7 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     );
   }
 
-  // --- ALGORITHMIC BENCHMARK CARD ---
+  // --- ALGORITHMIC BENCHMARK CARD (PHASE 3: LIVE VERIFIED EVALUATION RESULTS) ---
   Widget _buildAlgorithmicBenchmarkCard() {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -890,69 +951,269 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(LucideIcons.barChart2, size: 18, color: AppColors.primary),
-              SizedBox(width: 8),
-              Text(
-                'Algorithmic Comparative Evaluation (Sec 3.3)',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.navy),
+            children: [
+              const Icon(LucideIcons.barChart2, size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Comparative Experimental Evaluation (Sec 3.3)',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.navy),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Reload evaluation results',
+                onPressed: _isLoadingEvaluation ? null : _loadRalpaEvaluationResults,
+                icon: const Icon(LucideIcons.refreshCw, size: 15, color: AppColors.muted),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Validating RALPA adaptive baseline against standard non-adaptive static threshold models.',
-            style: TextStyle(fontSize: 11.5, color: AppColors.body),
-          ),
-          const SizedBox(height: 14),
-          _buildBenchmarkRow('Model Architecture', 'Sensitivity', 'False Alarm Rate'),
-          const Divider(height: 12, color: AppColors.border),
-          _buildBenchmarkDataRow('Proposed: RALPA (Adaptive)', '91.4%', '6.2%', isWinner: true),
-          _buildBenchmarkDataRow('Fixed Threshold (Static 60%)', '68.0%', '24.1%'),
-          _buildBenchmarkDataRow('Moving Average (Unweighted)', '74.2%', '17.8%'),
+          if (_isLoadingEvaluation)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                children: [
+                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                  SizedBox(width: 10),
+                  Text('Loading verified evaluation results...', style: TextStyle(fontSize: 12, color: AppColors.body)),
+                ],
+              ),
+            )
+          else if (_evaluationData == null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFECACA)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Evaluation Metrics Unavailable',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF991B1B)),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _evaluationError ?? 'Backend evaluation endpoint could not be reached. No static or fabricated values are displayed.',
+                    style: const TextStyle(fontSize: 11, color: Color(0xFF7F1D1D)),
+                  ),
+                ],
+              ),
+            )
+          else
+            _buildVerifiedBenchmarkBody(_evaluationData!),
         ],
       ),
     );
   }
 
-  Widget _buildBenchmarkRow(String col1, String col2, String col3) {
-    return Row(
+  Widget _buildVerifiedBenchmarkBody(Map<String, dynamic> eval) {
+    final ds = (eval['dataset_transparency'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final splits = (ds['splits'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final trainSplit = (splits['train'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final valSplit = (splits['validation'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final testSplit = (splits['test'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+
+    final comp = (eval['comparative_benchmark'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final byFamily = (comp['by_model_family'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final List<dynamic> modelRows = (byFamily[_selectedBenchmarkFamily] as List?) ?? const [];
+
+    final deployed = (eval['deployed_ralpa_model_evaluation'] as Map?)?.cast<String, dynamic>();
+    final ablationRoot = (eval['ablation_study'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final ablationByFam = (ablationRoot['by_model_family'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final List<dynamic> ablationRows = (ablationByFam[_selectedBenchmarkFamily] as List?) ?? const [];
+
+    // Locate Proposed RALPA row for confusion matrices
+    Map<String, dynamic>? ralpaRow;
+    for (final item in modelRows) {
+      if (item is Map && item['model_id'] == 'model_4_ralpa') {
+        ralpaRow = item.cast<String, dynamic>();
+      }
+    }
+
+    String fmtPct(dynamic v) => v is num ? '${v.toStringAsFixed(1)}%' : 'N/A';
+    String fmtNum(dynamic v, [int digits = 3]) => v is num ? v.toStringAsFixed(digits) : 'N/A';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(flex: 5, child: Text(col1, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.muted))),
-        Expanded(flex: 3, child: Text(col2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.muted))),
-        Expanded(flex: 3, child: Text(col3, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: AppColors.muted))),
+        // Dataset Transparency Banner
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFBEB),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFFDE68A)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Dataset: ${ds['data_origin'] ?? 'Unknown'}  •  Real: ${ds['real_data_samples'] ?? 'N/A'}  •  Synthetic Eval: ${ds['synthetic_eval_samples'] ?? 'N/A'} (${ds['n_unique_residents_total'] ?? 'N/A'} residents)',
+                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Splits (zero resident overlap): Train ${trainSplit['n_samples'] ?? 'N/A'} (${trainSplit['n_unique_residents'] ?? 'N/A'} res) • Val ${valSplit['n_samples'] ?? 'N/A'} (${valSplit['n_unique_residents'] ?? 'N/A'} res) • Test ${testSplit['n_samples'] ?? 'N/A'} (${testSplit['n_unique_residents'] ?? 'N/A'} res)',
+                style: const TextStyle(fontSize: 10, color: Color(0xFF78350F)),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Clinical validation: ${ds['empirical_clinical_validation_status'] ?? 'PENDING'} — synthetic cohort results are not real elderly-care validation.',
+                style: const TextStyle(fontSize: 10, color: Color(0xFF78350F)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Model Family Switcher
+        Row(
+          children: [
+            const Text('Model Family:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.navy)),
+            const SizedBox(width: 8),
+            ChoiceChip(
+              label: const Text('LightGBM', style: TextStyle(fontSize: 10.5)),
+              selected: _selectedBenchmarkFamily == 'lightgbm',
+              onSelected: (_) => setState(() => _selectedBenchmarkFamily = 'lightgbm'),
+              visualDensity: VisualDensity.compact,
+            ),
+            const SizedBox(width: 6),
+            ChoiceChip(
+              label: const Text('Logistic Regression', style: TextStyle(fontSize: 10.5)),
+              selected: _selectedBenchmarkFamily == 'logistic_regression',
+              onSelected: (_) => setState(() => _selectedBenchmarkFamily = 'logistic_regression'),
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // 4-Model Comparative Table (Held-Out Test)
+        _buildBenchmarkHeader5('Model (Held-Out Test)', 'Bin F1', 'AUC', 'Macro F1', 'MAE'),
+        const Divider(height: 10, color: AppColors.border),
+        for (final raw in modelRows)
+          if (raw is Map) ...[
+            _buildBenchmarkDataRow5(
+              raw['model']?.toString() ?? 'Unknown',
+              fmtPct(((raw['test'] as Map?)?['binary_high_risk'] as Map?)?['f1_score']),
+              fmtNum(((raw['test'] as Map?)?['binary_high_risk'] as Map?)?['roc_auc'], 3),
+              fmtPct(((raw['test'] as Map?)?['trajectory_3class'] as Map?)?['macro_f1']),
+              fmtNum(((raw['test'] as Map?)?['risk_forecasting'] as Map?)?['mae'], 2),
+              isWinner: raw['model_id'] == 'model_4_ralpa',
+            ),
+          ],
+        if (deployed != null && deployed['available'] == true) ...[
+          const Divider(height: 10, color: AppColors.border),
+          _buildBenchmarkDataRow5(
+            'Deployed 149-Feature RALPA (No Refit)',
+            fmtPct(((deployed['test'] as Map?)?['binary_high_risk'] as Map?)?['f1_score']),
+            fmtNum(((deployed['test'] as Map?)?['binary_high_risk'] as Map?)?['roc_auc'], 3),
+            fmtPct(((deployed['test'] as Map?)?['trajectory_3class'] as Map?)?['macro_f1']),
+            fmtNum(((deployed['test'] as Map?)?['risk_forecasting'] as Map?)?['mae'], 2),
+          ),
+        ],
+
+        // Confusion Matrices for Proposed RALPA
+        if (ralpaRow != null) ...[
+          const SizedBox(height: 12),
+          const Text(
+            'Proposed RALPA Confusion Matrices (Held-Out Test)',
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.navy),
+          ),
+          const SizedBox(height: 6),
+          _buildConfusionMatrixSummary(
+            'Binary High-Risk',
+            (((ralpaRow['test'] as Map?)?['binary_high_risk'] as Map?)?['confusion_matrix'] as Map?)?.cast<String, dynamic>(),
+          ),
+          const SizedBox(height: 4),
+          _buildConfusionMatrixSummary(
+            '3-Class Trajectory',
+            (((ralpaRow['test'] as Map?)?['trajectory_3class'] as Map?)?['confusion_matrix'] as Map?)?.cast<String, dynamic>(),
+          ),
+        ],
+
+        // Ablation Study Summary
+        if (ablationRows.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          const Text(
+            'Ablation Study (Held-Out Test)',
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: AppColors.navy),
+          ),
+          const SizedBox(height: 6),
+          for (final raw in ablationRows)
+            if (raw is Map)
+              _buildBenchmarkDataRow5(
+                raw['model']?.toString() ?? 'Stage',
+                fmtPct(((raw['test'] as Map?)?['binary_high_risk'] as Map?)?['f1_score']),
+                fmtNum(((raw['test'] as Map?)?['binary_high_risk'] as Map?)?['roc_auc'], 3),
+                fmtPct(((raw['test'] as Map?)?['trajectory_3class'] as Map?)?['macro_f1']),
+                fmtNum(((raw['test'] as Map?)?['risk_forecasting'] as Map?)?['mae'], 2),
+                isWinner: raw['model_id'] == 'ablation_4_full_ralpa',
+              ),
+        ],
+
+        // Experiment Metadata Footer
+        const SizedBox(height: 8),
+        Text(
+          'Schema: ${eval['schema_version'] ?? 'N/A'} • Generated: ${eval['generated_at_utc'] ?? 'N/A'} • Seed: ${splits['seed'] ?? 'N/A'}',
+          style: const TextStyle(fontSize: 9.5, color: AppColors.muted),
+        ),
       ],
     );
   }
 
-  Widget _buildBenchmarkDataRow(String col1, String col2, String col3, {bool isWinner = false}) {
+  Widget _buildConfusionMatrixSummary(String title, Map<String, dynamic>? cm) {
+    if (cm == null || cm['labels'] is! List || cm['matrix'] is! List) {
+      return Text('$title: N/A', style: const TextStyle(fontSize: 10, color: AppColors.muted));
+    }
+    final labels = (cm['labels'] as List).map((e) => e.toString()).toList();
+    final matrix = cm['matrix'] as List;
+    final rowsText = <String>[];
+    for (int i = 0; i < labels.length && i < matrix.length; i++) {
+      rowsText.add('${labels[i]}: ${matrix[i]}');
+    }
+    return Text(
+      '$title (${labels.join(' / ')}) -> ${rowsText.join(' | ')}',
+      style: const TextStyle(fontSize: 10, color: AppColors.body),
+    );
+  }
+
+  Widget _buildBenchmarkHeader5(String c1, String c2, String c3, String c4, String c5) {
+    return Row(
+      children: [
+        Expanded(flex: 5, child: Text(c1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.muted))),
+        Expanded(flex: 2, child: Text(c2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.muted))),
+        Expanded(flex: 2, child: Text(c3, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.muted))),
+        Expanded(flex: 2, child: Text(c4, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.muted))),
+        Expanded(flex: 2, child: Text(c5, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.muted))),
+      ],
+    );
+  }
+
+  Widget _buildBenchmarkDataRow5(String c1, String c2, String c3, String c4, String c5, {bool isWinner = false}) {
+    final valColor = isWinner ? const Color(0xFF16A34A) : AppColors.navy;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
           Expanded(
             flex: 5,
             child: Text(
-              col1,
-              style: TextStyle(fontSize: 11, fontWeight: isWinner ? FontWeight.bold : FontWeight.normal, color: isWinner ? AppColors.primary : AppColors.navy),
+              c1,
+              style: TextStyle(fontSize: 10.5, fontWeight: isWinner ? FontWeight.bold : FontWeight.normal, color: isWinner ? AppColors.primary : AppColors.navy),
             ),
           ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              col2,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isWinner ? const Color(0xFF16A34A) : AppColors.navy),
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              col3,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isWinner ? const Color(0xFF16A34A) : AppColors.body),
-            ),
-          ),
+          Expanded(flex: 2, child: Text(c2, textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: valColor))),
+          Expanded(flex: 2, child: Text(c3, textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: valColor))),
+          Expanded(flex: 2, child: Text(c4, textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: valColor))),
+          Expanded(flex: 2, child: Text(c5, textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: valColor))),
         ],
       ),
     );
@@ -1040,6 +1301,41 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
                   ],
                 ),
                 const SizedBox(height: 14),
+                if (forecast.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: _ralpaErrorMessage != null ? const Color(0xFFFEF2F2) : Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: _ralpaErrorMessage != null ? const Color(0xFFFCA5A5) : const Color(0xFFE2E8F0),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _ralpaErrorMessage != null ? LucideIcons.serverOff : LucideIcons.clock,
+                          size: 18,
+                          color: _ralpaErrorMessage != null ? AppColors.riskHigh : AppColors.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _ralpaErrorMessage != null
+                                ? 'Live 14-day RALPA forecast unavailable: $_ralpaErrorMessage'
+                                : 'Baseline Establishing: At least 2 completed longitudinal sessions are required before a 14-day RALPA forecast can be projected.',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: _ralpaErrorMessage != null ? const Color(0xFF991B1B) : AppColors.navy,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -1108,9 +1404,11 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          sessionCount >= 2
+                          forecast.isNotEmpty
                               ? 'Bi-Daily Predictive Horizon: Evaluated every 2 days (දින 2න් 2ට පුරෝකථනය) using resident historical trend progression.'
-                              : 'Baseline Establishing: Under 2 observed sessions recorded. Baseline calibrated at ${forecast.first.toInt()}%.',
+                              : (_ralpaErrorMessage != null
+                                  ? 'Forecast suppressed while AI service is unavailable (no fallback values fabricated).'
+                                  : 'Baseline Establishing: Under 2 observed sessions recorded ($sessionCount/2).'),
                           style: const TextStyle(fontSize: 10, color: AppColors.body, fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -1126,8 +1424,13 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
             spacing: 8,
             runSpacing: 6,
             children: [
-              _buildSpecChip('Prediction Mode', _liveRalpaTrajectory?['prediction_mode']?.toString() ?? 'REAL_TIME'),
-              _buildSpecChip('Inference Confidence', '${(((_liveRalpaTrajectory?['confidence_score'] ?? _liveRalpaTrajectory?['confidenceScore']) as num? ?? 0.89) * 100).toInt()}%'),
+              _buildSpecChip('Prediction Mode', _liveRalpaTrajectory?['prediction_mode']?.toString() ?? (_ralpaErrorMessage != null ? 'UNAVAILABLE' : 'PENDING')),
+              _buildSpecChip(
+                'Inference Confidence',
+                _liveRalpaTrajectory?['confidence_score'] != null
+                    ? '${((_liveRalpaTrajectory!['confidence_score'] as num).toDouble() * 100).toInt()}%'
+                    : 'N/A',
+              ),
               _buildSpecChip('Longitudinal Slope', '${trendSlope >= 0 ? '+' : ''}${trendSlope.toStringAsFixed(2)} pts/period'),
             ],
           ),

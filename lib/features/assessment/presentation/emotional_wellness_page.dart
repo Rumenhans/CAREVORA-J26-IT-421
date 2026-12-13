@@ -456,6 +456,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
   late List<EmotionalAssessmentHistoryLog> _historyLogs;
   late Map<String, ResidentProfileDataset> _residentDatasets;
   Map<String, dynamic>? _liveRalpaTrajectory;
+  String? _ralpaErrorMessage;
   bool _isLoadingRalpaTrajectory = false;
   bool _hasLiveAssessments = false;
   bool _showCaregiverClinicalViewOnElder = false;
@@ -612,6 +613,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
   @override
   void initState() {
     super.initState();
+    ElderAssessmentNavigationGuard.resetOnEnter();
     TtsService.instance.onComplete = () {
       if (!mounted) return;
       final completedKey = _activeSpeakerKey;
@@ -1557,61 +1559,71 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       }
 
       // 2. Fetch real RALPA trajectory and predictive progression from backend / AI microservice
-      final traj = await EmotionalAssessmentService.fetchRalpaTrajectory(
+      final trajResult = await EmotionalAssessmentService.fetchRalpaTrajectoryResult(
         residentId: bId,
         token: token,
       );
 
-      if (traj != null && mounted) {
-        setState(() {
-          _liveRalpaTrajectory = traj;
+      if (mounted) {
+        if (trajResult.isAvailable && trajResult.data != null) {
+          final traj = trajResult.data!;
+          setState(() {
+            _liveRalpaTrajectory = traj;
+            _ralpaErrorMessage = null;
 
-          // Map real AI personalized recommendations if available
-          final recs = traj['recommendations'];
-          if (recs is List && recs.isNotEmpty) {
-            final List<PersonalizedActivityItem> realActivities = [];
-            for (int i = 0; i < recs.length; i++) {
-              final r = recs[i];
-              if (r is Map) {
-                final cat = r['category']?.toString() ?? 'Wellness Support';
-                final title = r['title']?.toString() ?? 'Personalized Wellness Routine';
-                final rationale = r['rationale']?.toString() ?? 'AI-recommended activity to support emotional balance.';
-                final prio = r['priority']?.toString() ?? 'Recommended';
+            // Map real AI personalized recommendations if available
+            final recs = traj['recommendations'];
+            if (recs is List && recs.isNotEmpty) {
+              final List<PersonalizedActivityItem> realActivities = [];
+              for (int i = 0; i < recs.length; i++) {
+                final r = recs[i];
+                if (r is Map) {
+                  final cat = r['category']?.toString() ?? 'Wellness Support';
+                  final title = r['title']?.toString() ?? 'Personalized Wellness Routine';
+                  final rationale = r['rationale']?.toString() ?? 'AI-recommended activity to support emotional balance.';
+                  final prio = r['priority']?.toString() ?? 'Recommended';
 
-                IconData icon = LucideIcons.sparkles;
-                Color prioColor = AppColors.primary;
-                final catLower = cat.toLowerCase();
-                if (catLower.contains('music')) {
-                  icon = LucideIcons.music;
-                  prioColor = const Color(0xFF8B5CF6);
-                } else if (catLower.contains('reading') || catLower.contains('book')) {
-                  icon = LucideIcons.bookOpen;
-                  prioColor = Colors.blueAccent;
-                } else if (catLower.contains('social') || catLower.contains('carrom') || catLower.contains('tea')) {
-                  icon = LucideIcons.users;
-                  prioColor = AppColors.riskModerate;
-                } else if (catLower.contains('sun') || catLower.contains('walk') || catLower.contains('garden')) {
-                  icon = LucideIcons.sun;
-                  prioColor = AppColors.leafGreen;
+                  IconData icon = LucideIcons.sparkles;
+                  Color prioColor = AppColors.primary;
+                  final catLower = cat.toLowerCase();
+                  if (catLower.contains('music')) {
+                    icon = LucideIcons.music;
+                    prioColor = const Color(0xFF8B5CF6);
+                  } else if (catLower.contains('reading') || catLower.contains('book')) {
+                    icon = LucideIcons.bookOpen;
+                    prioColor = Colors.blueAccent;
+                  } else if (catLower.contains('social') || catLower.contains('carrom') || catLower.contains('tea')) {
+                    icon = LucideIcons.users;
+                    prioColor = AppColors.riskModerate;
+                  } else if (catLower.contains('sun') || catLower.contains('walk') || catLower.contains('garden')) {
+                    icon = LucideIcons.sun;
+                    prioColor = AppColors.leafGreen;
+                  }
+
+                  realActivities.add(PersonalizedActivityItem(
+                    id: 'REC-$bId-${i + 1}',
+                    title: title,
+                    category: cat,
+                    description: rationale,
+                    icon: icon,
+                    priority: prio,
+                    priorityColor: prioColor,
+                    isCompleted: false,
+                  ));
                 }
-
-                realActivities.add(PersonalizedActivityItem(
-                  id: 'REC-$bId-${i + 1}',
-                  title: title,
-                  category: cat,
-                  description: rationale,
-                  icon: icon,
-                  priority: prio,
-                  priorityColor: prioColor,
-                  isCompleted: false,
-                ));
+              }
+              if (realActivities.isNotEmpty) {
+                _activities = realActivities;
               }
             }
-            if (realActivities.isNotEmpty) {
-              _activities = realActivities;
-            }
-          }
-        });
+          });
+        } else {
+          setState(() {
+            _liveRalpaTrajectory = null;
+            _ralpaErrorMessage = trajResult.errorMessage ??
+                'RALPA AI trajectory service is currently unavailable.';
+          });
+        }
       }
     } catch (e) {
       debugPrint('[EmotionalWellness] Error fetching real RALPA data: $e');
@@ -2104,6 +2116,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     TtsService.instance.stop();
     _flutterTts.stop();
     _speech.stop();
+    ElderAssessmentNavigationGuard.setSessionLocked(false);
     super.dispose();
   }
 
@@ -7487,6 +7500,492 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     return 1;
   }
 
+  bool _hasStartedElderActivities() {
+    return _answers.isNotEmpty ||
+        _skippedQuestions.isNotEmpty ||
+        _isRecording ||
+        _hasRecordedVoice ||
+        _recordSeconds > 0 ||
+        _hasReliableVoiceEmotion ||
+        _isElderCamActive ||
+        _isManualCamActive ||
+        _facialCaptureService.isAutoCapturing ||
+        _latestFrameResult != null ||
+        _facialCaptureService.aggregate.validCount > 0 ||
+        _finalCameraSessionResult != null;
+  }
+
+  ({
+    bool hasFacialActivity,
+    bool hasFacialInference,
+    FacialSessionAggregate? effectiveAgg,
+    FacialEmotionResult? singleFrame,
+    double facialConf,
+    String dominantFaceEmotion,
+    double facialScore,
+    bool hasVoiceSession,
+    double voiceScore,
+    double voiceConf,
+  }) _resolveLiveFacialAndVoiceMetrics() {
+    final FacialSessionAggregate liveAgg = _facialCaptureService.aggregate;
+    final FacialSessionAggregate? effectiveAgg = liveAgg.validCount > 0
+        ? liveAgg
+        : (_finalCameraSessionResult != null && _finalCameraSessionResult!.validCount > 0
+            ? _finalCameraSessionResult
+            : null);
+    final FacialEmotionResult? singleFrame =
+        (_latestFrameResult != null && _latestFrameResult!.isSuccess)
+            ? _latestFrameResult
+            : null;
+
+    final Map<String, double>? facialFiveClassProbs = effectiveAgg != null
+        ? effectiveAgg.fiveClassPercentages
+        : singleFrame?.fiveClassBreakdown;
+    final double rawFacialConf = effectiveAgg != null
+        ? effectiveAgg.averageConfidence
+        : (singleFrame?.confidence ?? 0.0);
+    final double? computedFacialScore = FacialEmotionAiService.computeFacialWellnessScore(
+      fiveClassPercentages: facialFiveClassProbs,
+      confidence: rawFacialConf,
+      isSuccess: effectiveAgg != null || singleFrame != null,
+    );
+
+    final bool hasFacialInference = computedFacialScore != null;
+    final bool hasFacialActivity = computedFacialScore != null;
+    final String dominantFaceEmotion = hasFacialActivity
+        ? (effectiveAgg != null
+            ? effectiveAgg.dominantEmotion.toUpperCase()
+            : (singleFrame?.fiveClassKey.toUpperCase() ?? 'OBSERVED'))
+        : (rawFacialConf > 0.0 && rawFacialConf < FacialEmotionAiService.minReliableConfidence
+            ? 'Low Confidence (<35%)'
+            : 'Not Recorded');
+    final double facialConf = hasFacialActivity ? rawFacialConf : 0.0;
+    final double facialScore = computedFacialScore ?? 0.0;
+
+    final bool hasVoiceSession = (_hasRecordedVoice || _recordSeconds > 0) && _hasReliableVoiceEmotion;
+    double voiceScore = 0.0;
+    if (hasVoiceSession) {
+      if (_vocalWellnessScore > 0.0) {
+        voiceScore = _vocalWellnessScore.clamp(15.0, 95.0);
+      } else {
+        voiceScore = 70.0;
+        final voiceLower = _voiceEmotion.toLowerCase();
+        if (['happy', 'laugh'].any(voiceLower.contains)) {
+          voiceScore = 88.0;
+        } else if (voiceLower.contains('calm')) {
+          voiceScore = 76.0;
+        } else if (voiceLower.contains('anxious') || voiceLower.contains('fear')) {
+          voiceScore = 44.0;
+        } else if (voiceLower.contains('sad')) {
+          voiceScore = 32.0;
+        } else if (voiceLower.contains('ang')) {
+          voiceScore = 30.0;
+        }
+      }
+    }
+    final double voiceConf = hasVoiceSession ? _voiceConfidence : 0.0;
+
+    return (
+      hasFacialActivity: hasFacialActivity,
+      hasFacialInference: hasFacialInference,
+      effectiveAgg: effectiveAgg,
+      singleFrame: singleFrame,
+      facialConf: facialConf,
+      dominantFaceEmotion: dominantFaceEmotion,
+      facialScore: facialScore,
+      hasVoiceSession: hasVoiceSession,
+      voiceScore: voiceScore,
+      voiceConf: voiceConf,
+    );
+  }
+
+  Future<void> _executeAssessmentSubmission({
+    required BuildContext dialogHostContext,
+    required bool isElder,
+    required bool hasFacialActivity,
+    required bool hasFacialInference,
+    required FacialSessionAggregate? effectiveAgg,
+    required FacialEmotionResult? singleFrame,
+    required double facialScore,
+    required double facialConf,
+    required bool hasVoiceSession,
+    required double voiceScore,
+    required double calculatedRisk,
+    required Map<String, dynamic> Function({required bool submitted, int? backendAssessmentId})
+        buildLiveSummarySnapshot,
+    required void Function(bool isSubmitting, String? error) updateUiState,
+    VoidCallback? beforeNavigate,
+  }) async {
+    updateUiState(true, null);
+
+    final token = ref.read(authProvider).state.token;
+    final residentId = _resolveBackendResidentId();
+    final List<int> answersPayload;
+    try {
+      answersPayload = EmotionalAssessmentService.buildAnswersPayload(_answers);
+    } catch (e) {
+      updateUiState(false, e.toString());
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final isSiNow = ref.read(languageProvider).isSinhala;
+
+    try {
+      // Phase 4D Strict Opt-In Consent check before submitting to /api/assessments/submit
+      final requiredScopes = <String>[
+        'QUESTIONNAIRE',
+        if (hasFacialActivity) 'FACIAL',
+        if (hasVoiceSession) 'VOCAL',
+      ];
+      final missingScopes = <String>[];
+      String latestBlockState = 'MISSING';
+      for (final scope in requiredScopes) {
+        final st = await EmotionalAssessmentService.fetchConsentStatus(
+          residentId: residentId,
+          scope: scope,
+          token: token,
+        );
+        if (st['active'] != true) {
+          final stateStr = st['state']?.toString() ?? 'MISSING';
+          if (stateStr == 'UNREACHABLE' || stateStr == 'UNAVAILABLE') {
+            if (!mounted) return;
+            updateUiState(
+              false,
+              'Could not verify consent status (HTTP ${st['statusCode'] ?? 'N/A'}). Please ensure you are authorized for this resident.',
+            );
+            return;
+          }
+          latestBlockState = stateStr;
+          missingScopes.add(scope);
+        }
+      }
+
+      if (missingScopes.isNotEmpty) {
+        if (!mounted || !dialogHostContext.mounted) return;
+        String selectedAuthBy = 'RESIDENT';
+        final guardianCtrl = TextEditingController();
+        final granted = await showDialog<bool>(
+          context: dialogHostContext,
+          barrierDismissible: false,
+          builder: (consentCtx) {
+            return StatefulBuilder(
+              builder: (cCtx, setConsentState) {
+                final isGuardian = selectedAuthBy != 'RESIDENT';
+                return AlertDialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  title: Row(
+                    children: [
+                      const Icon(LucideIcons.shieldCheck, color: AppColors.primary, size: 22),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isSiNow
+                              ? 'දත්ත සුරැකීම සඳහා අනුමැතිය අවශ්‍යයි'
+                              : 'Resident Opt-In Consent Required',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isSiNow
+                              ? 'මෙම නේවාසිකයා සඳහා සක්‍රීය අනුමැතියක් (Consent: $latestBlockState) නොමැත. මෙම ඇගයීම සුරැකීමට කරුණාකර අනුමැතිය ලබා දෙන්න (${missingScopes.join(', ')}).'
+                              : 'No active consent on file (status: $latestBlockState) for: ${missingScopes.join(', ')}. Grant versioned opt-in consent (v1.0) to save this assessment.',
+                          style: const TextStyle(fontSize: 13, color: AppColors.body),
+                        ),
+                        if (!isElder) ...[
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: selectedAuthBy,
+                            decoration: InputDecoration(
+                              labelText: isSiNow ? 'අනුමැතිය දුන්නේ' : 'Authorized By',
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              isDense: true,
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'RESIDENT', child: Text('Resident')),
+                              DropdownMenuItem(value: 'LEGAL_GUARDIAN', child: Text('Legal Guardian')),
+                            ],
+                            onChanged: (v) {
+                              if (v != null) {
+                                setConsentState(() {
+                                  selectedAuthBy = v;
+                                });
+                              }
+                            },
+                          ),
+                          if (isGuardian) ...[
+                            const SizedBox(height: 10),
+                            TextField(
+                              controller: guardianCtrl,
+                              decoration: InputDecoration(
+                                labelText: isSiNow ? 'භාරකරුගේ නම' : 'Guardian Full Name',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                isDense: true,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(consentCtx, false),
+                      child: Text(isSiNow ? 'අවලංගු කරන්න' : 'Cancel'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (isGuardian && guardianCtrl.text.trim().isEmpty) {
+                          return;
+                        }
+                        Navigator.pop(consentCtx, true);
+                      },
+                      child: Text(isSiNow ? 'අනුමැතිය දී සුරකින්න' : 'Grant Consent & Save'),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        );
+        final guardianNameVal = guardianCtrl.text.trim();
+        guardianCtrl.dispose();
+
+        if (granted != true) {
+          if (!mounted) return;
+          updateUiState(
+            false,
+            isSiNow
+                ? 'අනුමැතිය (Consent) නොමැතිව ඇගයීම සුරැකිය නොහැක.'
+                : 'Assessment was not saved because opt-in consent was not granted.',
+          );
+          return;
+        }
+
+        final okConsent = await EmotionalAssessmentService.recordResidentConsent(
+          residentId: residentId,
+          consentVersion: 'v1.0',
+          modalityScope: 'ALL',
+          authorizedBy: selectedAuthBy,
+          guardianName: selectedAuthBy != 'RESIDENT' ? guardianNameVal : null,
+          token: token,
+        );
+        if (!okConsent) {
+          if (!mounted) return;
+          updateUiState(
+            false,
+            isSiNow ? 'අනුමැතිය සුරැකීම අසාර්ථක විය.' : 'Failed to record consent on backend.',
+          );
+          return;
+        }
+      }
+
+      final result = await EmotionalAssessmentService.submitAssessment(
+        residentId: residentId,
+        answers: answersPayload,
+        includeFacialCheck: hasFacialActivity,
+        includeVoiceCheck: hasVoiceSession,
+        facialScore: hasFacialActivity ? facialScore : null,
+        vocalScore: hasVoiceSession ? voiceScore : null,
+        dominantEmotion: hasFacialInference
+            ? (effectiveAgg?.dominantEmotion ?? singleFrame?.fiveClassKey.toUpperCase())
+            : null,
+        facialConfidence: hasFacialActivity ? facialConf : null,
+        negativeReasons: Map<int, String>.from(_elderNegativeReasons),
+        token: token,
+      );
+
+      if (!mounted) return;
+
+      await EmotionalAssessmentService.recordLiveElderAssessmentSummary(
+        buildLiveSummarySnapshot(
+          submitted: true,
+          backendAssessmentId: result.id,
+        ),
+      );
+
+      _stopActiveCaptureBeforeExit();
+      ElderAssessmentNavigationGuard.markCompletedAndUnlock();
+
+      setState(() {
+        _lonelinessScore = calculatedRisk.round();
+        if (_latestSocialAudit != null && _latestSocialAudit!.socialScore != null) {
+          _isolationScore = (100.0 - _latestSocialAudit!.socialScore!).round();
+        }
+        _isSubmittingAssessment = false;
+      });
+      updateUiState(false, null);
+
+      beforeNavigate?.call();
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isElder
+                ? (isSiNow
+                    ? '🎉 සැසිය අවසන්! ප්‍රශ්නාවලිය, මුහුණේ හැඟීම් සහ හඬ විශ්ලේෂණය සාර්ථකව සුරැකුණා. 🌸💜'
+                    : '🎉 Session finished! Questionnaire, facial & voice results saved successfully. 🌸💜')
+                : 'Assessment #${result.id} saved successfully! Wellness score: ${result.overallScore.toStringAsFixed(1)}%.',
+          ),
+          backgroundColor: AppColors.riskLow,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      if (isElder) {
+        router.go('/dashboard/elder-home');
+      } else {
+        router.go('/dashboard');
+      }
+    } catch (e) {
+      if (mounted) {
+        updateUiState(false, e.toString());
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Submission failed: $e'),
+            backgroundColor: AppColors.riskHigh,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  void _stopActiveCaptureBeforeExit() {
+    _camTimer?.cancel();
+    _facialCaptureService.stopCapture();
+    _recordTimer?.cancel();
+    _isRecording = false;
+    _isElderCamActive = false;
+    _isManualCamActive = false;
+  }
+
+  Future<void> _submitElderSessionFromPageBottom() async {
+    final live = _resolveLiveFacialAndVoiceMetrics();
+    final bool allAnswered = EmotionalAssessmentService.areAllQuestionsAnswered(_answers);
+    if (!allAnswered || !live.hasFacialActivity || !live.hasVoiceSession) {
+      return;
+    }
+
+    final double questionnaireWellness =
+        EmotionalAssessmentService.calculateWellnessScore(_answers);
+    final double? observedSocialScore =
+        _latestSocialAudit?.socialScore ?? _currentResident.socialScore;
+    final bool hasSocialAudit = observedSocialScore != null;
+    final fusion = EmotionalAssessmentService.computeMultimodalFusion(
+      questionnaireScore: questionnaireWellness,
+      socialScore: observedSocialScore,
+      facialScore: live.hasFacialActivity ? live.facialScore : null,
+      vocalScore: live.hasVoiceSession ? live.voiceScore : null,
+    );
+
+    int favorableCount = 0;
+    int adverseCount = 0;
+    for (int i = 1; i <= _questions.length; i++) {
+      final ans = _answers[i];
+      if (ans != null) {
+        final isReverse = EmotionalAssessmentService.negativeQuestionIds.contains(i);
+        final isFavorable = isReverse ? (ans == false) : (ans == true);
+        if (isFavorable) {
+          favorableCount++;
+        } else {
+          adverseCount++;
+        }
+      }
+    }
+    final skippedCount =
+        _questions.where((q) => _answers[q.id] == null && _skippedQuestions.contains(q.id)).length;
+    final unreachedQuestions = _questions
+        .where((q) => _answers[q.id] == null && !_skippedQuestions.contains(q.id))
+        .map((q) => q.id)
+        .toList();
+
+    final authSnapshot = ref.read(authProvider).state;
+    final String elderDisplayName =
+        (authSnapshot.isElder && authSnapshot.userName != null && authSnapshot.userName!.trim().isNotEmpty)
+            ? authSnapshot.userName!.trim()
+            : _currentResident.name;
+    final int resolvedResidentId = _resolveBackendResidentId();
+    final String liveSummaryKey = 'elder_${resolvedResidentId}_${DateTime.now().millisecondsSinceEpoch}';
+    final double calculatedRisk = fusion.lonelinessRisk;
+    final bool isHighRisk = calculatedRisk >= 65.0;
+    final bool isModerateRisk = calculatedRisk >= 40.0 && calculatedRisk < 65.0;
+    final String riskTier = isHighRisk ? 'High Risk' : (isModerateRisk ? 'Moderate Risk' : 'Low Risk');
+
+    await _executeAssessmentSubmission(
+      dialogHostContext: context,
+      isElder: true,
+      hasFacialActivity: live.hasFacialActivity,
+      hasFacialInference: live.hasFacialInference,
+      effectiveAgg: live.effectiveAgg,
+      singleFrame: live.singleFrame,
+      facialScore: live.facialScore,
+      facialConf: live.facialConf,
+      hasVoiceSession: live.hasVoiceSession,
+      voiceScore: live.voiceScore,
+      calculatedRisk: calculatedRisk,
+      buildLiveSummarySnapshot: ({required bool submitted, int? backendAssessmentId}) => {
+        'summaryKey': liveSummaryKey,
+        'residentId': resolvedResidentId,
+        'residentName': elderDisplayName,
+        'timestamp': DateTime.now().toIso8601String(),
+        'wellnessScore': fusion.wellnessScore,
+        'lonelinessRisk': calculatedRisk,
+        'riskTier': riskTier,
+        'isHighRisk': isHighRisk,
+        'questionnaireWellness': questionnaireWellness,
+        'hasSocialAudit': hasSocialAudit,
+        if (observedSocialScore != null) 'socialScore': observedSocialScore,
+        'favorableCount': favorableCount,
+        'adverseCount': adverseCount,
+        'skippedCount': skippedCount,
+        'unreachedCount': unreachedQuestions.length,
+        'answeredCount': _answers.length,
+        'totalQuestions': _questions.length,
+        'hasFacialActivity': live.hasFacialActivity,
+        'facialScore': live.facialScore,
+        'dominantFaceEmotion': live.dominantFaceEmotion,
+        'facialConf': live.facialConf,
+        'hasVoiceSession': live.hasVoiceSession,
+        'voiceScore': live.voiceScore,
+        'voiceEmotion': live.hasVoiceSession ? _voiceEmotion : 'Not Recorded',
+        'voiceConf': live.voiceConf,
+        'effWeightQ': fusion.effWeightQ,
+        'effWeightS': fusion.effWeightS,
+        'effWeightF': fusion.effWeightF,
+        'effWeightV': fusion.effWeightV,
+        'activeModalityCount': fusion.activeModalityCount,
+        'all4ModalitiesComplete':
+            allAnswered && hasSocialAudit && live.hasFacialActivity && live.hasVoiceSession,
+        'formulaSummary': fusion.formulaSummary,
+        'negativeReasons': _elderNegativeReasons.map((k, v) => MapEntry(k.toString(), v)),
+        'submitted': submitted,
+        if (backendAssessmentId != null) 'backendAssessmentId': backendAssessmentId,
+      },
+      updateUiState: (isSubmitting, error) {
+        if (!mounted) return;
+        setState(() {
+          _isSubmittingAssessment = isSubmitting;
+          _submissionError = error;
+        });
+      },
+    );
+  }
+
   void _showEndAssessmentDialog() {
     if (_isRecording) {
       _toggleRecording();
@@ -7497,39 +7996,42 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     final double questionnaireWellness = EmotionalAssessmentService.calculateWellnessScore(_answers);
 
     // 2. Real-Time Facial Emotion Analysis Component Score (S_F)
-    final facialAggregate = _facialCaptureService.aggregate;
-    final bool hasFacialInference = facialAggregate.validCount > 0;
-    final bool hasFacialActivity =
-        hasFacialInference || _hasFacialAnalysisResult || _capturedImageBytes != null;
-    final String dominantFaceEmotion = hasFacialActivity
-        ? (hasFacialInference
-            ? facialAggregate.dominantEmotion.toUpperCase()
-            : (_selectedEmotion.isNotEmpty ? _selectedEmotion.toUpperCase() : 'CALM'))
-        : 'Not Recorded';
-    final double facialConf = hasFacialActivity
-        ? (hasFacialInference ? facialAggregate.averageConfidence : _facialConfidence)
-        : 0.0;
+    // Computed directly from actual PyTorch 5-class probability distribution & confidence.
+    // No-face and low-confidence (< 0.35) frames are excluded (never mapped to hardcoded scores).
+    final FacialSessionAggregate liveAgg = _facialCaptureService.aggregate;
+    final FacialSessionAggregate? effectiveAgg = liveAgg.validCount > 0
+        ? liveAgg
+        : (_finalCameraSessionResult != null && _finalCameraSessionResult!.validCount > 0
+            ? _finalCameraSessionResult
+            : null);
+    final FacialEmotionResult? singleFrame =
+        (_latestFrameResult != null && _latestFrameResult!.isSuccess)
+            ? _latestFrameResult
+            : null;
 
-    double facialScore = 0.0;
-    if (hasFacialActivity) {
-      facialScore = 75.0;
-      final domLower = dominantFaceEmotion.toLowerCase();
-      if (['happy', 'joy', 'cheerful'].any(domLower.contains)) {
-        facialScore = 88.0;
-      } else if (domLower.contains('surprise')) {
-        facialScore = 80.0;
-      } else if (['neutral', 'calm', 'observed'].any(domLower.contains)) {
-        facialScore = 75.0;
-      } else if (domLower.contains('confused')) {
-        facialScore = 50.0;
-      } else if (domLower.contains('sad')) {
-        facialScore = 32.0;
-      } else if (domLower.contains('fear')) {
-        facialScore = 28.0;
-      } else if (['angry', 'disgust'].any(domLower.contains)) {
-        facialScore = 25.0;
-      }
-    }
+    final Map<String, double>? facialFiveClassProbs = effectiveAgg != null
+        ? effectiveAgg.fiveClassPercentages
+        : singleFrame?.fiveClassBreakdown;
+    final double rawFacialConf = effectiveAgg != null
+        ? effectiveAgg.averageConfidence
+        : (singleFrame?.confidence ?? 0.0);
+    final double? computedFacialScore = FacialEmotionAiService.computeFacialWellnessScore(
+      fiveClassPercentages: facialFiveClassProbs,
+      confidence: rawFacialConf,
+      isSuccess: effectiveAgg != null || singleFrame != null,
+    );
+
+    final bool hasFacialInference = computedFacialScore != null;
+    final bool hasFacialActivity = computedFacialScore != null;
+    final String dominantFaceEmotion = hasFacialActivity
+        ? (effectiveAgg != null
+            ? effectiveAgg.dominantEmotion.toUpperCase()
+            : (singleFrame?.fiveClassKey.toUpperCase() ?? 'OBSERVED'))
+        : (rawFacialConf > 0.0 && rawFacialConf < FacialEmotionAiService.minReliableConfidence
+            ? 'Low Confidence (<35%)'
+            : 'Not Recorded');
+    final double facialConf = hasFacialActivity ? rawFacialConf : 0.0;
+    final double facialScore = computedFacialScore ?? 0.0;
 
     // 3. Real-Time Voice Emotion Analysis Component Score (S_V)
     final bool hasVoiceSession = (_hasRecordedVoice || _recordSeconds > 0) && _hasReliableVoiceEmotion;
@@ -7555,32 +8057,51 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     }
     final double voiceConf = hasVoiceSession ? _voiceConfidence : 0.0;
 
-    // 4. Clinical Multimodal Fusion across all 3 modalities:
-    // Fixed weights: 50% Questionnaire + 30% Facial Affect + 20% Voice Prosody (0% if activity skipped)
-    const double effWeightQ = 0.50;
-    const double effWeightF = 0.30;
-    const double effWeightV = 0.20;
-    final double effFacialScore = hasFacialActivity ? facialScore : 0.0;
-    final double effVoiceScore = hasVoiceSession ? voiceScore : 0.0;
-    final int activeModalityCount = 1 + (hasFacialActivity ? 1 : 0) + (hasVoiceSession ? 1 : 0);
-
-    final double calculatedWellness = double.parse(
-      ((questionnaireWellness * effWeightQ) +
-              (effFacialScore * effWeightF) +
-              (effVoiceScore * effWeightV))
-          .clamp(0.0, 100.0)
-          .toStringAsFixed(1),
+    // 4. Unified 4-Modality Research Fusion (Sec 3.2 weights: 0.40 Q, 0.25 S, 0.20 F, 0.15 V)
+    // Missing modalities are excluded and active weights are mathematically renormalized.
+    final double? observedSocialScore =
+        _latestSocialAudit?.socialScore ?? _currentResident.socialScore;
+    final bool hasSocialAudit = observedSocialScore != null;
+    final fusion = EmotionalAssessmentService.computeMultimodalFusion(
+      questionnaireScore: questionnaireWellness,
+      socialScore: observedSocialScore,
+      facialScore: hasFacialActivity ? facialScore : null,
+      vocalScore: hasVoiceSession ? voiceScore : null,
     );
-    final List<String> formulaParts = [
-      '(50% × ${questionnaireWellness.toStringAsFixed(0)}%)',
-      '(30% × ${effFacialScore.toStringAsFixed(0)}%)',
-      '(20% × ${effVoiceScore.toStringAsFixed(0)}%)',
+    final double effWeightQ = fusion.effWeightQ;
+    final double effWeightS = fusion.effWeightS;
+    final double effWeightF = fusion.effWeightF;
+    final double effWeightV = fusion.effWeightV;
+    final int activeModalityCount = fusion.activeModalityCount;
+    final double calculatedWellness = fusion.wellnessScore;
+    final String formulaSummary = fusion.formulaSummary;
+    final double calculatedRisk = fusion.lonelinessRisk;
+    final bool all4ModalitiesComplete =
+        allAnswered && hasSocialAudit && hasFacialActivity && hasVoiceSession;
+    final bool all3ElderModalitiesComplete =
+        allAnswered && hasFacialActivity && hasVoiceSession;
+    final List<String> missingModalitiesEn = <String>[
+      if (!allAnswered) 'Questionnaire (${_answers.length}/10)',
+      if (!hasSocialAudit) 'Caregiver Social Audit',
+      if (!hasFacialActivity) 'Facial Emotion (Camera FER)',
+      if (!hasVoiceSession) 'Voice Analysis',
     ];
-    final String formulaSummary =
-        'Formula: ${formulaParts.join(' + ')} = ${calculatedWellness.toStringAsFixed(1)}%';
-    final double calculatedRisk = double.parse(
-      (100.0 - calculatedWellness).clamp(0.0, 100.0).toStringAsFixed(1),
-    );
+    final List<String> missingModalitiesSi = <String>[
+      if (!allAnswered) 'ප්‍රශ්නාවලිය (${_answers.length}/10)',
+      if (!hasSocialAudit) 'සමාජීය සහභාගීත්වය (Social Audit)',
+      if (!hasFacialActivity) 'මුහුණේ හැඟීම් (Camera FER)',
+      if (!hasVoiceSession) 'හඬ ස්වර විශ්ලේෂණය (Voice)',
+    ];
+    final List<String> elderMissingEn = <String>[
+      if (!allAnswered) 'Questionnaire (${_answers.length}/10)',
+      if (!hasFacialActivity) 'Facial Emotion (Camera FER)',
+      if (!hasVoiceSession) 'Voice Analysis',
+    ];
+    final List<String> elderMissingSi = <String>[
+      if (!allAnswered) 'ප්‍රශ්නාවලිය (${_answers.length}/10)',
+      if (!hasFacialActivity) 'මුහුණේ හැඟීම් (Camera FER)',
+      if (!hasVoiceSession) 'හඬ ස්වර විශ්ලේෂණය (Voice)',
+    ];
 
     // 5. Risk Tier Determination
     final bool isHighRisk = calculatedRisk >= 65.0;
@@ -7611,6 +8132,9 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     final doctorDetails = _getAssignedDoctorDetails();
 
     final authSnapshot = ref.read(authProvider).state;
+    final bool canSubmitAssessment = authSnapshot.isElder
+        ? all3ElderModalitiesComplete
+        : all4ModalitiesComplete;
     final String elderDisplayName =
         (authSnapshot.isElder &&
                 authSnapshot.userName != null &&
@@ -7636,6 +8160,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         'riskTier': riskTier,
         'isHighRisk': isHighRisk,
         'questionnaireWellness': questionnaireWellness,
+        'hasSocialAudit': hasSocialAudit,
+        if (observedSocialScore != null) 'socialScore': observedSocialScore,
         'favorableCount': favorableCount,
         'adverseCount': adverseCount,
         'skippedCount': skippedCount,
@@ -7651,9 +8177,11 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         'voiceEmotion': hasVoiceSession ? _voiceEmotion : 'Not Recorded',
         'voiceConf': voiceConf,
         'effWeightQ': effWeightQ,
+        'effWeightS': effWeightS,
         'effWeightF': effWeightF,
         'effWeightV': effWeightV,
         'activeModalityCount': activeModalityCount,
+        'all4ModalitiesComplete': all4ModalitiesComplete,
         'formulaSummary': formulaSummary,
         'negativeReasons':
             _elderNegativeReasons.map((k, v) => MapEntry(k.toString(), v)),
@@ -7666,8 +8194,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       buildLiveSummarySnapshot(submitted: false),
     );
 
-    // 6. Automatic High Risk Escalation: Alert Caregiver & Doctor with ALL details
-    if (isHighRisk) {
+    // 6. Automatic High Risk Escalation: Only dispatch after all 4 modalities are completed
+    if (all4ModalitiesComplete && isHighRisk) {
       _dispatchHighRiskAlertsToCaregiverAndDoctor(
         finalWellness: calculatedWellness,
         finalRisk: calculatedRisk,
@@ -7695,7 +8223,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       barrierDismissible: !_isSubmittingAssessment,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (context, setDialogState) {
-          if (isHighRisk && caregiverCountdownTimer == null && !caregiverResponded && !isWhatsAppTriggered) {
+          if (all4ModalitiesComplete && isHighRisk && caregiverCountdownTimer == null && !caregiverResponded && !isWhatsAppTriggered) {
             caregiverCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
               if (caregiverResponded) {
                 timer.cancel();
@@ -7747,87 +8275,56 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
           }
 
           Future<void> handleSubmitAssessment() async {
-            setDialogState(() {
-              _isSubmittingAssessment = true;
-              _submissionError = null;
-            });
-
-            final token = ref.read(authProvider).state.token;
-            final residentId = _resolveBackendResidentId();
-            final answersPayload =
-                EmotionalAssessmentService.buildAnswersPayload(_answers);
-
-            final messenger = ScaffoldMessenger.of(context);
-            final navigator = Navigator.of(dialogCtx);
-            final router = GoRouter.of(context);
-            final isSiNow = ref.read(languageProvider).isSinhala;
-
-            try {
-              final result = await EmotionalAssessmentService.submitAssessment(
-                residentId: residentId,
-                answers: answersPayload,
-                includeFacialCheck: hasFacialActivity,
-                includeVoiceCheck: hasVoiceSession,
-                facialScore: hasFacialActivity ? facialScore : null,
-                vocalScore: hasVoiceSession ? voiceScore : null,
-                dominantEmotion: hasFacialInference
-                    ? facialAggregate.dominantEmotion
-                    : (hasFacialActivity ? _selectedEmotion : null),
-                facialConfidence: hasFacialActivity ? facialConf : null,
-                negativeReasons: Map<int, String>.from(_elderNegativeReasons),
-                token: token,
-              );
-
-              if (!mounted) return;
-
-              await EmotionalAssessmentService.recordLiveElderAssessmentSummary(
-                buildLiveSummarySnapshot(
-                  submitted: true,
-                  backendAssessmentId: result.id,
-                ),
-              );
-
-              setState(() {
-                _lonelinessScore = calculatedRisk.round();
-                if (_latestSocialAudit != null &&
-                    _latestSocialAudit!.socialScore != null) {
-                  _isolationScore =
-                      (100.0 - _latestSocialAudit!.socialScore!).round();
-                }
-                _isSubmittingAssessment = false;
+            if (!EmotionalAssessmentService.areAllQuestionsAnswered(_answers)) {
+              final missing = EmotionalAssessmentService.getUnansweredQuestions(_answers);
+              setDialogState(() {
+                _submissionError =
+                    'All 10 questionnaire questions must be answered before submission. '
+                    'Missing: ${missing.map((q) => 'Q$q').join(', ')}.';
               });
-
-              caregiverCountdownTimer?.cancel();
-              navigator.pop();
-
-              messenger.showSnackBar(
-                SnackBar(
-                  content: Text(
-                    authSnapshot.isElder && isSiNow
-                        ? '🎉 ඔබගේ තොරතුරු සාර්ථකව සුරැකුණා! ගොඩක් ස්තූතියි! 🌸💜'
-                        : 'Assessment #${result.id} saved successfully! Wellness score: ${result.overallScore.toStringAsFixed(1)}%.',
-                  ),
-                  backgroundColor: AppColors.riskLow,
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-
-              router.go('/dashboard');
-            } catch (e) {
-              if (mounted) {
-                setDialogState(() {
-                  _isSubmittingAssessment = false;
-                  _submissionError = e.toString();
-                });
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text('Submission failed: $e'),
-                    backgroundColor: AppColors.riskHigh,
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
+              return;
             }
+            if (!canSubmitAssessment) {
+              final isSiErr = ref.read(languageProvider).isSinhala;
+              setDialogState(() {
+                if (authSnapshot.isElder) {
+                  _submissionError = isSiErr
+                      ? 'සැසිය අවසන් කිරීමට ප්‍රශ්නාවලිය (10/10), මුහුණේ හැඟීම් (FER), සහ හඬ විශ්ලේෂණය යන 3ම සම්පූර්ණ කළ යුතුය (${3 - elderMissingSi.length}/3 සම්පූර්ණයි). අඩු: ${elderMissingSi.join(', ')}.'
+                      : 'All 3 activities (Questionnaire 10/10, Facial FER, and Voice Analysis) are required to finish the session (${3 - elderMissingEn.length}/3 done). Missing: ${elderMissingEn.join(', ')}.';
+                } else {
+                  _submissionError = isSiErr
+                      ? 'අවසන් ලකුණු ගණනය කිරීමට සහ සුරැකීමට ක්‍රම 4ම සම්පූර්ණ කළ යුතුය (${4 - missingModalitiesSi.length}/4 සම්පූර්ණයි). අඩු: ${missingModalitiesSi.join(', ')}.'
+                      : 'All 4 modalities are required before calculating and saving the final score (${4 - missingModalitiesEn.length}/4 completed). Missing: ${missingModalitiesEn.join(', ')}.';
+                }
+              });
+              return;
+            }
+
+            await _executeAssessmentSubmission(
+              dialogHostContext: dialogCtx,
+              isElder: authSnapshot.isElder,
+              hasFacialActivity: hasFacialActivity,
+              hasFacialInference: hasFacialInference,
+              effectiveAgg: effectiveAgg,
+              singleFrame: singleFrame,
+              facialScore: facialScore,
+              facialConf: facialConf,
+              hasVoiceSession: hasVoiceSession,
+              voiceScore: voiceScore,
+              calculatedRisk: calculatedRisk,
+              buildLiveSummarySnapshot: buildLiveSummarySnapshot,
+              updateUiState: (isSubmitting, error) {
+                if (!mounted || !dialogCtx.mounted) return;
+                setDialogState(() {
+                  _isSubmittingAssessment = isSubmitting;
+                  _submissionError = error;
+                });
+              },
+              beforeNavigate: () {
+                caregiverCountdownTimer?.cancel();
+                Navigator.of(dialogCtx).pop();
+              },
+            );
           }
 
           if (authSnapshot.isElder) {
@@ -8126,17 +8623,51 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                         ),
                                       ),
                                       const SizedBox(height: 14),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        alignment: WrapAlignment.center,
+                                        children: [
+                                          _buildMiniAuditBadge(
+                                            isSi ? 'ප්‍රශ්නාවලිය' : 'Questionnaire',
+                                            allAnswered ? '10/10 ✅' : '${_answers.length}/10',
+                                            allAnswered ? const Color(0xFF166534) : const Color(0xFF92400E),
+                                            allAnswered ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                          ),
+                                          _buildMiniAuditBadge(
+                                            isSi ? 'මුහුණ (FER)' : 'Facial FER',
+                                            hasFacialActivity
+                                                ? '$dominantFaceEmotion ✅'
+                                                : (isSi ? 'අඩුයි' : 'Pending'),
+                                            hasFacialActivity ? const Color(0xFF166534) : const Color(0xFF92400E),
+                                            hasFacialActivity ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                          ),
+                                          _buildMiniAuditBadge(
+                                            isSi ? 'හඬ (Voice)' : 'Voice',
+                                            hasVoiceSession
+                                                ? '✅'
+                                                : (isSi ? 'අඩුයි' : 'Pending'),
+                                            hasVoiceSession ? const Color(0xFF166534) : const Color(0xFF92400E),
+                                            hasVoiceSession ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 14,
                                           vertical: 9,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFECFDF5),
+                                          color: all3ElderModalitiesComplete
+                                              ? const Color(0xFFECFDF5)
+                                              : const Color(0xFFFFFBEB),
                                           borderRadius:
                                               BorderRadius.circular(12),
                                           border: Border.all(
-                                            color: const Color(0xFFA7F3D0),
+                                            color: all3ElderModalitiesComplete
+                                                ? const Color(0xFFA7F3D0)
+                                                : const Color(0xFFFCD34D),
                                           ),
                                         ),
                                         child: Row(
@@ -8144,19 +8675,25 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                               MainAxisAlignment.center,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Text('✅🎉',
-                                                style:
-                                                    TextStyle(fontSize: 14)),
+                                            Text(all3ElderModalitiesComplete ? '✅🎉' : '⚠️',
+                                                style: const TextStyle(
+                                                    fontSize: 14)),
                                             const SizedBox(width: 8),
                                             Flexible(
                                               child: Text(
-                                                isSi
-                                                    ? 'ප්‍රශ්න ${_answers.length}/${_questions.length} සාර්ථකව සම්පූර්ණයි! • පහත බොත්තම ඔබා සුරකින්න'
-                                                    : 'All ${_answers.length}/${_questions.length} completed successfully! • Press below to save',
-                                                style: const TextStyle(
+                                                all3ElderModalitiesComplete
+                                                    ? (isSi
+                                                        ? 'සැසිය සම්පූර්ණයි (3/3)! • පහත බොත්තම ඔබා සැසිය අවසන් කර මුල් පිටුවට යන්න'
+                                                        : 'Session complete (3/3)! • Press below to finish session & return Home')
+                                                    : (isSi
+                                                        ? 'සැසිය අවසන් කිරීමට ප්‍රශ්නාවලිය, මුහුණේ හැඟීම් සහ හඬ යන 3ම සම්පූර්ණ කළ යුතුය (${3 - elderMissingSi.length}/3 සම්පූර්ණයි • අඩු: ${elderMissingSi.join(', ')})'
+                                                        : 'Complete Questionnaire, Facial FER & Voice Analysis to finish the session (${3 - elderMissingEn.length}/3 done • Missing: ${elderMissingEn.join(', ')})'),
+                                                style: TextStyle(
                                                   fontSize: 12.5,
                                                   fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF065F46),
+                                                  color: all3ElderModalitiesComplete
+                                                      ? const Color(0xFF065F46)
+                                                      : const Color(0xFF92400E),
                                                 ),
                                               ),
                                             ),
@@ -8192,14 +8729,31 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                           OutlinedButton.icon(
                                             onPressed: _isSubmittingAssessment
                                                 ? null
-                                                : () {
-                                                    caregiverCountdownTimer
-                                                        ?.cancel();
+                                                : () async {
                                                     final router =
                                                         GoRouter.of(context);
-                                                    Navigator.pop(context);
-                                                    router.go(
-                                                        '/dashboard/elder-home');
+                                                    final nav =
+                                                        Navigator.of(dialogCtx);
+                                                    final allowed =
+                                                        await ElderAssessmentNavigationGuard
+                                                            .handleNavigationAttempt(
+                                                      dialogCtx,
+                                                      targetRoute:
+                                                          '/dashboard/elder-home',
+                                                      isSinhala: isSi,
+                                                      onConfirmUrgentExitToHome:
+                                                          _stopActiveCaptureBeforeExit,
+                                                    );
+                                                    if (!allowed) return;
+                                                    caregiverCountdownTimer
+                                                        ?.cancel();
+                                                    if (dialogCtx.mounted) {
+                                                      nav.pop();
+                                                    }
+                                                    if (mounted) {
+                                                      router.go(
+                                                          '/dashboard/elder-home');
+                                                    }
                                                   },
                                             icon: const Icon(
                                               LucideIcons.home,
@@ -8230,10 +8784,31 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                               ),
                                             ),
                                           ),
+                                          if (!allAnswered ||
+                                              !hasFacialActivity ||
+                                              !hasVoiceSession)
+                                            OutlinedButton.icon(
+                                              onPressed: () {
+                                                caregiverCountdownTimer?.cancel();
+                                                final missingQs = EmotionalAssessmentService
+                                                    .getUnansweredQuestions(_answers);
+                                                Navigator.pop(dialogCtx);
+                                                if (missingQs.isNotEmpty) {
+                                                  setState(() {
+                                                    _currentIndex = missingQs.first - 1;
+                                                  });
+                                                }
+                                              },
+                                              icon: const Icon(LucideIcons.arrowRightCircle, size: 16),
+                                              label: Text(
+                                                !allAnswered
+                                                    ? (isSi ? 'ඉතිරි ප්‍රශ්නයට යන්න' : 'Answer Missing Qs')
+                                                    : (isSi ? 'කැමරා / හඬ සම්පූර්ණ කරන්න' : 'Complete Camera / Voice'),
+                                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                              ),
+                                            ),
                                           ElevatedButton.icon(
-                                            onPressed: ((_answers.isEmpty &&
-                                                        _skippedQuestions
-                                                            .isEmpty) ||
+                                            onPressed: (!all3ElderModalitiesComplete ||
                                                     _isSubmittingAssessment)
                                                 ? null
                                                 : handleSubmitAssessment,
@@ -8251,8 +8826,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                                     size: 17),
                                             label: Text(
                                               isSi
-                                                  ? 'සුරකින්න සහ අවසන් කරන්න'
-                                                  : 'Save & Finish',
+                                                  ? 'සැසිය අවසන් කර මුල් පිටුවට'
+                                                  : 'Finish Session & Go Home',
                                               style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w800,
@@ -8686,8 +9261,14 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                   border: Border.all(color: riskColor.withValues(alpha: 0.4)),
                                 ),
                                 child: Text(
-                                  riskTier.toUpperCase(),
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: riskColor),
+                                  all4ModalitiesComplete
+                                      ? riskTier.toUpperCase()
+                                      : '${4 - missingModalitiesEn.length}/4 COMPLETED',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: all4ModalitiesComplete ? riskColor : const Color(0xFF92400E),
+                                  ),
                                 ),
                               ),
                             ],
@@ -8701,16 +9282,22 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                 children: [
                                   const Text('Final Composite Wellness Score:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                                   Text(
-                                    activeModalityCount == 3
-                                        ? 'Synthesized from all 3 modalities (50% Q + 30% Facial + 20% Voice)'
-                                        : '50% Q + 30% Facial + 20% Voice ($activeModalityCount/3 recorded • missing = 0%)',
+                                    all4ModalitiesComplete
+                                        ? 'Synthesized from all 4 modalities (40% Q + 25% S + 20% F + 15% V)'
+                                        : 'All 4 modalities required (40% Q + 25% S + 20% F + 15% V) • ${4 - missingModalitiesEn.length}/4 completed',
                                     style: const TextStyle(fontSize: 10, color: AppColors.muted),
                                   ),
                                 ],
                               ),
                               Text(
-                                '${calculatedWellness.toStringAsFixed(1)}%',
-                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: riskColor),
+                                all4ModalitiesComplete
+                                    ? '${calculatedWellness.toStringAsFixed(1)}%'
+                                    : 'Pending (4/4 Req.)',
+                                style: TextStyle(
+                                  fontSize: all4ModalitiesComplete ? 20 : 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: all4ModalitiesComplete ? riskColor : const Color(0xFFB45309),
+                                ),
                               ),
                             ],
                           ),
@@ -8728,23 +9315,32 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: riskColor.withValues(alpha: 0.1),
+                                  color: (all4ModalitiesComplete ? riskColor : const Color(0xFFD97706)).withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
-                                  '${calculatedRisk.toStringAsFixed(1)}% ($riskTier)',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: riskColor),
+                                  all4ModalitiesComplete
+                                      ? '${calculatedRisk.toStringAsFixed(1)}% ($riskTier)'
+                                      : 'Pending 4/4 Modalities',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: all4ModalitiesComplete ? riskColor : const Color(0xFFB45309),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 14),
-                          // 3 Modality Metric Breakdown Rows
+                          // Modality Metric Breakdown Rows (40% Q, 25% S, 20% F, 15% V renormalized)
                           _buildMultimodalBreakdownBox(
                             questionnaireWellness: questionnaireWellness,
                             effWeightQ: effWeightQ,
                             favorableCount: favorableCount,
                             skippedCount: skippedCount,
+                            hasSocialAudit: hasSocialAudit,
+                            effWeightS: effWeightS,
+                            socialScore: observedSocialScore ?? 0.0,
                             hasFacialActivity: hasFacialActivity,
                             effWeightF: effWeightF,
                             facialScore: facialScore,
@@ -8770,8 +9366,14 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    '$formulaSummary ($riskTier)',
-                                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF1E40AF)),
+                                    all4ModalitiesComplete
+                                        ? '$formulaSummary ($riskTier)'
+                                        : 'Final score locked until all 4 modalities are completed. Missing: ${missingModalitiesEn.join(', ')}',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: all4ModalitiesComplete ? const Color(0xFF1E40AF) : const Color(0xFF92400E),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -9137,8 +9739,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                                     ),
                                     Text(
                                       hasFacialInference
-                                          ? '${facialAggregate.validCount} valid frames analyzed via PyTorch CNN'
-                                          : 'No valid facial frame captured or consent not granted',
+                                          ? '${effectiveAgg?.validCount ?? 1} valid frames analyzed via PyTorch CNN'
+                                          : 'No valid facial frame captured or confidence below threshold',
                                       style: const TextStyle(fontSize: 11, color: AppColors.muted),
                                     ),
                                   ],
@@ -9276,6 +9878,17 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                 },
                 child: Text(allAnswered || isFullyAccounted ? 'Review Answers' : 'Continue Questionnaire'),
               ),
+              if (!hasSocialAudit && !authSnapshot.isElder)
+                OutlinedButton.icon(
+                  onPressed: _isSubmittingAssessment ? null : () {
+                    caregiverCountdownTimer?.cancel();
+                    final router = GoRouter.of(context);
+                    Navigator.pop(dialogCtx);
+                    router.go('/dashboard/social-audit/resident/${_resolveBackendResidentId()}');
+                  },
+                  icon: const Icon(LucideIcons.clipboardCheck, size: 15),
+                  label: const Text('Complete Social Audit'),
+                ),
               if (unreachedQuestions.isNotEmpty)
                 TextButton(
                   onPressed: () {
@@ -9288,7 +9901,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                   child: Text('Jump to Q${unreachedQuestions.first}'),
                 ),
               ElevatedButton(
-                onPressed: ((_answers.isEmpty && _skippedQuestions.isEmpty) || _isSubmittingAssessment)
+                onPressed: (!all4ModalitiesComplete || _isSubmittingAssessment)
                     ? null
                     : handleSubmitAssessment,
                 style: ElevatedButton.styleFrom(
@@ -9334,6 +9947,9 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     required double effWeightQ,
     required int favorableCount,
     required int skippedCount,
+    bool hasSocialAudit = false,
+    double effWeightS = 0.0,
+    double socialScore = 0.0,
     required bool hasFacialActivity,
     required double effWeightF,
     required double facialScore,
@@ -9369,14 +9985,26 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
           ),
           const Divider(height: 12),
           _buildModalityMetricRow(
+            icon: LucideIcons.users,
+            iconColor: const Color(0xFFD97706),
+            title: 'Social-Behavioral Audit',
+            weightLabel: hasSocialAudit ? '${(effWeightS * 100).round()}% Weight' : 'Excluded',
+            scoreValue: hasSocialAudit ? '${socialScore.toStringAsFixed(1)}%' : 'Not Audited',
+            detail: hasSocialAudit
+                ? 'Verified caregiver observational social audit score'
+                : 'No caregiver social audit recorded (weights renormalized)',
+            scoreColor: hasSocialAudit ? colorForScore(socialScore) : AppColors.muted,
+          ),
+          const Divider(height: 12),
+          _buildModalityMetricRow(
             icon: LucideIcons.camera,
             iconColor: const Color(0xFF0284C7),
             title: 'Real-Time Facial Affect (FER)',
-            weightLabel: '${(effWeightF * 100).round()}% Weight',
-            scoreValue: hasFacialActivity ? '${facialScore.toStringAsFixed(1)}%' : 'Not Recorded (0%)',
+            weightLabel: hasFacialActivity ? '${(effWeightF * 100).round()}% Weight' : 'Excluded',
+            scoreValue: hasFacialActivity ? '${facialScore.toStringAsFixed(1)}%' : 'Not Recorded',
             detail: hasFacialActivity
                 ? 'Dominant: $dominantFaceEmotion (${(facialConf * 100).toStringAsFixed(0)}% conf)'
-                : 'Facial activity not performed (contributes 0%)',
+                : 'Facial activity not performed (weights renormalized)',
             scoreColor: hasFacialActivity ? colorForScore(facialScore) : AppColors.muted,
           ),
           const Divider(height: 12),
@@ -9384,11 +10012,11 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
             icon: LucideIcons.mic,
             iconColor: const Color(0xFF059669),
             title: 'Real-Time Voice Prosody & Emotion',
-            weightLabel: '${(effWeightV * 100).round()}% Weight',
-            scoreValue: hasVoiceSession ? '${voiceScore.toStringAsFixed(1)}%' : 'Not Recorded (0%)',
+            weightLabel: hasVoiceSession ? '${(effWeightV * 100).round()}% Weight' : 'Excluded',
+            scoreValue: hasVoiceSession ? '${voiceScore.toStringAsFixed(1)}%' : 'Not Recorded',
             detail: hasVoiceSession
                 ? 'Acoustic Tone: $voiceEmotion (${(voiceConf * 100).toStringAsFixed(0)}% conf)'
-                : 'Voice activity not performed (contributes 0%)',
+                : 'Voice activity not performed (weights renormalized)',
             scoreColor: hasVoiceSession ? colorForScore(voiceScore) : AppColors.muted,
           ),
         ],
@@ -16470,24 +17098,23 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
             ? AppColors.riskHigh
             : (_selectedEmotion == 'Happy' ? AppColors.riskLow : Colors.blueAccent));
 
-    // Forecast values: Real 14-Day Trajectory projection from RALPA Engine
+    // Forecast values: Real 14-Day Trajectory projection from RALPA Engine only (never fabricated offline)
     List<double> forecastValues = [];
-    if (hasSufficientHistory) {
-      if (trajData != null && trajData['forecast_14_days'] is List && (trajData['forecast_14_days'] as List).isNotEmpty) {
-        final raw14 = (trajData['forecast_14_days'] as List).map((e) => (e as num).toDouble()).toList();
-        forecastValues = [
-          currentLoneliness,
-          if (raw14.isNotEmpty) raw14[0],
-          if (raw14.length > 2) raw14[2],
-          if (raw14.length > 4) raw14[4],
-          if (raw14.length > 6) raw14[6],
-          if (raw14.length > 8) raw14[8],
-          if (raw14.length > 10) raw14[10],
-          if (raw14.length > 13) raw14[13] else if (raw14.isNotEmpty) raw14.last,
-        ];
-      } else {
-        forecastValues = List.generate(8, (i) => (currentLoneliness + ((i * 2) * trendSlope * 0.8)).clamp(10.0, 95.0));
-      }
+    if (hasSufficientHistory &&
+        trajData != null &&
+        trajData['forecast_14_days'] is List &&
+        (trajData['forecast_14_days'] as List).isNotEmpty) {
+      final raw14 = (trajData['forecast_14_days'] as List).map((e) => (e as num).toDouble()).toList();
+      forecastValues = [
+        currentLoneliness,
+        if (raw14.isNotEmpty) raw14[0],
+        if (raw14.length > 2) raw14[2],
+        if (raw14.length > 4) raw14[4],
+        if (raw14.length > 6) raw14[6],
+        if (raw14.length > 8) raw14[8],
+        if (raw14.length > 10) raw14[10],
+        if (raw14.length > 13) raw14[13] else if (raw14.isNotEmpty) raw14.last,
+      ];
     }
 
     return Container(
@@ -16507,6 +17134,46 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Explicit RALPA AI unavailable/error banner (never fabricate fallback predictions)
+          if (_ralpaErrorMessage != null && _liveRalpaTrajectory == null) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFCA5A5)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(LucideIcons.alertTriangle, size: 18, color: AppColors.riskHigh),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'RALPA AI Prediction Unavailable',
+                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF991B1B)),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _ralpaErrorMessage!,
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF7F1D1D)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _isLoadingRalpaTrajectory ? null : _fetchRealRalpaDataForCurrentResident,
+                    icon: const Icon(LucideIcons.refreshCw, size: 14),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           // If viewing clinical diagnostics on elder account, show return banner
           if (isElder && _showCaregiverClinicalViewOnElder) ...[
             Container(
@@ -19682,65 +20349,251 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
 
   // --- ELDER RESIDENT VIEW (MODERN SENIOR-FRIENDLY MULTIMODAL SANCTUARY) ---
   Widget _buildElderAssessmentLayout(AssessmentQuestion currentQ) {
-    return Container(
-      decoration: const BoxDecoration(gradient: AppColors.pageGradient),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1220),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. Calming Emotional Assessment Hero Banner
-                _buildElderAssessmentHeader(),
-                const SizedBox(height: 14),
+    final bool isSinhala = ref.watch(languageProvider).isSinhala;
+    final bool hasStarted = _hasStartedElderActivities();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ElderAssessmentNavigationGuard.setSessionLocked(hasStarted);
+      }
+    });
 
-                // 3. Interactive Multimodal Workspace (Question & Voice on Left, Real-time Camera on Right)
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (constraints.maxWidth < 900) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PopScope(
+      canPop: !hasStarted,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final router = GoRouter.of(context);
+        final allowed = await ElderAssessmentNavigationGuard.handleNavigationAttempt(
+          context,
+          targetRoute: '/dashboard/elder-home',
+          isSinhala: isSinhala,
+          onConfirmUrgentExitToHome: _stopActiveCaptureBeforeExit,
+        );
+        if (allowed && mounted) {
+          router.go('/dashboard/elder-home');
+        }
+      },
+      child: Container(
+        decoration: const BoxDecoration(gradient: AppColors.pageGradient),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1220),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Calming Emotional Assessment Hero Banner
+                  _buildElderAssessmentHeader(),
+                  const SizedBox(height: 14),
+
+                  // 3. Interactive Multimodal Workspace (Question & Voice on Left, Real-time Camera on Right)
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth < 900) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildElderQuestionCard(currentQ),
+                            const SizedBox(height: 14),
+                            _buildCameraCard(isElderMode: true),
+                            const SizedBox(height: 14),
+                            _buildVoiceRecordingCard(isElderMode: true),
+                          ],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildElderQuestionCard(currentQ),
-                          const SizedBox(height: 14),
-                          _buildCameraCard(isElderMode: true),
-                          const SizedBox(height: 14),
-                          _buildVoiceRecordingCard(isElderMode: true),
+                          // Left Column: Question Card & Voice Recording Response
+                          Expanded(
+                            flex: 54,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildElderQuestionCard(currentQ),
+                                const SizedBox(height: 14),
+                                _buildVoiceRecordingCard(isElderMode: true),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Right Column: Continuous Live Camera Face Tracking Preview
+                          Expanded(
+                            flex: 46,
+                            child: _buildCameraCard(isElderMode: true),
+                          ),
                         ],
                       );
-                    }
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Column: Question Card & Voice Recording Response
-                        Expanded(
-                          flex: 54,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildElderQuestionCard(currentQ),
-                              const SizedBox(height: 14),
-                              _buildVoiceRecordingCard(isElderMode: true),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-
-                        // Right Column: Continuous Live Camera Face Tracking Preview
-                        Expanded(
-                          flex: 46,
-                          child: _buildCameraCard(isElderMode: true),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildElderBottomFinishBar(isSinhala, hasStarted: hasStarted),
+                ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildElderBottomFinishBar(bool isSinhala, {required bool hasStarted}) {
+    final live = _resolveLiveFacialAndVoiceMetrics();
+    final bool allAnswered = EmotionalAssessmentService.areAllQuestionsAnswered(_answers);
+    final bool all3Complete = allAnswered && live.hasFacialActivity && live.hasVoiceSession;
+    final int doneCount = (allAnswered ? 1 : 0) +
+        (live.hasFacialActivity ? 1 : 0) +
+        (live.hasVoiceSession ? 1 : 0);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: all3Complete ? const Color(0xFF86EFAC) : const Color(0xFFDDD6FE),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: (all3Complete ? const Color(0xFF16A34A) : AppColors.primary)
+                .withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _buildMiniAuditBadge(
+                    isSinhala ? 'ප්‍රශ්නාවලිය' : 'Questionnaire',
+                    allAnswered ? '10/10 ✅' : '${_answers.length}/10',
+                    allAnswered ? const Color(0xFF166534) : const Color(0xFF92400E),
+                    allAnswered ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                  ),
+                  _buildMiniAuditBadge(
+                    isSinhala ? 'මුහුණේ හැඟීම්' : 'Facial FER',
+                    live.hasFacialActivity
+                        ? '${live.dominantFaceEmotion} ✅'
+                        : (isSinhala ? 'සම්පූර්ණ නැත' : 'Pending'),
+                    live.hasFacialActivity ? const Color(0xFF166534) : const Color(0xFF92400E),
+                    live.hasFacialActivity ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                  ),
+                  _buildMiniAuditBadge(
+                    isSinhala ? 'හඬ විශ්ලේෂණය' : 'Voice Analysis',
+                    live.hasVoiceSession
+                        ? '✅'
+                        : (isSinhala ? 'සම්පූර්ණ නැත' : 'Pending'),
+                    live.hasVoiceSession ? const Color(0xFF166534) : const Color(0xFF92400E),
+                    live.hasVoiceSession ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (hasStarted && !all3Complete)
+                    OutlinedButton.icon(
+                      onPressed: _isSubmittingAssessment
+                          ? null
+                          : () async {
+                              final router = GoRouter.of(context);
+                              final allowed =
+                                  await ElderAssessmentNavigationGuard.handleNavigationAttempt(
+                                context,
+                                targetRoute: '/dashboard/elder-home',
+                                isSinhala: isSinhala,
+                                onConfirmUrgentExitToHome: _stopActiveCaptureBeforeExit,
+                              );
+                              if (allowed && mounted) {
+                                router.go('/dashboard/elder-home');
+                              }
+                            },
+                      icon: const Icon(LucideIcons.home, size: 15, color: Color(0xFFB91C1C)),
+                      label: Text(
+                        isSinhala ? 'හදිසියක් නම් මුල් පිටුවට' : 'Urgent: Go Home',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFB91C1C),
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFFCA5A5), width: 1.2),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ElevatedButton.icon(
+                    onPressed: (!all3Complete || _isSubmittingAssessment)
+                        ? null
+                        : _submitElderSessionFromPageBottom,
+                    icon: _isSubmittingAssessment
+                        ? const SizedBox(
+                            width: 17,
+                            height: 17,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Icon(
+                            all3Complete ? LucideIcons.checkCircle2 : LucideIcons.lock,
+                            size: 18,
+                          ),
+                    label: Text(
+                      all3Complete
+                          ? (isSinhala
+                              ? 'සැසිය අවසන් — සුරකින්න සහ මුල් පිටුවට'
+                              : 'Finish & Save Session • Go to Home')
+                          : (isSinhala
+                              ? 'ක්‍රියාකාරකම් 3ම සම්පූර්ණ කරන්න ($doneCount/3)'
+                              : 'Complete all 3 activities ($doneCount/3)'),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: all3Complete ? const Color(0xFF16A34A) : AppColors.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFFE2E8F0),
+                      disabledForegroundColor: const Color(0xFF64748B),
+                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          if (_submissionError != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.riskHighBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.riskHigh),
+              ),
+              child: Text(
+                _submissionError!,
+                style: const TextStyle(fontSize: 12, color: AppColors.riskHigh),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

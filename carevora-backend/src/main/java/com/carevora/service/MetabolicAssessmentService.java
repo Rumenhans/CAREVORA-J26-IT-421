@@ -63,6 +63,12 @@ public class MetabolicAssessmentService {
     private final AlertRepository alertRepository;
     private final AiMlService aiMlService;
     private final ObjectMapper objectMapper;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     public MetabolicAssessmentService(
             MetabolicAssessmentRepository metabolicAssessmentRepository,
@@ -352,6 +358,8 @@ public class MetabolicAssessmentService {
                 throw new AccessDeniedException(
                         "Access denied: Elders are not authorized to view other elders' records.");
             }
+        } else if (role == UserRole.DOCTOR && accessControlService != null) {
+            accessControlService.assertUserCanAccessResident(currentUser, resident);
         }
     }
 }

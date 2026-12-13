@@ -61,6 +61,12 @@ public class CognitiveAssessmentService {
     private final ObjectMapper objectMapper;
     private CognitiveAssessmentSessionRepository cognitiveAssessmentSessionRepository;
     private AlertRepository alertRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     public CognitiveAssessmentService(
             CognitiveAssessmentRepository cognitiveAssessmentRepository,
@@ -609,7 +615,10 @@ public class CognitiveAssessmentService {
                         "Access denied: Elders are not authorized to view other elders' records.");
             }
         }
-        // 3. DOCTOR and ADMIN have full cross-facility authorization
+        // 3. DOCTOR must be explicitly assigned to resident or their ElderHome
+        else if (role == UserRole.DOCTOR && accessControlService != null) {
+            accessControlService.assertUserCanAccessResident(currentUser, resident);
+        }
     }
 
     private CognitiveSessionResponse mapToSessionResponse(CognitiveAssessmentSession s) {

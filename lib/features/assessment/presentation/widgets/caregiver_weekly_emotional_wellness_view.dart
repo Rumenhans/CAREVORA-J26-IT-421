@@ -2515,9 +2515,12 @@ class _CaregiverWeeklyEmotionalWellnessViewState
     final String voiceEmotion = item['voiceEmotion']?.toString() ?? 'Not Recorded';
     final double voiceConf = (item['voiceConf'] as num?)?.toDouble() ?? 0.0;
 
-    final double effWeightQ = (item['effWeightQ'] as num?)?.toDouble() ?? 0.50;
-    final double effWeightF = (item['effWeightF'] as num?)?.toDouble() ?? 0.30;
-    final double effWeightV = (item['effWeightV'] as num?)?.toDouble() ?? 0.20;
+    final double effWeightQ = (item['effWeightQ'] as num?)?.toDouble() ?? EmotionalAssessmentService.weightQuestionnaire;
+    final double effWeightS = (item['effWeightS'] as num?)?.toDouble() ?? 0.0;
+    final double effWeightF = (item['effWeightF'] as num?)?.toDouble() ?? 0.0;
+    final double effWeightV = (item['effWeightV'] as num?)?.toDouble() ?? 0.0;
+    final bool hasSocialAudit = item['hasSocialAudit'] == true && item['socialScore'] != null;
+    final double socialScore = (item['socialScore'] as num?)?.toDouble() ?? 0.0;
     final String formulaSummary = item['formulaSummary']?.toString() ?? '';
     final bool isSubmitted = item['submitted'] == true;
 
@@ -2529,21 +2532,58 @@ class _CaregiverWeeklyEmotionalWellnessViewState
         ? residentName.substring(0, math.min(2, residentName.length)).toUpperCase()
         : 'EL';
 
-    // Dynamic status label & supportive tagline matching Screenshot 2
-    final String statusHeadline = isHighRisk
-        ? (isSinhala ? 'අවධානය අවශ්‍යයි' : 'High Risk')
-        : (isModerateRisk
-            ? (isSinhala ? 'මධ්‍යම අවදානම' : 'Moderate')
-            : (isSinhala ? 'ස්ථාවරයි' : 'Stable'));
-    final String statusSubline = isHighRisk
-        ? (isSinhala ? 'වහාම භාරකරුගේ අවධානය යොමු කරන්න' : 'Immediate check-in recommended')
-        : (isModerateRisk
-            ? (isSinhala ? 'සුහද කතාබහ හා සහය ලබා දෙන්න' : 'Offer extra companionship today')
-            : (isSinhala ? 'මෙම සැලකිලිමත් සත්කාරය දිගටම පවත්වන්න!' : 'Keep up the good care!'));
+    final List<String> missingActivities = [
+      if (answeredCount < totalQuestions)
+        (isSinhala ? 'ප්‍රශ්නාවලිය (10/10)' : 'Questionnaire'),
+      if (!hasSocialAudit)
+        (isSinhala ? 'සමාජීය සහභාගීත්වය' : 'Social Audit'),
+      if (!hasFacialActivity)
+        (isSinhala ? 'මුහුණේ ඉරියව්' : 'Facial'),
+      if (!hasVoiceSession)
+        (isSinhala ? 'හඬේ ස්වරය' : 'Voice'),
+    ];
+    final int doneActivities = 4 - missingActivities.length;
+    final bool all4ModalitiesDone = missingActivities.isEmpty;
+    final bool isAssessmentComplete = isSubmitted && all4ModalitiesDone;
+
+    final Color effectiveStatusColor = !all4ModalitiesDone
+        ? const Color(0xFFD97706)
+        : statusColor;
+    final Color effectiveStatusBg = !all4ModalitiesDone
+        ? const Color(0xFFFEF3C7)
+        : statusBg;
+    final Color effectiveArcStart = !all4ModalitiesDone
+        ? const Color(0xFFF59E0B)
+        : arcStartColor;
+    final Color effectiveArcEnd = !all4ModalitiesDone
+        ? const Color(0xFFFBBF24)
+        : arcEndColor;
+
+    // Dynamic status label & supportive tagline
+    final String statusHeadline = !all4ModalitiesDone
+        ? (isSinhala ? 'සම්පූර්ණ නැත' : 'Incomplete')
+        : (isHighRisk
+            ? (isSinhala ? 'අවධානය අවශ්‍යයි' : 'High Risk')
+            : (isModerateRisk
+                ? (isSinhala ? 'මධ්‍යම අවදානම' : 'Moderate')
+                : (isSinhala ? 'ස්ථාවරයි' : 'Stable')));
+    final String statusSubline = !all4ModalitiesDone
+        ? (isSinhala
+            ? 'අවසන් ලකුණු සඳහා ක්‍රම 4ම අවශ්‍යයි ($doneActivities/4)'
+            : 'Complete all 4 modalities for final score ($doneActivities/4)')
+        : (isHighRisk
+            ? (isSinhala ? 'වහාම භාරකරුගේ අවධානය යොමු කරන්න' : 'Immediate check-in recommended')
+            : (isModerateRisk
+                ? (isSinhala ? 'සුහද කතාබහ හා සහය ලබා දෙන්න' : 'Offer extra companionship today')
+                : (isSinhala ? 'මෙම සැලකිලිමත් සත්කාරය දිගටම පවත්වන්න!' : 'Keep up the good care!')));
 
     // Dynamic Key Insights from real session metrics
     final String insightCopy;
-    if (isHighRisk) {
+    if (!all4ModalitiesDone) {
+      insightCopy = isSinhala
+          ? 'දැනට ක්‍රම $doneActivities/4 ක් පමණක් සම්පූර්ණ කර ඇත.\nඅවසන් ලකුණු ගණනය කිරීමට අඩු ක්‍රම (${missingActivities.join(', ')}) සම්පූර්ණ කරන්න.'
+          : 'Only $doneActivities/4 modalities completed so far.\nComplete the missing modalities (${missingActivities.join(', ')}) to unlock the final 4-modality wellness score.';
+    } else if (isHighRisk) {
       insightCopy = isSinhala
           ? 'හුදකලා බව හෝ දුක්බර හැඟීම් ඉහළ මට්ටමක පවතී (අවදානම ${lonelinessRisk.toStringAsFixed(0)}%).\nසුහද සංවාදයක් හා සන්සුන් ක්‍රියාකාරකම් සඳහා යොමු කරන්න.'
           : "Elevated loneliness/adverse risk detected (${lonelinessRisk.toStringAsFixed(0)}%).\nPrioritize warm conversation and supportive care.";
@@ -2779,17 +2819,6 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                             ],
                           );
 
-                          final List<String> missingActivities = [
-                            if (answeredCount < totalQuestions)
-                              (isSinhala ? 'ප්‍රශ්නාවලිය' : 'Questionnaire'),
-                            if (!hasFacialActivity)
-                              (isSinhala ? 'මුහුණේ ඉරියව්' : 'Facial'),
-                            if (!hasVoiceSession)
-                              (isSinhala ? 'හඬේ ස්වරය' : 'Voice'),
-                          ];
-                          final int doneActivities = 3 - missingActivities.length;
-                          final bool isAssessmentComplete = isSubmitted && missingActivities.isEmpty;
-
                           final completionPill = Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
@@ -2846,11 +2875,11 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                     Text(
                                       isAssessmentComplete
                                           ? (isSinhala
-                                              ? 'ක්‍රියාකාරකම් 3ම සම්පූර්ණයි (3/3)'
-                                              : 'All 3 activities completed (3/3)')
+                                              ? 'ක්‍රියාකාරකම් 4ම සම්පූර්ණයි (4/4)'
+                                              : 'All 4 modalities completed (4/4)')
                                           : (isSinhala
-                                              ? '$doneActivities/3 සම්පූර්ණයි${missingActivities.isNotEmpty ? " • අඩු: ${missingActivities.join(', ')}" : ""}'
-                                              : '$doneActivities/3 done${missingActivities.isNotEmpty ? " • Missing: ${missingActivities.join(', ')}" : " • Not submitted"}'),
+                                              ? '$doneActivities/4 සම්පූර්ණයි${missingActivities.isNotEmpty ? " • අඩු: ${missingActivities.join(', ')}" : " • සුරැක නැත"}'
+                                              : '$doneActivities/4 done${missingActivities.isNotEmpty ? " • Missing: ${missingActivities.join(', ')}" : " • Not submitted"}'),
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w600,
@@ -2934,8 +2963,11 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                           builder: (context, constraints) {
                             final bool isNarrow = constraints.maxWidth < 740;
 
+                            final double gaugeTargetProgress = all4ModalitiesDone
+                                ? (wellnessScore / 100.0).clamp(0.0, 1.0)
+                                : (doneActivities / 4.0).clamp(0.0, 1.0);
                             final gaugeWidget = TweenAnimationBuilder<double>(
-                              tween: Tween<double>(begin: 0.0, end: (wellnessScore / 100.0).clamp(0.0, 1.0)),
+                              tween: Tween<double>(begin: 0.0, end: gaugeTargetProgress),
                               duration: const Duration(milliseconds: 900),
                               curve: Curves.easeOutCubic,
                               builder: (context, animVal, _) {
@@ -2950,8 +2982,8 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                         size: const Size(144, 118),
                                         painter: _ScoreArcPainter(
                                           progress: animVal,
-                                          startColor: arcStartColor,
-                                          endColor: arcEndColor,
+                                          startColor: effectiveArcStart,
+                                          endColor: effectiveArcEnd,
                                           trackColor: const Color(0xFFEDE9FE),
                                         ),
                                       ),
@@ -2961,12 +2993,14 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              isHighRisk ? '🚨' : (isModerateRisk ? '🌤️' : '🏆'),
+                                              !all4ModalitiesDone
+                                                  ? '⏳'
+                                                  : (isHighRisk ? '🚨' : (isModerateRisk ? '🌤️' : '🏆')),
                                               style: const TextStyle(fontSize: 18),
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              '$animPercent%',
+                                              all4ModalitiesDone ? '$animPercent%' : '$doneActivities/4',
                                               style: const TextStyle(
                                                 fontSize: 22,
                                                 fontWeight: FontWeight.w900,
@@ -2976,7 +3010,9 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              isSinhala ? 'අවසන් ලකුණු' : 'Final Score',
+                                              !all4ModalitiesDone
+                                                  ? (isSinhala ? 'ක්‍රම 4ම අවශ්‍යයි' : 'Pending 4/4')
+                                                  : (isSinhala ? 'අවසන් ලකුණු' : 'Final Score'),
                                               style: const TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
@@ -3008,15 +3044,15 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
-                                      colors: [statusBg, statusBg.withValues(alpha: 0.72)],
+                                      colors: [effectiveStatusBg, effectiveStatusBg.withValues(alpha: 0.72)],
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                     ),
                                     borderRadius: BorderRadius.circular(99),
-                                    border: Border.all(color: statusColor.withValues(alpha: 0.38), width: 1.4),
+                                    border: Border.all(color: effectiveStatusColor.withValues(alpha: 0.38), width: 1.4),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: statusColor.withValues(alpha: 0.16),
+                                        color: effectiveStatusColor.withValues(alpha: 0.16),
                                         blurRadius: 12,
                                         offset: const Offset(0, 4),
                                       ),
@@ -3028,14 +3064,16 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Text(moodEmoji, style: const TextStyle(fontSize: 18)),
+                                          Text(!all4ModalitiesDone ? '⏳' : moodEmoji, style: const TextStyle(fontSize: 18)),
                                           const SizedBox(width: 6),
                                           Icon(
-                                            isHighRisk
-                                                ? LucideIcons.alertTriangle
-                                                : (isModerateRisk ? LucideIcons.sparkles : LucideIcons.leaf),
+                                            !all4ModalitiesDone
+                                                ? LucideIcons.clock
+                                                : (isHighRisk
+                                                    ? LucideIcons.alertTriangle
+                                                    : (isModerateRisk ? LucideIcons.sparkles : LucideIcons.leaf)),
                                             size: 18,
-                                            color: statusColor,
+                                            color: effectiveStatusColor,
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
@@ -3043,7 +3081,7 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                             style: TextStyle(
                                               fontSize: 18,
                                               fontWeight: FontWeight.w800,
-                                              color: statusColor,
+                                              color: effectiveStatusColor,
                                             ),
                                           ),
                                         ],
@@ -3064,22 +3102,28 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                                     .animate()
                                     .fadeIn(delay: 140.ms, duration: 360.ms)
                                     .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.0, 1.0)),
-                                if (formulaSummary.isNotEmpty) ...[
+                                if (!all4ModalitiesDone || formulaSummary.isNotEmpty) ...[
                                   const SizedBox(height: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF5F3FF),
+                                      color: !all4ModalitiesDone ? const Color(0xFFFFFBEB) : const Color(0xFFF5F3FF),
                                       borderRadius: BorderRadius.circular(99),
-                                      border: Border.all(color: const Color(0xFFE4DAFC)),
+                                      border: Border.all(
+                                        color: !all4ModalitiesDone ? const Color(0xFFFCD34D) : const Color(0xFFE4DAFC),
+                                      ),
                                     ),
                                     child: Text(
-                                      formulaSummary,
+                                      !all4ModalitiesDone
+                                          ? (isSinhala
+                                              ? 'සම්පූර්ණ: $doneActivities/4 • අඩු: ${missingActivities.join(', ')}'
+                                              : 'Completed: $doneActivities/4 • Missing: ${missingActivities.join(', ')}')
+                                          : formulaSummary,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.primaryDeep,
+                                        color: !all4ModalitiesDone ? const Color(0xFF92400E) : AppColors.primaryDeep,
                                       ),
                                     ),
                                   ),
@@ -3233,11 +3277,26 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                               iconBg: const Color(0xFFEDE9FE),
                               emoji: '📝',
                               title: isSinhala ? 'ප්‍රශ්නාවලි ප්‍රතිචාර' : 'Questionnaire Response',
-                              tag: '${(effWeightQ * 100).round()}% Weight',
+                              tag: all4ModalitiesDone ? '${(effWeightQ * 100).round()}% Weight' : '40% Weight',
                               subtitle:
                                   '$favorableCount Favorable (${qScore.toStringAsFixed(1)}%) • $skippedCount Skipped • $answeredCount/$totalQuestions Answered',
-                              isRecorded: true,
+                              isRecorded: answeredCount >= totalQuestions,
                               scoreValue: qScore,
+                              isSinhala: isSinhala,
+                            ),
+                            const Divider(height: 1, color: Color(0xFFF1ECFD)),
+                            _buildSessionModalityListRow(
+                              icon: LucideIcons.users,
+                              iconColor: const Color(0xFFD97706),
+                              iconBg: const Color(0xFFFEF3C7),
+                              emoji: '🤝',
+                              title: isSinhala ? 'සමාජීය සහභාගීත්වය' : 'Social-Behavioral Audit',
+                              tag: hasSocialAudit ? '${(effWeightS * 100).round()}% Weight' : (isSinhala ? 'අවශ්‍යයි (25%)' : 'Required (25%)'),
+                              subtitle: hasSocialAudit
+                                  ? (isSinhala ? 'භාරකරු සමාජ විගණන ලකුණු' : 'Verified caregiver observational social audit')
+                                  : (isSinhala ? 'සමාජ විගණනය තවම සිදු කර නොමැත' : 'Social audit pending caregiver record'),
+                              isRecorded: hasSocialAudit,
+                              scoreValue: socialScore,
                               isSinhala: isSinhala,
                             ),
                             const Divider(height: 1, color: Color(0xFFF1ECFD)),
@@ -3247,10 +3306,10 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                               iconBg: const Color(0xFFDBEAFE),
                               emoji: '📷',
                               title: isSinhala ? 'මුහුණේ හැඟීම් (FER)' : 'Real-Time Facial Affect (FER)',
-                              tag: '${(effWeightF * 100).round()}% Weight',
+                              tag: hasFacialActivity ? '${(effWeightF * 100).round()}% Weight' : (isSinhala ? 'අවශ්‍යයි (20%)' : 'Required (20%)'),
                               subtitle: hasFacialActivity
                                   ? 'Dominant: $dominantFaceEmotion (${(facialConf * 100).round()}% conf)'
-                                  : (isSinhala ? 'කැමරා පරීක්ෂාව සිදු කර නොමැත (0%)' : 'Facial activity not performed (0%)'),
+                                  : (isSinhala ? 'කැමරා පරීක්ෂාව තවම සිදු කර නොමැත' : 'Facial camera activity pending'),
                               isRecorded: hasFacialActivity,
                               scoreValue: facialScore,
                               isSinhala: isSinhala,
@@ -3262,10 +3321,10 @@ class _CaregiverWeeklyEmotionalWellnessViewState
                               iconBg: const Color(0xFFDCFCE7),
                               emoji: '🎙️',
                               title: isSinhala ? 'හඬ ස්වර විශ්ලේෂණය' : 'Real-Time Voice Prosody & Emotion',
-                              tag: '${(effWeightV * 100).round()}% Weight',
+                              tag: hasVoiceSession ? '${(effWeightV * 100).round()}% Weight' : (isSinhala ? 'අවශ්‍යයි (15%)' : 'Required (15%)'),
                               subtitle: hasVoiceSession
                                   ? 'Acoustic Tone: $voiceEmotion (${(voiceConf * 100).round()}% conf)'
-                                  : (isSinhala ? 'හඬ පරීක්ෂාව සිදු කර නොමැත (0%)' : 'Voice activity not performed (0%)'),
+                                  : (isSinhala ? 'හඬ පරීක්ෂාව තවම සිදු කර නොමැත' : 'Voice recording activity pending'),
                               isRecorded: hasVoiceSession,
                               scoreValue: voiceScore,
                               isSinhala: isSinhala,

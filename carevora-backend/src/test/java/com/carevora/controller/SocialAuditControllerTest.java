@@ -42,6 +42,12 @@ class SocialAuditControllerTest {
     @Mock
     private SocialAuditService socialAuditService;
 
+    @Mock
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @Mock
+    private com.carevora.service.ConsentAndErasureService consentAndErasureService;
+
     @InjectMocks
     private SocialAuditController socialAuditController;
 

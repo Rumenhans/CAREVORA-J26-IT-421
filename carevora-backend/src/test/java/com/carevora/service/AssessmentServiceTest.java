@@ -90,20 +90,21 @@ class AssessmentServiceTest {
         assertNotNull(response);
         assertTrue(response.isSuccess());
         AssessmentResponse data = response.getData();
-        assertEquals(100.0, data.getOverallScore(), 0.001);
+        // Unified reweighted fusion: (100.0 * 0.40 + 82.0 * 0.25) / 0.65 = 93.1
+        assertEquals(93.1, data.getOverallScore(), 0.001);
         assertEquals(100.0, data.getEmotionalScore(), 0.001);
         assertEquals(WellnessStatus.LOOKING_GOOD, data.getStatus());
         assertEquals(RiskLevel.LOW, data.getRiskLevel());
 
-        // Verify Resident snapshot was updated with wellness score
+        // Verify Resident snapshot was updated with questionnaire emotionalScore
         ArgumentCaptor<Resident> residentCaptor = ArgumentCaptor.forClass(Resident.class);
         verify(residentRepository).save(residentCaptor.capture());
         assertEquals(100.0, residentCaptor.getValue().getEmotionalScore(), 0.001);
 
-        // Verify Assessment entity saved with 100.0 overallScore
+        // Verify Assessment entity saved with unified fused overallScore and questionnaire emotionalScore
         ArgumentCaptor<Assessment> assessmentCaptor = ArgumentCaptor.forClass(Assessment.class);
         verify(assessmentRepository).save(assessmentCaptor.capture());
-        assertEquals(100.0, assessmentCaptor.getValue().getOverallScore(), 0.001);
+        assertEquals(93.1, assessmentCaptor.getValue().getOverallScore(), 0.001);
         assertEquals(100.0, assessmentCaptor.getValue().getEmotionalScore(), 0.001);
     }
 
@@ -123,7 +124,8 @@ class AssessmentServiceTest {
         assertNotNull(response);
         assertTrue(response.isSuccess());
         AssessmentResponse data = response.getData();
-        assertEquals(0.0, data.getOverallScore(), 0.001);
+        // Unified reweighted fusion: (0.0 * 0.40 + 82.0 * 0.25) / 0.65 = 31.5
+        assertEquals(31.5, data.getOverallScore(), 0.001);
         assertEquals(0.0, data.getEmotionalScore(), 0.001);
         assertEquals(WellnessStatus.NEEDS_ATTENTION, data.getStatus());
         assertEquals(RiskLevel.HIGH, data.getRiskLevel());
@@ -150,7 +152,8 @@ class AssessmentServiceTest {
 
         assertNotNull(response);
         AssessmentResponse data = response.getData();
-        assertEquals(80.0, data.getOverallScore(), 0.001);
+        // Unified reweighted fusion: (80.0 * 0.40 + 82.0 * 0.25) / 0.65 = 80.8
+        assertEquals(80.8, data.getOverallScore(), 0.001);
         assertEquals(80.0, data.getEmotionalScore(), 0.001);
         assertEquals(WellnessStatus.LOOKING_GOOD, data.getStatus());
         assertEquals(RiskLevel.LOW, data.getRiskLevel());
@@ -172,10 +175,11 @@ class AssessmentServiceTest {
 
         assertNotNull(response);
         AssessmentResponse data = response.getData();
-        assertEquals(50.0, data.getOverallScore(), 0.001);
+        // Unified reweighted fusion: (50.0 * 0.40 + 82.0 * 0.25) / 0.65 = 62.3
+        assertEquals(62.3, data.getOverallScore(), 0.001);
         assertEquals(50.0, data.getEmotionalScore(), 0.001);
-        assertEquals(WellnessStatus.NEEDS_ATTENTION, data.getStatus());
-        assertEquals(RiskLevel.HIGH, data.getRiskLevel());
+        assertEquals(WellnessStatus.STABLE, data.getStatus());
+        assertEquals(RiskLevel.MODERATE, data.getRiskLevel());
     }
 
     @Test
@@ -360,5 +364,32 @@ class AssessmentServiceTest {
         ContributingFactor voiceFactor = savedFactors.get(2);
         assertEquals("Voice", voiceFactor.getCategory());
         assertEquals(76.0, voiceFactor.getScore(), 0.001);
+
+        // Full 4-modality fusion: 100*0.40 + 82*0.25 + 88.5*0.20 + 76.0*0.15 = 89.6
+        assertEquals(89.6, response.getData().getOverallScore(), 0.001);
+    }
+
+    @Test
+    @DisplayName("Does not fabricate 80.0 facial/vocal scores or social score when omitted")
+    void submitAssessment_missingModalities_reweightsWithoutFabricating() {
+        sampleResident.setSocialScore(null);
+        when(residentRepository.findById(1L)).thenReturn(Optional.of(sampleResident));
+        mockSaveAssessment();
+
+        AssessmentSubmissionRequest request = AssessmentSubmissionRequest.builder()
+                .residentId(1L)
+                .answers(List.of(0, 1, 0, 1, 0, 1, 0, 1, 0, 1)) // 50.0 questionnaire
+                .includeFacialCheck(true)
+                .facialScore(null) // no actual facial inference
+                .includeVoiceCheck(true)
+                .vocalScore(null) // no actual vocal inference
+                .build();
+
+        ApiResponse<AssessmentResponse> response = assessmentService.submitAssessment(request);
+        assertTrue(response.isSuccess());
+        // Questionnaire only (reweighted to 100% weight) -> exact 50.0
+        assertEquals(50.0, response.getData().getOverallScore(), 0.001);
+        assertEquals(50.0, response.getData().getEmotionalScore(), 0.001);
+        assertEquals(1, response.getData().getContributingFactors().size());
     }
 }

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/localization/app_language.dart';
 import '../../core/localization/app_strings.dart';
+import '../../features/assessment/application/emotional_assessment_service.dart';
 
 class MobileBottomNav extends ConsumerWidget {
   final String currentRoute;
@@ -46,21 +47,30 @@ class MobileBottomNav extends ConsumerWidget {
           unselectedItemColor: AppColors.muted,
           selectedFontSize: 11,
           unselectedFontSize: 11,
-          onTap: (index) {
+          onTap: (index) async {
+            final String targetRoute;
             switch (index) {
               case 0:
-                context.go('/dashboard');
+                targetRoute = '/dashboard/elder-home';
                 break;
               case 1:
-                context.go('/dashboard/cognitive/session');
+                targetRoute = '/dashboard/cognitive/session';
                 break;
               case 2:
-                context.go('/dashboard/memory-games');
+                targetRoute = '/dashboard/memory-games';
                 break;
-              case 3:
-                context.go('/dashboard/settings');
+              default:
+                targetRoute = '/dashboard/settings';
                 break;
             }
+            final allowed =
+                await ElderAssessmentNavigationGuard.handleNavigationAttempt(
+              context,
+              targetRoute: targetRoute,
+              isSinhala: strings.isSinhala,
+            );
+            if (!allowed || !context.mounted) return;
+            context.go(index == 0 ? '/dashboard' : targetRoute);
           },
           items: [
             BottomNavigationBarItem(

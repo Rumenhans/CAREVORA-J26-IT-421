@@ -2,6 +2,7 @@ package com.carevora.controller;
 
 import com.carevora.dto.ApiResponse;
 import com.carevora.dto.resident.ResidentResponse;
+import com.carevora.security.ResidentAccessControlService;
 import com.carevora.service.ResidentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,9 +19,10 @@ import java.util.List;
 public class ResidentController {
 
     private final ResidentService residentService;
+    private final ResidentAccessControlService accessControlService;
 
     @GetMapping
-    @Operation(summary = "Get list of all residents with optional search query")
+    @Operation(summary = "Get list of all residents within the caller's authorized scope")
     public ResponseEntity<ApiResponse<List<ResidentResponse>>> getResidents(
             @RequestParam(required = false) String search
     ) {
@@ -30,6 +32,7 @@ public class ResidentController {
     @GetMapping("/{id}")
     @Operation(summary = "Get resident detailed wellness profile by ID")
     public ResponseEntity<ApiResponse<ResidentResponse>> getResidentById(@PathVariable Long id) {
+        accessControlService.assertCanAccessResident(id);
         return ResponseEntity.ok(residentService.getResidentById(id));
     }
 }

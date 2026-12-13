@@ -96,51 +96,79 @@ public class AiMlService {
         this(restTemplate, null, null, null, null, new ObjectMapper(), aiServiceBaseUrl);
     }
 
+    private void populateSocialAuditFeatures(SocialAudit audit, Map<String, Object> target) {
+        if (audit == null || target == null) {
+            return;
+        }
+        if (!Boolean.TRUE.equals(audit.getExternalContactUnknown())) {
+            int visits = audit.getFamilyInPersonVisits() != null ? audit.getFamilyInPersonVisits() : 0;
+            int calls = audit.getFamilyPhoneVideoContacts() != null ? audit.getFamilyPhoneVideoContacts() : 0;
+            if (audit.getFamilyInPersonVisits() != null || audit.getFamilyPhoneVideoContacts() != null) {
+                target.put("family_contacts_per_week", (double) (visits + calls));
+            }
+        }
+        if (audit.getPeerInteractionLevel() != null) {
+            switch (audit.getPeerInteractionLevel()) {
+                case RARELY: target.put("social_interactions_per_week", 1.0); break;
+                case SOMETIMES: target.put("social_interactions_per_week", 3.0); break;
+                case OFTEN: target.put("social_interactions_per_week", 6.0); break;
+                case VERY_OFTEN: target.put("social_interactions_per_week", 10.0); break;
+                default: break;
+            }
+        }
+        if (audit.getActivitiesAvailable() != null && audit.getActivitiesAvailable() > 0 && audit.getActivitiesAttended() != null) {
+            double actRatio = ((double) audit.getActivitiesAttended() / audit.getActivitiesAvailable()) * 10.0;
+            target.put("activity_participation_score_0_10", Math.min(10.0, Math.max(0.0, actRatio)));
+        }
+    }
+
+    private SocialAudit findCausalHistoricalAudit(List<SocialAudit> chronologicalAudits, java.time.LocalDateTime assessmentTime) {
+        if (chronologicalAudits == null || chronologicalAudits.isEmpty() || assessmentTime == null) {
+            return null;
+        }
+        SocialAudit matched = null;
+        for (SocialAudit audit : chronologicalAudits) {
+            if (audit.getAuditDate() != null && !audit.getAuditDate().isAfter(assessmentTime)) {
+                matched = audit;
+            }
+        }
+        return matched;
+    }
+
     public ApiResponse<Map<String, Object>> predictTrajectory(Long residentId) {
-        double qScore = 80.0;
+        Double qScore = null;
         Double sScore = null;
         Double latestFacialScore = null;
         Double latestVocalScore = null;
+        java.time.LocalDateTime latestAssessmentTime = null;
         List<Map<String, Object>> historySessions = new ArrayList<>();
         Map<String, Object> rawFeatures = new HashMap<>();
 
         if (residentRepository != null) {
             Resident resident = residentRepository.findById(residentId).orElse(null);
-            if (resident != null && resident.getEmotionalScore() != null) {
-                qScore = resident.getEmotionalScore();
-            }
             if (resident != null) {
+                qScore = resident.getEmotionalScore();
                 sScore = resident.getSocialScore();
             }
         }
 
+        // Retrieve ALL historical SocialAudit records in chronological (ASC) order
+        List<SocialAudit> chronologicalAudits = new ArrayList<>();
         if (socialAuditRepository != null) {
-            SocialAudit latestAudit = socialAuditRepository.findFirstByResidentIdOrderByAuditDateDesc(residentId).orElse(null);
-            if (latestAudit != null) {
-                if (latestAudit.getSocialScore() != null) {
-                    sScore = latestAudit.getSocialScore();
-                }
-                if (!Boolean.TRUE.equals(latestAudit.getExternalContactUnknown())) {
-                    int visits = latestAudit.getFamilyInPersonVisits() != null ? latestAudit.getFamilyInPersonVisits() : 0;
-                    int calls = latestAudit.getFamilyPhoneVideoContacts() != null ? latestAudit.getFamilyPhoneVideoContacts() : 0;
-                    if (latestAudit.getFamilyInPersonVisits() != null || latestAudit.getFamilyPhoneVideoContacts() != null) {
-                        rawFeatures.put("family_contacts_per_week", (double) (visits + calls));
-                    }
-                }
-                if (latestAudit.getPeerInteractionLevel() != null) {
-                    switch (latestAudit.getPeerInteractionLevel()) {
-                        case RARELY: rawFeatures.put("social_interactions_per_week", 1.0); break;
-                        case SOMETIMES: rawFeatures.put("social_interactions_per_week", 3.0); break;
-                        case OFTEN: rawFeatures.put("social_interactions_per_week", 6.0); break;
-                        case VERY_OFTEN: rawFeatures.put("social_interactions_per_week", 10.0); break;
-                        default: break;
-                    }
-                }
-                if (latestAudit.getActivitiesAvailable() != null && latestAudit.getActivitiesAvailable() > 0 && latestAudit.getActivitiesAttended() != null) {
-                    double actRatio = ((double) latestAudit.getActivitiesAttended() / latestAudit.getActivitiesAvailable()) * 10.0;
-                    rawFeatures.put("activity_participation_score_0_10", Math.min(10.0, Math.max(0.0, actRatio)));
-                }
+            List<SocialAudit> auditsDesc = socialAuditRepository.findByResidentIdOrderByAuditDateDesc(residentId);
+            if (auditsDesc != null && !auditsDesc.isEmpty()) {
+                chronologicalAudits = new ArrayList<>(auditsDesc);
+                Collections.reverse(chronologicalAudits);
             }
+        }
+        SocialAudit latestAudit = chronologicalAudits.isEmpty()
+                ? null
+                : chronologicalAudits.get(chronologicalAudits.size() - 1);
+        if (latestAudit != null) {
+            if (latestAudit.getSocialScore() != null) {
+                sScore = latestAudit.getSocialScore();
+            }
+            populateSocialAuditFeatures(latestAudit, rawFeatures);
         }
 
         if (assessmentRepository != null) {
@@ -162,9 +190,17 @@ public class AiMlService {
                 }
             }
 
-            for (Assessment a : assessments) {
+            for (int idx = 0; idx < assessments.size(); idx++) {
+                Assessment a = assessments.get(idx);
+                boolean isLatestAssessment = (idx == assessments.size() - 1);
+
                 Double sessionQ = a.getEmotionalScore() != null ? a.getEmotionalScore() : a.getOverallScore();
-                Double sessionS = a.getSocialScore() != null ? a.getSocialScore() : sScore;
+                // Preserve historical integrity: never backfill missing historical social score with current resident socialScore.
+                // Only match a causal historical SocialAudit recorded on or before this assessment's timestamp.
+                SocialAudit causalAudit = findCausalHistoricalAudit(chronologicalAudits, a.getCreatedAt());
+                Double sessionS = a.getSocialScore() != null
+                        ? a.getSocialScore()
+                        : (causalAudit != null ? causalAudit.getSocialScore() : null);
                 Double sessionF = null;
                 Double sessionV = null;
 
@@ -182,6 +218,12 @@ public class AiMlService {
                     }
                 }
 
+                // Only attach facial/vocal to current request if observed in the latest assessment
+                if (isLatestAssessment) {
+                    latestFacialScore = sessionF;
+                    latestVocalScore = sessionV;
+                }
+
                 // Compute fused multimodal score over recorded modalities using Sec 3.2 weights (0.40 Q, 0.25 S, 0.20 F, 0.15 V)
                 double weightedSum = 0.0;
                 double weightTotal = 0.0;
@@ -196,12 +238,10 @@ public class AiMlService {
                 if (sessionF != null) {
                     weightedSum += sessionF * 0.20;
                     weightTotal += 0.20;
-                    latestFacialScore = sessionF;
                 }
                 if (sessionV != null) {
                     weightedSum += sessionV * 0.15;
                     weightTotal += 0.15;
-                    latestVocalScore = sessionV;
                 }
 
                 Double fusedSessionScore = weightTotal > 0.0
@@ -211,61 +251,73 @@ public class AiMlService {
                 if (fusedSessionScore != null) {
                     Map<String, Object> sessionPoint = new HashMap<>();
                     sessionPoint.put("score", fusedSessionScore);
+                    if (a.getCreatedAt() != null) sessionPoint.put("timestamp", a.getCreatedAt().toString());
                     if (sessionQ != null) sessionPoint.put("questionnaire", sessionQ);
                     if (sessionS != null) sessionPoint.put("social", sessionS);
                     if (sessionF != null) sessionPoint.put("facial", sessionF);
                     if (sessionV != null) sessionPoint.put("vocal", sessionV);
+                    if (causalAudit != null) {
+                        populateSocialAuditFeatures(causalAudit, sessionPoint);
+                    }
                     historySessions.add(sessionPoint);
                 }
 
-                if (sessionQ != null) {
-                    qScore = sessionQ;
-                }
-                if (sessionS != null && sScore == null) {
-                    sScore = sessionS;
+                if (isLatestAssessment) {
+                    if (sessionQ != null) {
+                        qScore = sessionQ;
+                    }
+                    latestAssessmentTime = a.getCreatedAt();
                 }
             }
         }
+
+        String ralpaUrl = aiServiceBaseUrl + "/api/ml/predict-ralpa";
+        Map<String, Object> req = new HashMap<>();
+        req.put("resident_id", residentId);
+        if (qScore != null) {
+            req.put("questionnaire_score", qScore);
+        }
+        if (sScore != null) {
+            req.put("social_score", sScore);
+        }
+        req.put("history_scores", historySessions);
+        req.put("score_domain", "wellness");
+        if (latestAssessmentTime != null) {
+            req.put("current_timestamp", latestAssessmentTime.toString());
+        }
+        if (latestFacialScore != null) {
+            req.put("facial_cues", Map.of("affect_score", latestFacialScore));
+            rawFeatures.put("facial_score", latestFacialScore);
+        }
+        if (latestVocalScore != null) {
+            req.put("vocal_cues", Map.of("vocal_wellness_score", latestVocalScore));
+            rawFeatures.put("vocal_score", latestVocalScore);
+        }
+        if (!rawFeatures.isEmpty()) {
+            req.put("raw_features", rawFeatures);
+        }
+        req.put("consent_verified", true);
 
         try {
-            Map<String, Object> req = new HashMap<>();
-            req.put("resident_id", residentId);
-            req.put("questionnaire_score", qScore);
-            req.put("social_score", sScore);
-            req.put("history_scores", historySessions);
-            req.put("score_domain", "wellness");
-            if (latestFacialScore != null) {
-                req.put("facial_cues", Map.of("affect_score", latestFacialScore));
-                rawFeatures.put("facial_score", latestFacialScore);
+            ResponseEntity<Map> response = restTemplate.postForEntity(ralpaUrl, req, Map.class);
+            Map body = response.getBody();
+            if (!response.getStatusCode().is2xxSuccessful()
+                    || body == null
+                    || !Boolean.TRUE.equals(body.get("success"))
+                    || !(body.get("data") instanceof Map)) {
+                throw new AiServiceException("RALPA AI microservice returned an invalid trajectory payload");
             }
-            if (latestVocalScore != null) {
-                req.put("vocal_cues", Map.of("vocal_wellness_score", latestVocalScore));
-                rawFeatures.put("vocal_score", latestVocalScore);
-            }
-            if (!rawFeatures.isEmpty()) {
-                req.put("raw_features", rawFeatures);
-            }
-
-            String ralpaUrl = aiServiceBaseUrl + "/api/ml/predict-ralpa";
             @SuppressWarnings("unchecked")
-            Map<String, Object> res = restTemplate.postForObject(ralpaUrl, req, Map.class);
-            if (res != null && res.containsKey("data")) {
-                @SuppressWarnings("unchecked")
-                Map<String, Object> data = (Map<String, Object>) res.get("data");
-                return ApiResponse.ok(data, "RALPA Trajectory forecasted from Python ML engine");
-            }
-        } catch (Exception e) {
-            // Fallback if AI server is reloading
+            Map<String, Object> data = (Map<String, Object>) body.get("data");
+            return ApiResponse.ok(data, "RALPA Trajectory forecasted from Python ML engine");
+        } catch (HttpClientErrorException ex) {
+            log.warn("RALPA AI microservice rejected request for resident {}: {}", residentId, ex.getMessage());
+            throw new BadRequestException("RALPA trajectory inputs were rejected by the AI service: "
+                    + ex.getResponseBodyAsString());
+        } catch (RestClientException ex) {
+            log.error("RALPA AI microservice unreachable at {}: {}", ralpaUrl, ex.getMessage());
+            throw new AiServiceException("RALPA AI microservice is unavailable at " + ralpaUrl + ": " + ex.getMessage(), ex);
         }
-
-        Map<String, Object> fallback = new HashMap<>();
-        fallback.put("residentId", residentId);
-        fallback.put("trajectoryStatus", "STABLE");
-        fallback.put("confidenceScore", 0.89);
-        fallback.put("forecastTrend", List.of(74, 76, 75, 78, 80, 82, 85));
-        fallback.put("modelEngine", "RALPA-v1-LatentProgression");
-
-        return ApiResponse.ok(fallback, "Trajectory forecast generated successfully");
     }
 
     /**
@@ -550,5 +602,34 @@ public class AiMlService {
                 .methodology(methodology)
                 .clinicalDisclaimer(clinicalDisclaimer)
                 .build();
+    }
+
+    /**
+     * Fetches verified Phase 3 RALPA comparative evaluation results (benchmark, ablation,
+     * confusion matrices, and dataset transparency) from FastAPI without fabricating fallback data.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public ApiResponse<Map<String, Object>> getRalpaEvaluationResults() {
+        String url = aiServiceBaseUrl + "/api/ml/ralpa-evaluation";
+        try {
+            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+            Map body = response.getBody();
+            if (!response.getStatusCode().is2xxSuccessful()
+                    || body == null
+                    || !Boolean.TRUE.equals(body.get("success"))
+                    || !(body.get("data") instanceof Map)) {
+                throw new AiServiceException("RALPA evaluation endpoint returned an invalid payload");
+            }
+            Map<String, Object> data = (Map<String, Object>) body.get("data");
+            return ApiResponse.ok(data, "RALPA comparative evaluation results retrieved");
+        } catch (AiServiceException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.error("RALPA evaluation service unreachable: {}", ex.getMessage());
+            throw new AiServiceException(
+                    "RALPA comparative evaluation service is unavailable. Please ensure the AI microservice is running.",
+                    ex
+            );
+        }
     }
 }

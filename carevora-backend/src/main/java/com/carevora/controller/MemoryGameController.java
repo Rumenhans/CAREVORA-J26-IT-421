@@ -24,6 +24,12 @@ public class MemoryGameController {
 
     private final MemoryGameService memoryGameService;
     private final com.carevora.repository.ResidentRepository residentRepository;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
+    }
 
     private static final Map<String, Map<String, Object>> ACTIVE_INVITES = new ConcurrentHashMap<>();
 
@@ -32,6 +38,9 @@ public class MemoryGameController {
     public ResponseEntity<ApiResponse<MemoryGameSessionResponse>> saveGameSession(
             @Valid @RequestBody MemoryGameSessionRequest request
     ) {
+        if (accessControlService != null && request != null && request.getResidentId() != null) {
+            accessControlService.assertCanAccessResident(request.getResidentId());
+        }
         return ResponseEntity.ok(memoryGameService.saveGameSession(request));
     }
 
@@ -40,6 +49,9 @@ public class MemoryGameController {
     public ResponseEntity<ApiResponse<List<MemoryGameSessionResponse>>> getResidentGameSessions(
             @PathVariable Long residentId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(memoryGameService.getResidentGameSessions(residentId));
     }
 
@@ -48,6 +60,9 @@ public class MemoryGameController {
     public ResponseEntity<ApiResponse<MemoryGameProgressSummaryResponse>> getResidentGameProgress(
             @PathVariable Long residentId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(memoryGameService.getResidentGameProgress(residentId));
     }
 
@@ -56,6 +71,9 @@ public class MemoryGameController {
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getEldersInHome(
             @PathVariable Long elderHomeId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessElderHome(elderHomeId);
+        }
         List<Map<String, Object>> elders = residentRepository.findByElderHomeId(elderHomeId).stream()
                 .map(r -> {
                     Map<String, Object> map = new HashMap<>();
@@ -89,6 +107,9 @@ public class MemoryGameController {
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getGameInvites(
             @RequestParam(required = false) Long elderHomeId
     ) {
+        if (accessControlService != null && elderHomeId != null) {
+            accessControlService.assertCanAccessElderHome(elderHomeId);
+        }
         List<Map<String, Object>> list = ACTIVE_INVITES.values().stream()
                 .filter(inv -> {
                     if (elderHomeId == null) return true;

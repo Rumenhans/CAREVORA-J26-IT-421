@@ -60,14 +60,41 @@ public class AssessmentService {
         // Calculate questionnaire wellness as clamp(100 - avgVal * 100, 0, 100)
         double sum = request.getAnswers().stream().mapToDouble(Integer::doubleValue).sum();
         double avgVal = sum / request.getAnswers().size();
-        double score = Math.max(0.0, Math.min(100.0, 100.0 - (avgVal * 100.0)));
-        score = Math.round(score * 10.0) / 10.0;
+        double questionnaireScore = Math.max(0.0, Math.min(100.0, 100.0 - (avgVal * 100.0)));
+        questionnaireScore = Math.round(questionnaireScore * 10.0) / 10.0;
 
-        // Overall score and emotional score represent wellness (higher = better wellness)
-        double emotionalScore = score;
+        // Questionnaire self-report emotional score (higher = better wellness)
+        double emotionalScore = questionnaireScore;
 
         // Preserve independent social score; do not fabricate social measurements from questionnaire
         Double socialScore = resident.getSocialScore();
+
+        // Only use genuinely provided facial/vocal scores; never fabricate default 80.0 values
+        Double actualFacialScore = (Boolean.TRUE.equals(request.getIncludeFacialCheck()) && request.getFacialScore() != null)
+                ? Math.round(Math.max(0.0, Math.min(100.0, request.getFacialScore())) * 10.0) / 10.0
+                : null;
+        Double actualVocalScore = (Boolean.TRUE.equals(request.getIncludeVoiceCheck()) && request.getVocalScore() != null)
+                ? Math.round(Math.max(0.0, Math.min(100.0, request.getVocalScore())) * 10.0) / 10.0
+                : null;
+
+        // Unified 4-modality research fusion (Sec 3.2 weights: 0.40 Q, 0.25 S, 0.20 F, 0.15 V)
+        // Missing modalities are excluded and remaining weights are mathematically renormalized
+        double weightedSum = questionnaireScore * 0.40;
+        double totalWeight = 0.40;
+        if (socialScore != null && !socialScore.isNaN() && !socialScore.isInfinite()) {
+            double clampedSocial = Math.max(0.0, Math.min(100.0, socialScore));
+            weightedSum += clampedSocial * 0.25;
+            totalWeight += 0.25;
+        }
+        if (actualFacialScore != null) {
+            weightedSum += actualFacialScore * 0.20;
+            totalWeight += 0.20;
+        }
+        if (actualVocalScore != null) {
+            weightedSum += actualVocalScore * 0.15;
+            totalWeight += 0.15;
+        }
+        double score = Math.round(Math.max(0.0, Math.min(100.0, weightedSum / totalWeight)) * 10.0) / 10.0;
 
         WellnessStatus status = score >= 75.0 ? WellnessStatus.LOOKING_GOOD : (score >= 60.0 ? WellnessStatus.STABLE : WellnessStatus.NEEDS_ATTENTION);
         RiskLevel risk = score >= 75.0 ? RiskLevel.LOW : (score >= 60.0 ? RiskLevel.MODERATE : RiskLevel.HIGH);
@@ -76,9 +103,9 @@ public class AssessmentService {
         TrajectoryStatus trajectory;
         Double prevScore = resident.getEmotionalScore();
         if (prevScore != null) {
-            if (score - prevScore > 2.0) {
+            if (emotionalScore - prevScore > 2.0) {
                 trajectory = TrajectoryStatus.IMPROVING;
-            } else if (prevScore - score > 2.0) {
+            } else if (prevScore - emotionalScore > 2.0) {
                 trajectory = TrajectoryStatus.INCREASING_RISK;
             } else {
                 trajectory = TrajectoryStatus.STABLE;
@@ -87,7 +114,7 @@ public class AssessmentService {
             trajectory = score >= 75.0 ? TrajectoryStatus.IMPROVING : (score >= 60.0 ? TrajectoryStatus.STABLE : TrajectoryStatus.INCREASING_RISK);
         }
 
-        String encouragingMsg = score >= 75.0 
+        String encouragingMsg = score >= 75.0
                 ? "You're doing wonderfully today! Your emotional wellness is shining."
                 : "Thank you for sharing. We're here to support you with calm and comfort.";
 
@@ -100,8 +127,8 @@ public class AssessmentService {
                 .riskLevel(risk)
                 .trajectory(trajectory)
                 .encouragingMessage(encouragingMsg)
-                .facialCheckIncluded(request.getIncludeFacialCheck())
-                .voiceCheckIncluded(request.getIncludeVoiceCheck())
+                .facialCheckIncluded(actualFacialScore != null)
+                .voiceCheckIncluded(actualVocalScore != null)
                 .build();
 
         List<AssessmentAnswer> answers = new ArrayList<>();
@@ -123,21 +150,18 @@ public class AssessmentService {
         resident.setLastAssessmentDate(LocalDateTime.now());
         residentRepository.save(resident);
 
-        // Save AI-ready Contributing Factors
+        // Save AI-ready Contributing Factors (only for genuinely observed modalities)
         List<ContributingFactor> factors = new ArrayList<>();
         factors.add(ContributingFactor.builder()
                 .assessment(savedAssessment)
                 .resident(resident)
                 .title("Daily Questionnaire")
-                .score(score)
+                .score(questionnaireScore)
                 .category("Questionnaire")
                 .description("Self-reported answers to emotional wellness prompts")
                 .build());
 
-        if (Boolean.TRUE.equals(request.getIncludeFacialCheck())) {
-            double actualFacialScore = request.getFacialScore() != null 
-                    ? Math.max(0.0, Math.min(100.0, request.getFacialScore())) 
-                    : 80.0;
+        if (actualFacialScore != null) {
             String emotionLabel = request.getDominantEmotion() != null && !request.getDominantEmotion().isBlank()
                     ? request.getDominantEmotion().toUpperCase()
                     : "OBSERVED";
@@ -149,21 +173,18 @@ public class AssessmentService {
                     .assessment(savedAssessment)
                     .resident(resident)
                     .title("Facial Affect Check")
-                    .score(Math.round(actualFacialScore * 10.0) / 10.0)
+                    .score(actualFacialScore)
                     .category("Facial")
                     .description(facialDesc)
                     .build());
         }
 
-        if (Boolean.TRUE.equals(request.getIncludeVoiceCheck())) {
-            double actualVocalScore = request.getVocalScore() != null 
-                    ? Math.max(0.0, Math.min(100.0, request.getVocalScore())) 
-                    : 80.0;
+        if (actualVocalScore != null) {
             factors.add(ContributingFactor.builder()
                     .assessment(savedAssessment)
                     .resident(resident)
                     .title("Acoustic Tone Check")
-                    .score(Math.round(actualVocalScore * 10.0) / 10.0)
+                    .score(actualVocalScore)
                     .category("Voice")
                     .description("Acoustic prosody analysis from active voice recording session")
                     .build());

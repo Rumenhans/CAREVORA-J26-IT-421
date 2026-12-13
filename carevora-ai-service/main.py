@@ -4,9 +4,10 @@ import math
 from pathlib import Path
 from typing import List, Literal, Optional, Dict, Any, Union
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # LightGBM must load its OpenMP runtime before torch does; importing torch first makes the
@@ -38,6 +39,50 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def internal_service_api_key_guard(request: Request, call_next):
+    """
+    Phase 4C/4D service-to-service & consent boundary guard for /api/ml/* endpoints:
+      1. When CAREVORA_AI_API_KEY is configured, requires matching X-Carevora-Internal-Key.
+      2. For sensitive biometric/prediction endpoints (/analyze-photo, /analyze-audio*, /predict-ralpa):
+         - Explicitly rejects X-Carevora-Consent-Verified: false with HTTP 403.
+         - When CAREVORA_STRICT_CONSENT=true, requires explicit X-Carevora-Consent-Verified: true.
+    """
+    expected_key = os.environ.get("CAREVORA_AI_API_KEY", "").strip()
+    if expected_key and request.method != "OPTIONS" and request.url.path.startswith("/api/ml/"):
+        import hmac
+        provided = request.headers.get("X-Carevora-Internal-Key", "")
+        if not provided or not hmac.compare_digest(provided, expected_key):
+            return JSONResponse(
+                status_code=401,
+                content={
+                    "success": False,
+                    "detail": "Unauthorized: missing or invalid X-Carevora-Internal-Key header.",
+                },
+            )
+
+    consent_sensitive_paths = (
+        "/api/ml/analyze-photo",
+        "/api/ml/analyze-audio",
+        "/api/ml/analyze-audio-json",
+        "/api/ml/predict-ralpa",
+    )
+    if request.method == "POST" and request.url.path in consent_sensitive_paths:
+        hdr_val = request.headers.get("X-Carevora-Consent-Verified")
+        strict_mode = os.environ.get("CAREVORA_STRICT_CONSENT", "").strip().lower() == "true"
+        if hdr_val is not None and hdr_val.strip().lower() == "false":
+            return JSONResponse(
+                status_code=403,
+                content={"success": False, "detail": "Consent denied or withdrawn (X-Carevora-Consent-Verified: false)."},
+            )
+        if strict_mode and (hdr_val is None or hdr_val.strip().lower() != "true"):
+            return JSONResponse(
+                status_code=403,
+                content={"success": False, "detail": "Strict opt-in consent required: X-Carevora-Consent-Verified: true header missing."},
+            )
+    return await call_next(request)
+
 ralpa = RALPAEngine()
 cognitive_engine = CognitiveEngine()
 
@@ -59,13 +104,16 @@ except (OSError, ValueError, KeyError) as exc:
 
 class MultimodalAssessmentRequest(BaseModel):
     resident_id: int
-    questionnaire_score: float = 85.0
+    questionnaire_score: Optional[float] = None
     facial_cues: Optional[Dict[str, Any]] = None
     vocal_cues: Optional[Dict[str, Any]] = None
     social_score: Optional[float] = None
     history_scores: Optional[List[Any]] = None
     score_domain: Optional[str] = "wellness"
     raw_features: Optional[Dict[str, Any]] = None
+    current_timestamp: Optional[str] = None
+    consent_verified: Optional[bool] = None
+    consent_version: Optional[str] = None
 
 
 
@@ -421,6 +469,11 @@ def analyze_audio_json(req: VocalCuesRequest):
 
 @app.post("/api/ml/predict-ralpa")
 def predict_ralpa_progression(req: MultimodalAssessmentRequest):
+    if req.consent_verified is False:
+        raise HTTPException(
+            status_code=403,
+            detail="Consent withdrawn or denied: RALPA processing blocked.",
+        )
     # 1. Vision Emotion Inference
     face_score = None
     if req.facial_cues and isinstance(req.facial_cues, dict):
@@ -455,13 +508,17 @@ def predict_ralpa_progression(req: MultimodalAssessmentRequest):
         'social': req.social_score
     }
 
-    prediction = ralpa.predict_progression(
-        resident_id=req.resident_id,
-        current_scores=scores,
-        history_scores=req.history_scores,
-        score_domain=req.score_domain or "wellness",
-        raw_features=req.raw_features
-    )
+    try:
+        prediction = ralpa.predict_progression(
+            resident_id=req.resident_id,
+            current_scores=scores,
+            history_scores=req.history_scores,
+            score_domain=req.score_domain or "wellness",
+            raw_features=req.raw_features,
+            current_timestamp=req.current_timestamp,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     return {
         "success": True,
@@ -473,6 +530,40 @@ def predict_ralpa_progression(req: MultimodalAssessmentRequest):
             }
         }
     }
+
+
+@app.get(
+    "/api/ml/ralpa-evaluation",
+    summary="Return verified Phase 3 comparative benchmark, ablation study, confusion matrices, and dataset transparency metadata",
+    tags=["Emotional Wellness"]
+)
+def get_ralpa_evaluation():
+    eval_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "models",
+        "ralpa_evaluation_results.json",
+    )
+    if not os.path.exists(eval_path):
+        raise HTTPException(
+            status_code=503,
+            detail="RALPA comparative evaluation results file is not available. Run evaluate_ralpa_methodology.py to generate verified results.",
+        )
+    try:
+        with open(eval_path, "r", encoding="utf-8") as f:
+            report = json.load(f)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Failed to read RALPA evaluation results: {exc}",
+        ) from exc
+
+    if not isinstance(report, dict) or "comparative_benchmark" not in report:
+        raise HTTPException(
+            status_code=503,
+            detail="RALPA evaluation results file has an invalid schema.",
+        )
+
+    return {"success": True, "data": report}
 
 
 @app.post(

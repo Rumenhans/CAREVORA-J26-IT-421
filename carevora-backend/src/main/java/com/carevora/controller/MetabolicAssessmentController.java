@@ -22,9 +22,15 @@ import java.util.Map;
 public class MetabolicAssessmentController {
 
     private final MetabolicAssessmentService metabolicAssessmentService;
+    private com.carevora.security.ResidentAccessControlService accessControlService;
 
     public MetabolicAssessmentController(MetabolicAssessmentService metabolicAssessmentService) {
         this.metabolicAssessmentService = metabolicAssessmentService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAccessControlService(com.carevora.security.ResidentAccessControlService accessControlService) {
+        this.accessControlService = accessControlService;
     }
 
     @PostMapping("/api/residents/{residentId}/metabolic-assessments")
@@ -33,6 +39,9 @@ public class MetabolicAssessmentController {
             @PathVariable Long residentId,
             @Valid @RequestBody MetabolicAssessmentRequest request
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(metabolicAssessmentService.submitAssessment(residentId, request));
     }
 
@@ -41,6 +50,9 @@ public class MetabolicAssessmentController {
     public ResponseEntity<ApiResponse<List<MetabolicAssessmentResponse>>> getResidentAssessments(
             @PathVariable Long residentId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(metabolicAssessmentService.getResidentAssessments(residentId));
     }
 
@@ -54,6 +66,9 @@ public class MetabolicAssessmentController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(metabolicAssessmentService.getResidentAssessmentPage(residentId, page, size, from, to));
     }
 
@@ -64,6 +79,9 @@ public class MetabolicAssessmentController {
             @PathVariable Long assessmentId,
             @RequestParam(defaultValue = "8") int limit
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(metabolicAssessmentService.getTrend(residentId, assessmentId, limit));
     }
 
@@ -72,6 +90,9 @@ public class MetabolicAssessmentController {
     public ResponseEntity<ApiResponse<MetabolicAssessmentResponse>> getLatestAssessment(
             @PathVariable Long residentId
     ) {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
         return ResponseEntity.ok(metabolicAssessmentService.getLatestAssessment(residentId));
     }
 

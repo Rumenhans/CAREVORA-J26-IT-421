@@ -34,6 +34,7 @@ class FacialEmotionResult {
   final Map<String, double>? fiveClassBreakdown;
   final List<double>? faceBox;
   final String? errorMessage;
+  final double? affectScore;
 
   const FacialEmotionResult({
     this.status = FacialInferenceStatus.success,
@@ -50,6 +51,7 @@ class FacialEmotionResult {
     this.fiveClassBreakdown,
     this.faceBox,
     this.errorMessage,
+    this.affectScore,
   });
 
   bool get isSuccess => status == FacialInferenceStatus.success;
@@ -165,6 +167,59 @@ class FacialEmotionResult {
 }
 
 class FacialEmotionAiService {
+  /// Minimum model confidence required before facial affect contributes to wellness fusion.
+  static const double minReliableConfidence = 0.35;
+
+  /// Canonical affective wellness weights matching Python `vision_analyzer.FIVE_CLASS_WELLNESS_WEIGHTS`.
+  static const Map<String, double> fiveClassWellnessWeights = {
+    'happy': 95.0,
+    'calm': 75.0,
+    'fear': 35.0,
+    'sad': 25.0,
+    'angry': 20.0,
+  };
+
+  /// Computes a continuous 0-100 facial wellness score directly from the model's
+  /// 5-class probability distribution and confidence.
+  /// Returns `null` when inference failed, no face was detected, distribution is empty,
+  /// or confidence is below [minReliableConfidence] (0.35).
+  static double? computeFacialWellnessScore({
+    required Map<String, double>? fiveClassPercentages,
+    required double confidence,
+    bool isSuccess = true,
+  }) {
+    if (!isSuccess ||
+        fiveClassPercentages == null ||
+        fiveClassPercentages.isEmpty ||
+        confidence.isNaN ||
+        confidence.isInfinite ||
+        confidence < minReliableConfidence) {
+      return null;
+    }
+
+    final double conf = confidence.clamp(0.0, 1.0).toDouble();
+    double totalProb = 0.0;
+    double weightedSum = 0.0;
+
+    fiveClassPercentages.forEach((rawKey, val) {
+      if (val.isNaN || val.isInfinite || val <= 0.0) return;
+      final k = rawKey.toLowerCase().trim() == 'neutral'
+          ? 'calm'
+          : rawKey.toLowerCase().trim();
+      final weight = fiveClassWellnessWeights[k];
+      if (weight != null) {
+        totalProb += val;
+        weightedSum += val * weight;
+      }
+    });
+
+    if (totalProb <= 0.0) return null;
+
+    final double expectedWellness = weightedSum / totalProb;
+    final double score = (50.0 + conf * (expectedWellness - 50.0)).clamp(0.0, 100.0);
+    return double.parse(score.toStringAsFixed(1));
+  }
+
   final http.Client _client;
   final String _baseUrl;
 
@@ -355,6 +410,14 @@ class FacialEmotionAiService {
                     'calm': (probabilities[EmotionCategory.calmNeutral] ?? 0.0) * 100.0,
                   };
 
+            final double? backendAffectScore = (analysis['affect_score'] is num)
+                ? (analysis['affect_score'] as num).toDouble()
+                : computeFacialWellnessScore(
+                    fiveClassPercentages: resolvedFiveClass,
+                    confidence: conf,
+                    isSuccess: true,
+                  );
+
             return FacialEmotionResult(
               status: FacialInferenceStatus.success,
               primaryEmotion: category,
@@ -370,6 +433,7 @@ class FacialEmotionAiService {
               rawBreakdown: parsedRawBreakdown,
               fiveClassBreakdown: resolvedFiveClass,
               faceBox: parsedFaceBox,
+              affectScore: backendAffectScore,
             );
           }
         } else {
