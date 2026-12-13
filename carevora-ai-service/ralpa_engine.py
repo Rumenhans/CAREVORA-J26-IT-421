@@ -611,6 +611,7 @@ class RALPAEngine:
         score_domain: str = "wellness",
         raw_features: Optional[dict] = None,
         current_timestamp: Optional[str] = None,
+        intervention_history: Optional[list] = None,
     ) -> dict:
         """
         Executes the full emotional wellness workflow:
@@ -732,7 +733,13 @@ class RALPAEngine:
                 "contributing_factors": self._calculate_contributing_factors(
                     q_score, facial_score, vocal_score, social_score, 0.0, modality_availability, effective_weights
                 ),
-                "recommendations": self._generate_recommendations(current_risk_score, "BASELINE_ESTABLISHING"),
+                "recommendations": self._generate_recommendations(
+                    current_risk_score,
+                    "BASELINE_ESTABLISHING",
+                    current_scores=current_scores,
+                    raw_features=raw_features,
+                    intervention_history=intervention_history,
+                ),
                 "model_metadata": {
                     "algorithm": "RALPA (Resident-Adaptive Longitudinal Prediction Algorithm)",
                     "high_risk_model_file": os.path.basename(self.high_risk_model_path) if self.high_risk_model_path else None,
@@ -954,7 +961,13 @@ class RALPAEngine:
             "contributing_factors": self._calculate_contributing_factors(
                 q_score, facial_score, vocal_score, social_score, deviation, modality_availability, effective_weights
             ),
-            "recommendations": self._generate_recommendations(current_risk_score, trajectory),
+            "recommendations": self._generate_recommendations(
+                current_risk_score,
+                trajectory,
+                current_scores=current_scores,
+                raw_features=raw_features,
+                intervention_history=intervention_history,
+            ),
             "model_metadata": {
                 "algorithm": "RALPA (Resident-Adaptive Longitudinal Prediction Algorithm)",
                 "high_risk_model_file": os.path.basename(self.high_risk_model_path) if self.high_risk_model_path else None,
@@ -1066,38 +1079,176 @@ class RALPAEngine:
             },
         ]
 
-    def _generate_recommendations(self, risk_score: float, trajectory: str) -> list:
+    def _generate_recommendations(
+        self,
+        risk_score: float,
+        trajectory: str,
+        current_scores: Optional[dict] = None,
+        raw_features: Optional[dict] = None,
+        intervention_history: Optional[list] = None,
+    ) -> list:
         """
-        Personalized non-diagnostic activity recommendations grounded in
-        Section 1.2.1 (Sri Lankan elderly coping mechanisms; Wijesiri et al., 2019) and Section 4.1.
+        Domain-Adaptive Closed-Loop Intervention Recommender (CAREVORA-ADAPT-REC-V1).
+        Ranks culturally grounded non-pharmacological interventions (Wijesiri et al., 2019; Sec 1.2.1 & 4.1)
+        by combining multimodal deficits, Social Audit domain gaps, physical mobility constraints,
+        and historical post-intervention outcome deltas.
         """
+        scores = current_scores or {}
+        rf = raw_features or {}
+        q_score = self._parse_optional_float(scores.get("questionnaire"))
+        s_score = self._parse_optional_float(scores.get("social"))
+        f_score = self._parse_optional_float(scores.get("facial"))
+        v_score = self._parse_optional_float(scores.get("vocal"))
+
+        mobility_barrier = bool(rf.get("health_mobility_barriers", False))
+        family_contacts = self._parse_optional_float(rf.get("family_contacts_per_week"), min_val=0.0, max_val=50.0)
+        social_interactions = self._parse_optional_float(rf.get("social_interactions_per_week"), min_val=0.0, max_val=50.0)
+        act_score_0_10 = self._parse_optional_float(rf.get("activity_participation_score_0_10"), min_val=0.0, max_val=10.0)
+        alone_ctx = str(rf.get("alone_time_context", "")).upper()
+
+        low_q = (q_score is not None and q_score < 65.0) or bool(rf.get("q4_loneliness", False))
+        low_peer = (social_interactions is not None and social_interactions <= 3.0) or (s_score is not None and s_score < 65.0) or bool(rf.get("q4_loneliness", False))
+        low_family = (family_contacts is not None and family_contacts < 2.0) or bool(rf.get("q6_family_lack", False))
+        involuntary_isolation = (alone_ctx == "INVOLUNTARY_ISOLATION") or bool(rf.get("q5_room_isolation", False))
+        low_group_activity = (act_score_0_10 is not None and act_score_0_10 < 5.0) or bool(rf.get("q5_room_isolation", False))
+        wants_buddy = bool(rf.get("q8_wants_buddy", False))
+        low_facial = f_score is not None and f_score < 60.0
+        high_vocal_stress = v_score is not None and v_score < 60.0
         is_elevated = (risk_score >= 60.0) or (trajectory == "DETERIORATING")
-        return [
+
+        # Aggregate historical closed-loop outcomes & engagement per activity_type
+        outcome_deltas_by_type: Dict[str, List[float]] = {}
+        engagement_counts: Dict[str, int] = {}
+        if intervention_history and isinstance(intervention_history, list):
+            for entry in intervention_history:
+                if not isinstance(entry, dict):
+                    continue
+                act_type = str(entry.get("activity_type") or entry.get("category") or "").strip().lower()
+                if not act_type:
+                    continue
+                if str(entry.get("status", "")).upper() == "COMPLETED":
+                    engagement_counts[act_type] = engagement_counts.get(act_type, 0) + 1
+                delta_val = entry.get("outcome_delta")
+                if delta_val is not None:
+                    try:
+                        dv = float(delta_val)
+                        if not (np.isnan(dv) or np.isinf(dv)):
+                            outcome_deltas_by_type.setdefault(act_type, []).append(dv)
+                    except (ValueError, TypeError):
+                        pass
+
+        def _closed_loop_boost(act_key: str) -> tuple[float, Optional[float]]:
+            deltas = outcome_deltas_by_type.get(act_key, [])
+            mean_delta = round(float(np.mean(deltas)), 2) if deltas else None
+            boost = 0.0
+            if mean_delta is not None:
+                if mean_delta >= 5.0:
+                    boost += 0.16
+                elif mean_delta > 0.0:
+                    boost += 0.08
+                elif mean_delta <= -4.0:
+                    boost -= 0.15
+            # Slight novelty bonus if untested and other deficits exist
+            if engagement_counts.get(act_key, 0) >= 3 and (mean_delta is None or mean_delta < 1.0):
+                boost -= 0.06
+            return boost, mean_delta
+
+        catalog = [
+            {
+                "category": "Social Interaction",
+                "title": "Facilitated Peer Carrom & Tea Pairing",
+                "description": "Caregiver-assisted small-group tea gathering or carrom match with compatible companions.",
+                "activity_type": "games",
+                "requires_mobility": False,
+                "matched_domains": [d for d, flag in [("PEER_INTERACTION", low_peer), ("SOLITUDE_CONTEXT", involuntary_isolation), ("BUDDY_READINESS", wants_buddy)] if flag],
+                "base_util": 0.34 + (0.30 if low_peer else 0.0) + (0.16 if involuntary_isolation else 0.0) + (0.14 if wants_buddy else 0.0),
+                "base_rationale": "Addresses peer isolation & involuntary solitude via low-pressure social connection.",
+            },
+            {
+                "category": "Family Connection",
+                "title": "Assisted Family Video & Phone Check-In",
+                "description": "Schedule a 15-minute caregiver-supported video or telephone call with family or close relatives.",
+                "activity_type": "family",
+                "requires_mobility": False,
+                "matched_domains": [d for d, flag in [("EXTERNAL_CONTACT", low_family), ("LONELINESS", low_q)] if flag],
+                "base_util": 0.25 + (0.45 if low_family else 0.0) + (0.10 if low_q else 0.0),
+                "base_rationale": "Targets external family contact deficits identified in weekly social audit.",
+            },
             {
                 "category": "Music Therapy",
                 "title": "Soothing Classical & Traditional Chants",
-                "rationale": "Acoustic rhythm stabilization supports positive affect and reduces vocal agitation.",
-                "priority": "High" if is_elevated else "Recommended",
-            },
-            {
-                "category": "Reading & Literature",
-                "title": "Illustrated Historical Narratives",
-                "rationale": "Provides comfortable personal engagement and prompts conversational recall.",
-                "priority": "Medium",
+                "description": "Guided listening session featuring soothing Sinhala classics and calm acoustic rhythms.",
+                "activity_type": "music",
+                "requires_mobility": False,
+                "matched_domains": [d for d, flag in [("VOCAL_PROSODY", high_vocal_stress), ("FACIAL_AFFECT", low_facial), ("MOBILITY_SAFE", mobility_barrier)] if flag],
+                "base_util": 0.31 + (0.28 if high_vocal_stress else 0.0) + (0.18 if low_facial else 0.0) + (0.14 if mobility_barrier else 0.0) + (0.08 if low_q else 0.0),
+                "base_rationale": "Stabilizes vocal agitation and low affect; accessible regardless of physical mobility limits.",
             },
             {
                 "category": "Religious / Cultural",
-                "title": "Spiritual Reflection & Chanting",
-                "rationale": "Grounded in Sri Lankan care home coping mechanisms (Wijesiri et al., 2019).",
-                "priority": "Essential" if is_elevated else "Recommended",
+                "title": "Spiritual Reflection & Mindfulness Chanting",
+                "description": "Culturally grounded morning/evening reflection or pirith/hymn listening circle.",
+                "activity_type": "cultural",
+                "requires_mobility": False,
+                "matched_domains": [d for d, flag in [("CULTURAL_COPING", is_elevated or low_q), ("MOBILITY_SAFE", mobility_barrier)] if flag],
+                "base_util": 0.29 + (0.22 if is_elevated else 0.0) + (0.12 if low_q else 0.0) + (0.10 if mobility_barrier else 0.0),
+                "base_rationale": "Grounded in Sri Lankan elderly care coping mechanisms (Wijesiri et al., 2019).",
             },
             {
-                "category": "Social Interaction",
-                "title": "Peer Carrom & Tea Time Connection",
-                "rationale": "Facilitated small-group engagement to rebuild voluntary interaction rhythm.",
-                "priority": "High" if is_elevated else "Recommended",
+                "category": "Reading & Literature",
+                "title": "Illustrated Historical Narratives & Story Circle",
+                "description": "Comfortable seated reading or reminiscence storytelling session to spark conversational recall.",
+                "activity_type": "reading",
+                "requires_mobility": False,
+                "matched_domains": [d for d, flag in [("GROUP_ACTIVITY", low_group_activity), ("MOBILITY_SAFE", mobility_barrier)] if flag],
+                "base_util": 0.27 + (0.20 if low_group_activity else 0.0) + (0.15 if mobility_barrier else 0.0),
+                "base_rationale": "Provides seated cognitive-social engagement without physical strain.",
+            },
+            {
+                "category": "Group Activity",
+                "title": "Courtyard Mobility & Creative Circle",
+                "description": "Light group garden walk and interactive creative studio activity.",
+                "activity_type": "creative",
+                "requires_mobility": True,
+                "matched_domains": [d for d, flag in [("GROUP_ACTIVITY", low_group_activity and not mobility_barrier)] if flag],
+                "base_util": 0.30 + (0.26 if (low_group_activity and not mobility_barrier) else 0.0) - (0.35 if mobility_barrier else 0.0),
+                "base_rationale": (
+                    "Down-ranked automatically due to reported health/mobility barriers to prevent unsafe assignment."
+                    if mobility_barrier
+                    else "Encourages out-of-room group attendance and gentle physical activation."
+                ),
             },
         ]
+
+        ranked = []
+        for item in catalog:
+            act_key = item["activity_type"]
+            cl_boost, mean_delta = _closed_loop_boost(act_key)
+            final_util = round(float(np.clip(item["base_util"] + cl_boost, 0.0, 1.0)), 3)
+            domains = item["matched_domains"] or (["MAINTENANCE_WELLNESS"] if not is_elevated else ["ELEVATED_RISK_SUPPORT"])
+            if is_elevated or final_util >= 0.72:
+                priority = "High" if item["category"] != "Religious / Cultural" else "Essential"
+            elif final_util >= 0.50:
+                priority = "Recommended"
+            else:
+                priority = "Medium"
+
+            delta_note = f" | Observed pre-post delta: {mean_delta:+.1f} pts." if mean_delta is not None else ""
+            ranked.append({
+                "category": item["category"],
+                "title": item["title"],
+                "description": item["description"],
+                "rationale": f"{item['base_rationale']} [Matched: {', '.join(domains)}]{delta_note}",
+                "priority": priority,
+                "adaptive_score": final_util,
+                "linked_activity_type": act_key,
+                "matched_domains": domains,
+                "observed_pre_post_delta": mean_delta,
+                "methodology": "CAREVORA-ADAPT-REC-V1",
+            })
+
+        ranked.sort(key=lambda x: x["adaptive_score"], reverse=True)
+        return ranked[:4]
 
 
 if __name__ == "__main__":

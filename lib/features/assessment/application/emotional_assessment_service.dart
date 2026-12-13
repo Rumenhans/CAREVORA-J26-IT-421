@@ -318,6 +318,16 @@ class EmotionalAssessmentService {
     double? vocalScore,
     String? dominantEmotion,
     double? facialConfidence,
+    Map<String, double>? facialProbabilities,
+    String? facialMissingReason,
+    double? vocalPositiveScore,
+    double? vocalStressScore,
+    double? speechRateWordsPerSec,
+    double? responseLatencySec,
+    String? vocalMissingReason,
+    String questionnaireVersion = 'UCLA-CAREVORA-Q10-V1',
+    String languageCode = 'en',
+    String? assessedAtUtc,
     Map<int, String>? negativeReasons,
     String? token,
   }) async {
@@ -340,6 +350,16 @@ class EmotionalAssessmentService {
       'vocalScore': ?vocalScore,
       'dominantEmotion': ?dominantEmotion,
       'facialConfidence': ?facialConfidence,
+      'facialProbabilities': ?facialProbabilities,
+      'facialMissingReason': ?facialMissingReason,
+      'vocalPositiveScore': ?vocalPositiveScore,
+      'vocalStressScore': ?vocalStressScore,
+      'speechRateWordsPerSec': ?speechRateWordsPerSec,
+      'responseLatencySec': ?responseLatencySec,
+      'vocalMissingReason': ?vocalMissingReason,
+      'questionnaireVersion': questionnaireVersion,
+      'languageCode': languageCode,
+      'assessedAtUtc': assessedAtUtc ?? DateTime.now().toUtc().toIso8601String(),
     };
 
     final http.Response res;
@@ -1114,6 +1134,138 @@ class EmotionalAssessmentService {
       return false;
     } catch (_) {
       return false;
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Fetches chronological consent audit history via GET /api/residents/{residentId}/consents.
+  static Future<List<Map<String, dynamic>>> fetchConsentHistory({
+    required int residentId,
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/consents');
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map && decoded['data'] is List) {
+          return (decoded['data'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+      }
+      return [];
+    } catch (_) {
+      return [];
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Records an external clinician scale score (UCLA-3 or GDS-15) for non-circular ground-truth validation.
+  static Future<Map<String, dynamic>?> recordClinicianReference({
+    required int residentId,
+    int? ucla3Score,
+    int? gds15Score,
+    int? linkedAssessmentId,
+    String? clinicalNotes,
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/clinical-references');
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final body = <String, dynamic>{
+      if (ucla3Score != null) 'ucla3Score': ucla3Score,
+      if (gds15Score != null) 'gds15Score': gds15Score,
+      if (linkedAssessmentId != null) 'linkedAssessmentId': linkedAssessmentId,
+      if (clinicalNotes != null && clinicalNotes.trim().isNotEmpty) 'clinicalNotes': clinicalNotes.trim(),
+      'assessedAtUtc': DateTime.now().toUtc().toIso8601String(),
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient
+          .post(uri, headers: headers, body: jsonEncode(body))
+          .timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(res.body);
+      if (res.statusCode == 200 && decoded is Map && decoded['data'] is Map) {
+        return Map<String, dynamic>.from(decoded['data'] as Map);
+      }
+      if (decoded is Map && decoded['message'] != null) {
+        throw EmotionalAssessmentException(decoded['message'].toString(), statusCode: res.statusCode);
+      }
+      return null;
+    } catch (e) {
+      if (e is EmotionalAssessmentException) rethrow;
+      throw EmotionalAssessmentException('Failed to save clinical reference: $e');
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Fetches clinician reference records (UCLA-3 / GDS-15) for a resident.
+  static Future<List<Map<String, dynamic>>> fetchClinicianReferences({
+    required int residentId,
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/clinical-references');
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body);
+        if (decoded is Map && decoded['data'] is List) {
+          return (decoded['data'] as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+      }
+      return [];
+    } catch (_) {
+      return [];
+    } finally {
+      if (ownsClient) httpClient.close();
+    }
+  }
+
+  /// Exports pseudonymized longitudinal dataset (carevora_real_longitudinal_v1) when RESEARCH_EXPORT consent is active.
+  static Future<Map<String, dynamic>> exportDeidentifiedResearchDataset({
+    required int residentId,
+    String? token,
+    http.Client? client,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/research-export');
+    final headers = <String, String>{
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    final httpClient = client ?? http.Client();
+    final bool ownsClient = client == null;
+    try {
+      final res = await httpClient.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(res.body);
+      if (res.statusCode == 200 && decoded is Map && decoded['data'] is Map) {
+        return Map<String, dynamic>.from(decoded['data'] as Map);
+      }
+      final msg = decoded is Map ? (decoded['message']?.toString() ?? 'Export denied') : 'Export failed';
+      throw EmotionalAssessmentException(msg, statusCode: res.statusCode);
+    } catch (e) {
+      if (e is EmotionalAssessmentException) rethrow;
+      throw EmotionalAssessmentException('Research export failed: $e');
     } finally {
       if (ownsClient) httpClient.close();
     }

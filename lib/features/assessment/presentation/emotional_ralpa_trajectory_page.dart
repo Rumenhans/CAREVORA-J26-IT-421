@@ -11,6 +11,7 @@ import '../../../../core/responsive/responsive_builder.dart';
 import '../../auth/application/auth_controller.dart';
 import '../application/emotional_assessment_service.dart';
 import '../application/social_audit_service.dart';
+import 'widgets/consent_clinical_governance_dialog.dart';
 
 class ResidentRalpaProfile {
   final String id;
@@ -445,6 +446,32 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
                         ],
                       ),
                     ),
+                    if (_ralpaErrorMessage!.toLowerCase().contains('consent') ||
+                        _ralpaErrorMessage!.contains('403'))
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            final rid = int.tryParse(resident.id);
+                            if (rid == null) return;
+                            showDialog(
+                              context: context,
+                              builder: (_) => ConsentClinicalGovernanceDialog(
+                                residentId: rid,
+                                residentName: resident.name,
+                                token: ref.read(authProvider).state.token,
+                                onConsentChanged: () => _fetchLiveResidentData(resident),
+                              ),
+                            );
+                          },
+                          icon: const Icon(LucideIcons.shieldCheck, size: 13),
+                          label: const Text('Manage Consent', style: TextStyle(fontSize: 11.5)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
                     OutlinedButton.icon(
                       onPressed: _isLoading ? null : () => _fetchLiveResidentData(resident),
                       icon: const Icon(LucideIcons.refreshCw, size: 13),
@@ -567,6 +594,32 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
                   child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
                 ),
               ),
+            OutlinedButton.icon(
+              onPressed: () {
+                final sel = _selectedResident;
+                if (sel == null) return;
+                final rid = int.tryParse(sel.id);
+                if (rid == null) return;
+                showDialog(
+                  context: context,
+                  builder: (_) => ConsentClinicalGovernanceDialog(
+                    residentId: rid,
+                    residentName: sel.name,
+                    token: ref.read(authProvider).state.token,
+                    onConsentChanged: () => _fetchLiveResidentData(sel),
+                  ),
+                );
+              },
+              icon: const Icon(LucideIcons.shieldCheck, size: 13),
+              label: const Text('Consent & UCLA-3 / GDS-15', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.lilac),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+            const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () {
                 if (_selectedResident != null) {
@@ -1582,7 +1635,7 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     );
   }
 
-  // --- 4. CLINICAL CARE PROTOCOLS & CLOSED-LOOP REASSESSMENT ---
+  // --- 4. DOMAIN-ADAPTIVE CLOSED-LOOP CARE INTERVENTIONS ---
   Widget _buildClinicalInterventionsCard(bool isHighRisk) {
     List<Map<String, String>> realRecs = [];
 
@@ -1590,9 +1643,22 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     if (mlRecs is List && mlRecs.isNotEmpty) {
       for (final r in mlRecs) {
         if (r is Map) {
+          final rawDesc = r['description']?.toString() ?? r['reason']?.toString() ?? '';
+          final rawRat = r['rationale']?.toString() ?? '';
+          final util = r['adaptive_score'] is num ? (r['adaptive_score'] as num).toStringAsFixed(2) : null;
+          final delta = r['observed_pre_post_delta'] is num ? (r['observed_pre_post_delta'] as num).toStringAsFixed(1) : null;
+          final metaParts = <String>[
+            if (util != null) 'Utility: $util',
+            if (delta != null) 'Prior Outcome: ${double.parse(delta) >= 0 ? '+' : ''}$delta pts',
+          ];
+          final fullDesc = [
+            if (rawDesc.isNotEmpty) rawDesc,
+            if (rawRat.isNotEmpty && rawRat != rawDesc) rawRat,
+            if (metaParts.isNotEmpty) '[${metaParts.join(' • ')}]',
+          ].join(' ');
           realRecs.add({
             'title': r['title']?.toString() ?? 'Supportive Care Intervention',
-            'description': r['description']?.toString() ?? r['reason']?.toString() ?? 'Recommended protocol based on affective trajectory.',
+            'description': fullDesc.isNotEmpty ? fullDesc : 'Domain-adaptive protocol from CAREVORA-ADAPT-REC-V1.',
             'priority': r['priority']?.toString() ?? (isHighRisk ? 'High Priority' : 'Standard'),
           });
         }
@@ -1604,9 +1670,13 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
       if (recs != null && recs.isNotEmpty) {
         for (final r in recs) {
           if (r is Map) {
+            final title = r['title']?.toString() ?? 'Social Connection Intervention';
+            if (title.toLowerCase().contains('afternoon garden walk')) continue;
+            final action = r['suggestedAction']?.toString() ?? '';
+            final rationale = r['rationale']?.toString() ?? r['reason']?.toString() ?? '';
             realRecs.add({
-              'title': r['title']?.toString() ?? 'Social Connection Intervention',
-              'description': r['reason']?.toString() ?? r['suggestedAction']?.toString() ?? 'Care protocol to support emotional wellness.',
+              'title': title,
+              'description': [if (action.isNotEmpty) action, if (rationale.isNotEmpty) rationale].join(' — '),
               'priority': r['priority']?.toString() ?? 'Recommended',
             });
           }
@@ -1617,14 +1687,9 @@ class _EmotionalRalpaTrajectoryPageState extends ConsumerState<EmotionalRalpaTra
     if (realRecs.isEmpty) {
       realRecs = [
         {
-          'title': 'Afternoon Garden & Daylight Stroll',
-          'description': 'Exposure to natural sunlight and walking garden path supports circadian wellness and offsets evening loneliness surge.',
-          'priority': isHighRisk ? 'High Priority' : 'Standard',
-        },
-        {
-          'title': 'Parlor Herbal Tea Connection (3:30 PM)',
-          'description': 'Facilitated small-group peer table matching with active conversational partner to rebuild regular social interaction frequency.',
-          'priority': 'Recommended',
+          'title': 'Awaiting Live Multimodal Assessment Data',
+          'description': 'Submit a complete questionnaire or social audit (with active consent) to compute domain-adaptive recommendations and track pre-vs-post intervention outcomes.',
+          'priority': 'Info',
         },
       ];
     }

@@ -10,4 +10,5 @@ import java.util.List;
 public interface RecommendationRepository extends JpaRepository<Recommendation, Long> {
     List<Recommendation> findByResidentIdAndActiveTrue(Long residentId);
     List<Recommendation> findByResidentIdOrderByCreatedAtDesc(Long residentId);
+    List<Recommendation> findByResidentIdAndAssessmentIdOrderByAdaptiveScoreDesc(Long residentId, Long assessmentId);
 }

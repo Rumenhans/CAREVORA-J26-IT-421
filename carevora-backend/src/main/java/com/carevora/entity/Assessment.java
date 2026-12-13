@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +61,53 @@ public class Assessment {
     @Builder.Default
     private Boolean voiceCheckIncluded = false;
 
+    @Column(name = "facial_score")
+    private Double facialScore;
+
+    @Column(name = "facial_confidence")
+    private Double facialConfidence;
+
+    @Column(name = "dominant_emotion", length = 40)
+    private String dominantEmotion;
+
+    @Column(name = "facial_probabilities_json", length = 600)
+    private String facialProbabilitiesJson;
+
+    @Column(name = "facial_missing_reason", length = 40)
+    private String facialMissingReason;
+
+    @Column(name = "vocal_score")
+    private Double vocalScore;
+
+    @Column(name = "vocal_positive_score")
+    private Double vocalPositiveScore;
+
+    @Column(name = "vocal_stress_score")
+    private Double vocalStressScore;
+
+    @Column(name = "speech_rate_words_per_sec")
+    private Double speechRateWordsPerSec;
+
+    @Column(name = "response_latency_sec")
+    private Double responseLatencySec;
+
+    @Column(name = "vocal_missing_reason", length = 40)
+    private String vocalMissingReason;
+
+    @Column(name = "social_audit_lag_days")
+    private Double socialAuditLagDays;
+
+    @Column(name = "questionnaire_version", length = 60)
+    @Builder.Default
+    private String questionnaireVersion = "UCLA-CAREVORA-Q10-V1";
+
+    @Column(name = "language_code", length = 12)
+    @Builder.Default
+    private String languageCode = "en";
+
+    @Column(name = "assessed_at_utc")
+    private Instant assessedAtUtc;
+
     @OneToMany(mappedBy = "assessment", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<AssessmentAnswer> answers = new ArrayList<>();
@@ -67,4 +115,11 @@ public class Assessment {
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreateUtc() {
+        if (this.assessedAtUtc == null) {
+            this.assessedAtUtc = Instant.now();
+        }
+    }
 }

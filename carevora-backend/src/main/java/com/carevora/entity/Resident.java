@@ -74,6 +74,9 @@ public class Resident {
     @Column(name = "cognitive_score")
     private Double cognitiveScore;
 
+    @Column(name = "research_subject_id", length = 64)
+    private String researchSubjectId;
+
     @Column(name = "last_assessment_date")
     private LocalDateTime lastAssessmentDate;
 

@@ -7794,6 +7794,24 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         }
       }
 
+      Map<String, double>? facialProbMap;
+      if (hasFacialActivity && effectiveAgg != null && effectiveAgg.hasSufficientInferences) {
+        facialProbMap = {
+          'happy': double.parse(effectiveAgg.happyProb.toStringAsFixed(4)),
+          'calm': double.parse(effectiveAgg.calmProb.toStringAsFixed(4)),
+          'sad': double.parse(effectiveAgg.sadProb.toStringAsFixed(4)),
+          'angry': double.parse(effectiveAgg.angryProb.toStringAsFixed(4)),
+          'fear': double.parse(effectiveAgg.fearProb.toStringAsFixed(4)),
+        };
+      }
+      double? measuredSpeechRate;
+      if (hasVoiceSession && _spokenText.trim().isNotEmpty && _recordSeconds > 0) {
+        final wordCount = _spokenText.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+        if (wordCount > 0) {
+          measuredSpeechRate = double.parse((wordCount / _recordSeconds).clamp(0.2, 6.0).toStringAsFixed(2));
+        }
+      }
+
       final result = await EmotionalAssessmentService.submitAssessment(
         residentId: residentId,
         answers: answersPayload,
@@ -7805,6 +7823,15 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
             ? (effectiveAgg?.dominantEmotion ?? singleFrame?.fiveClassKey.toUpperCase())
             : null,
         facialConfidence: hasFacialActivity ? facialConf : null,
+        facialProbabilities: facialProbMap,
+        facialMissingReason: hasFacialActivity ? 'NONE' : 'NOT_INCLUDED',
+        vocalPositiveScore: hasVoiceSession ? double.parse((voiceScore / 100.0).clamp(0.0, 1.0).toStringAsFixed(3)) : null,
+        vocalStressScore: hasVoiceSession ? double.parse(((100.0 - voiceScore) / 100.0).clamp(0.0, 1.0).toStringAsFixed(3)) : null,
+        speechRateWordsPerSec: measuredSpeechRate,
+        vocalMissingReason: hasVoiceSession ? 'NONE' : 'NOT_INCLUDED',
+        questionnaireVersion: 'UCLA-CAREVORA-Q10-V1',
+        languageCode: isSiNow ? 'si' : 'en',
+        assessedAtUtc: DateTime.now().toUtc().toIso8601String(),
         negativeReasons: Map<int, String>.from(_elderNegativeReasons),
         token: token,
       );

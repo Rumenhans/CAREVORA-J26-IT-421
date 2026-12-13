@@ -6,6 +6,8 @@ import com.carevora.dto.cognitive.CognitiveAssessmentResponse;
 import com.carevora.entity.Assessment;
 import com.carevora.entity.CognitiveAssessment;
 import com.carevora.entity.ContributingFactor;
+import com.carevora.entity.ElderDailyActivity;
+import com.carevora.entity.Recommendation;
 import com.carevora.entity.Resident;
 import com.carevora.entity.SocialAudit;
 import com.carevora.exception.AiServiceException;
@@ -13,6 +15,8 @@ import com.carevora.exception.BadRequestException;
 import com.carevora.repository.AssessmentRepository;
 import com.carevora.repository.CognitiveAssessmentRepository;
 import com.carevora.repository.ContributingFactorRepository;
+import com.carevora.repository.ElderDailyActivityRepository;
+import com.carevora.repository.RecommendationRepository;
 import com.carevora.repository.ResidentRepository;
 import com.carevora.repository.SocialAuditRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,10 +55,22 @@ public class AiMlService {
     private ContributingFactorRepository contributingFactorRepository;
     private final ObjectMapper objectMapper;
     private final String aiServiceBaseUrl;
+    private RecommendationRepository recommendationRepository;
+    private ElderDailyActivityRepository elderDailyActivityRepository;
 
     @Autowired(required = false)
     public void setContributingFactorRepository(ContributingFactorRepository contributingFactorRepository) {
         this.contributingFactorRepository = contributingFactorRepository;
+    }
+
+    @Autowired(required = false)
+    public void setRecommendationRepository(RecommendationRepository recommendationRepository) {
+        this.recommendationRepository = recommendationRepository;
+    }
+
+    @Autowired(required = false)
+    public void setElderDailyActivityRepository(ElderDailyActivityRepository elderDailyActivityRepository) {
+        this.elderDailyActivityRepository = elderDailyActivityRepository;
     }
 
     @Autowired
@@ -119,6 +135,12 @@ public class AiMlService {
         if (audit.getActivitiesAvailable() != null && audit.getActivitiesAvailable() > 0 && audit.getActivitiesAttended() != null) {
             double actRatio = ((double) audit.getActivitiesAttended() / audit.getActivitiesAvailable()) * 10.0;
             target.put("activity_participation_score_0_10", Math.min(10.0, Math.max(0.0, actRatio)));
+        }
+        if (audit.getHealthMobilityBarriers() != null) {
+            target.put("health_mobility_barriers", audit.getHealthMobilityBarriers());
+        }
+        if (audit.getAloneTimeContext() != null) {
+            target.put("alone_time_context", audit.getAloneTimeContext().name());
         }
     }
 
@@ -201,27 +223,53 @@ public class AiMlService {
                 Double sessionS = a.getSocialScore() != null
                         ? a.getSocialScore()
                         : (causalAudit != null ? causalAudit.getSocialScore() : null);
-                Double sessionF = null;
-                Double sessionV = null;
+                Double sessionF = a.getFacialScore();
+                Double sessionV = a.getVocalScore();
 
                 List<ContributingFactor> sessionFactors = factorsByAssessment.getOrDefault(a.getId(), Collections.emptyList());
                 for (ContributingFactor cf : sessionFactors) {
                     String cat = cf.getCategory() != null ? cf.getCategory().trim().toLowerCase() : "";
                     if ("questionnaire".equals(cat) && cf.getScore() != null) {
                         sessionQ = cf.getScore();
-                    } else if ("facial".equals(cat) && cf.getScore() != null) {
+                    } else if ("facial".equals(cat) && sessionF == null && cf.getScore() != null) {
                         sessionF = cf.getScore();
-                    } else if (("voice".equals(cat) || "vocal".equals(cat)) && cf.getScore() != null) {
+                    } else if (("voice".equals(cat) || "vocal".equals(cat)) && sessionV == null && cf.getScore() != null) {
                         sessionV = cf.getScore();
                     } else if ("social".equals(cat) && sessionS == null && cf.getScore() != null) {
                         sessionS = cf.getScore();
                     }
                 }
 
-                // Only attach facial/vocal to current request if observed in the latest assessment
+                // Only attach facial/vocal/raw telemetry to current request if observed in the latest assessment
                 if (isLatestAssessment) {
                     latestFacialScore = sessionF;
                     latestVocalScore = sessionV;
+                    if (a.getSpeechRateWordsPerSec() != null) {
+                        rawFeatures.put("speech_rate_words_per_sec", a.getSpeechRateWordsPerSec());
+                    }
+                    if (a.getResponseLatencySec() != null) {
+                        rawFeatures.put("response_latency_sec", a.getResponseLatencySec());
+                    }
+                    if (a.getVocalPositiveScore() != null) {
+                        rawFeatures.put("vocal_positive_score", a.getVocalPositiveScore());
+                    }
+                    if (a.getVocalStressScore() != null) {
+                        rawFeatures.put("vocal_stress_score", a.getVocalStressScore());
+                    }
+                    if (a.getFacialProbabilitiesJson() != null && !a.getFacialProbabilitiesJson().isBlank()) {
+                        try {
+                            Map<String, Double> probs = objectMapper.readValue(a.getFacialProbabilitiesJson(), new TypeReference<>() {});
+                            if (probs.containsKey("happy")) rawFeatures.put("facial_happy_prob", probs.get("happy"));
+                            if (probs.containsKey("sad")) rawFeatures.put("facial_sad_prob", probs.get("sad"));
+                            if (probs.containsKey("neutral")) rawFeatures.put("facial_neutral_prob", probs.get("neutral"));
+                        } catch (Exception ignored) {}
+                    }
+                    if (a.getAnswers() != null && a.getAnswers().size() >= 10) {
+                        rawFeatures.put("q4_loneliness", Integer.valueOf(1).equals(a.getAnswers().get(3).getSelectedIndex()));
+                        rawFeatures.put("q5_room_isolation", Integer.valueOf(1).equals(a.getAnswers().get(4).getSelectedIndex()));
+                        rawFeatures.put("q6_family_lack", Integer.valueOf(1).equals(a.getAnswers().get(5).getSelectedIndex()));
+                        rawFeatures.put("q8_wants_buddy", Integer.valueOf(0).equals(a.getAnswers().get(7).getSelectedIndex()));
+                    }
                 }
 
                 // Compute fused multimodal score over recorded modalities using Sec 3.2 weights (0.40 Q, 0.25 S, 0.20 F, 0.15 V)
@@ -256,6 +304,8 @@ public class AiMlService {
                     if (sessionS != null) sessionPoint.put("social", sessionS);
                     if (sessionF != null) sessionPoint.put("facial", sessionF);
                     if (sessionV != null) sessionPoint.put("vocal", sessionV);
+                    if (a.getSpeechRateWordsPerSec() != null) sessionPoint.put("speech_rate_words_per_sec", a.getSpeechRateWordsPerSec());
+                    if (a.getResponseLatencySec() != null) sessionPoint.put("response_latency_sec", a.getResponseLatencySec());
                     if (causalAudit != null) {
                         populateSocialAuditFeatures(causalAudit, sessionPoint);
                     }
@@ -295,6 +345,37 @@ public class AiMlService {
         }
         if (!rawFeatures.isEmpty()) {
             req.put("raw_features", rawFeatures);
+        }
+        List<Map<String, Object>> interventionHistory = new ArrayList<>();
+        if (recommendationRepository != null) {
+            List<Recommendation> priorRecs = recommendationRepository.findByResidentIdOrderByCreatedAtDesc(residentId);
+            if (priorRecs != null) {
+                for (Recommendation r : priorRecs) {
+                    Map<String, Object> item = new HashMap<>();
+                    if (r.getLinkedActivityType() != null) item.put("activity_type", r.getLinkedActivityType());
+                    if (r.getCategory() != null) item.put("category", r.getCategory());
+                    if (r.getStatus() != null) item.put("status", r.getStatus());
+                    if (r.getOutcomeDelta() != null) item.put("outcome_delta", r.getOutcomeDelta());
+                    if (!item.isEmpty()) interventionHistory.add(item);
+                }
+            }
+        }
+        if (elderDailyActivityRepository != null) {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            List<ElderDailyActivity> recentActs = elderDailyActivityRepository
+                    .findByResidentIdAndActivityDateBetweenOrderByActivityDateDesc(residentId, today.minusDays(14), today);
+            if (recentActs != null) {
+                for (ElderDailyActivity act : recentActs) {
+                    Map<String, Object> item = new HashMap<>();
+                    item.put("activity_type", act.getActivityType());
+                    item.put("status", "COMPLETED");
+                    item.put("duration_seconds", act.getDurationSeconds());
+                    interventionHistory.add(item);
+                }
+            }
+        }
+        if (!interventionHistory.isEmpty()) {
+            req.put("intervention_history", interventionHistory);
         }
         req.put("consent_verified", true);
 
