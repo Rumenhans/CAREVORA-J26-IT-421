@@ -5498,31 +5498,35 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                     child: const Icon(LucideIcons.activity, size: 20, color: _metaColor),
                   ),
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isSi
-                            ? 'ශරීර සෞඛ්‍ය පරීක්ෂණ (Metabolic)'
-                            : 'Metabolic Health Checks',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF0F172A),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isSi
+                              ? 'ශරීර සෞඛ්‍ය පරීක්ෂණ (Metabolic)'
+                              : 'Metabolic Health Checks',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF0F172A),
+                          ),
                         ),
-                      ),
-                      Text(
-                        isSi
-                            ? 'දියවැඩියාව, හෘද සෞඛ්‍යය සහ අක්මාවේ මේදය පිළිබඳ මෑත වාර්තා'
-                            : 'Latest checkup results for Diabetes, Heart Health & Fatty Liver',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
-                      ),
-                    ],
+                        Text(
+                          isSi
+                              ? 'දියවැඩියාව, හෘද සෞඛ්‍යය සහ අක්මාවේ මේදය පිළිබඳ මෑත වාර්තා'
+                              : 'Latest checkup results for Diabetes, Heart Health & Fatty Liver',
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (unscreened > 0)
                     Container(
@@ -5543,7 +5547,6 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                         ),
                       ),
                     ),
-                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     onPressed: () => context.go('/dashboard/metabolic'),
                     icon: const Icon(LucideIcons.plus, size: 15),

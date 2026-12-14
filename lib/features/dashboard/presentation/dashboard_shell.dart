@@ -155,13 +155,13 @@ class DashboardShell extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          hasOwnAnimation
-              ? const SizedBox.shrink()
-              : const Positioned.fill(
-                  child: IgnorePointer(
-                    child: CarevoraAmbientBackdrop(),
-                  ),
-                ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: hasOwnAnimation
+                  ? const SizedBox.shrink()
+                  : const CarevoraAmbientBackdrop(),
+            ),
+          ),
           content,
         ],
       ),

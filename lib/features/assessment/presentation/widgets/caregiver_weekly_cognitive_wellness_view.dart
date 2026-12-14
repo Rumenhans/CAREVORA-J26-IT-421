@@ -1670,7 +1670,7 @@ class _CaregiverWeeklyCognitiveWellnessViewState
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 760) {
-          final halfWidth = (constraints.maxWidth - 14) / 2;
+          final halfWidth = math.max(0.0, (constraints.maxWidth - 14) / 2);
           return Wrap(
             spacing: 14,
             runSpacing: 14,
@@ -2433,9 +2433,12 @@ class _CaregiverWeeklyCognitiveWellnessViewState
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth < 880) {
-                final cardWidth = constraints.maxWidth < 520
-                    ? constraints.maxWidth
-                    : (constraints.maxWidth - 12) / 2;
+                final cardWidth = math.max(
+                  0.0,
+                  constraints.maxWidth < 520
+                      ? constraints.maxWidth
+                      : (constraints.maxWidth - 12) / 2,
+                );
                 return Wrap(
                   spacing: 12,
                   runSpacing: 12,

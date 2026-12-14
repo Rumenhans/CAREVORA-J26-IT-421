@@ -67,19 +67,20 @@ class _CarevoraAppState extends ConsumerState<CarevoraApp> {
             child: content,
           );
         }
-        if (settings.eyeComfortWarmTint) {
-          content = Stack(
-            children: [
-              content,
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: ColoredBox(color: Color(0x16F59E0B)),
+        return Stack(
+          children: [
+            content,
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: settings.eyeComfortWarmTint
+                      ? const Color(0x16F59E0B)
+                      : Colors.transparent,
                 ),
               ),
-            ],
-          );
-        }
-        return content;
+            ),
+          ],
+        );
       },
     );
   }
