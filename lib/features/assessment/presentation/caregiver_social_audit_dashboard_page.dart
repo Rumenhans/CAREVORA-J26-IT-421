@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -331,7 +332,12 @@ class _CaregiverSocialAuditDashboardPageState
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 850;
-        final cardWidth = isWide ? (constraints.maxWidth - 48) / 4 : (constraints.maxWidth - 16) / 2;
+        final cardWidth = math.max(
+          0.0,
+          isWide
+              ? (constraints.maxWidth - 48) / 4
+              : (constraints.maxWidth - 16) / 2,
+        );
 
         return Wrap(
           spacing: 16,

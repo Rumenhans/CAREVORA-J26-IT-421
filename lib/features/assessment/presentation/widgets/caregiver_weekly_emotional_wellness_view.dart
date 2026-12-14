@@ -1349,7 +1349,7 @@ class _CaregiverWeeklyEmotionalWellnessViewState
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 760) {
-          final halfWidth = (constraints.maxWidth - 14) / 2;
+          final halfWidth = math.max(0.0, (constraints.maxWidth - 14) / 2);
           return Wrap(
             spacing: 14,
             runSpacing: 14,

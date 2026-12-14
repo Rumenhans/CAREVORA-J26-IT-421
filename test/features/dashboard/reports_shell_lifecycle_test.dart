@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:carevora/core/localization/app_language.dart';
 import 'package:carevora/core/router/app_router.dart';
+import 'package:carevora/features/assessment/presentation/assessment_session_page.dart';
 import 'package:carevora/features/assessment/presentation/caregiver_social_audit_dashboard_page.dart';
+import 'package:carevora/features/assessment/presentation/emotional_wellness_page.dart';
 import 'package:carevora/features/auth/application/auth_controller.dart';
 import 'package:carevora/features/dashboard/presentation/reports_analytics_page.dart';
 import 'package:carevora/main.dart';
@@ -282,6 +284,90 @@ void main() {
           await tester.pump(const Duration(milliseconds: 200));
         }
         expect(find.byType(ReportsAnalyticsPage), findsOneWidget);
+
+        await tester.pump(const Duration(seconds: 4));
+      }, createHttpClient: (_) => _LifecycleHttpClient());
+
+      expect(lifecycleErrors, isEmpty);
+    } finally {
+      FlutterError.onError = prevOnError;
+    }
+  });
+
+  testWidgets(
+      'Caregiver navigation across emotional, cognitive, social-audit, residents, metabolic has zero dispose or constraint errors',
+      (tester) async {
+    final lifecycleErrors = <FlutterErrorDetails>[];
+    final prevOnError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      final msg = details.exceptionAsString();
+      if (!msg.contains('RenderFlex overflowed')) {
+        lifecycleErrors.add(details);
+      }
+    };
+
+    try {
+      SharedPreferences.setMockInitialValues({
+        'carevora_app_language': 'si',
+        'carevora_token': 'cg-tok',
+        'carevora_role': 'CAREGIVER',
+        'carevora_user_name': 'kumari',
+        'carevora_elder_home_name': 'Serene Valley Senior Living',
+        'carevora_elder_home_id': 1,
+        'eye_comfort_warm_tint': true,
+      });
+
+      await HttpOverrides.runZoned(() async {
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        AppRouter.reload();
+        await tester.pumpWidget(const ProviderScope(child: CarevoraApp()));
+        await tester.pump(const Duration(milliseconds: 200));
+
+        // 1. Enter /dashboard/emotional and navigate away quickly before async voice init completes
+        AppRouter.router.go('/dashboard/emotional');
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byType(EmotionalWellnessPage), findsOneWidget);
+
+        AppRouter.router.go('/dashboard/cognitive/session');
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byType(AssessmentSessionPage), findsOneWidget);
+
+        // 2. Cycle remaining caregiver routes
+        for (final route in const [
+          '/dashboard/social-audit',
+          '/dashboard/residents',
+          '/dashboard/metabolic',
+          '/dashboard/reports',
+          '/dashboard/cognitive/session',
+        ]) {
+          AppRouter.router.go(route);
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+
+        // 3. Stress LayoutBuilder widths (including micro < 14px content width)
+        for (final size in const [
+          Size(1280, 720),
+          Size(1020, 720),
+          Size(590, 720),
+          Size(48, 720),
+          Size(1280, 720),
+        ]) {
+          tester.view.physicalSize = size;
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        // 4. Switch across emotional <-> cognitive again and reassemble
+        AppRouter.router.go('/dashboard/emotional');
+        await tester.pump(const Duration(milliseconds: 20));
+        AppRouter.router.go('/dashboard/cognitive/session');
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final reassembleFuture = tester.binding.reassembleApplication();
+        await tester.pump();
+        await reassembleFuture;
 
         await tester.pump(const Duration(seconds: 4));
       }, createHttpClient: (_) => _LifecycleHttpClient());

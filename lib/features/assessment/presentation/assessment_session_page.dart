@@ -90,8 +90,8 @@ class _AssessmentSessionPageState extends ConsumerState<AssessmentSessionPage>
   Timer? _sessionTimer;
 
   // Speech & TTS
-  late FlutterTts _flutterTts;
-  late stt.SpeechToText _speech;
+  final FlutterTts _flutterTts = FlutterTts();
+  final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isSpeaking = false;
   bool _isSpeakingPrompt = false;
   bool _isListening = false;
@@ -218,10 +218,14 @@ class _AssessmentSessionPageState extends ConsumerState<AssessmentSessionPage>
     _ambientPulseController.dispose();
     _savePulseController.dispose();
     TtsService.instance.stop();
-    _flutterTts.stop();
-    _speech.statusListener = null;
-    _speech.errorListener = null;
-    _speech.cancel();
+    try {
+      _flutterTts.stop();
+    } catch (_) {}
+    try {
+      _speech.statusListener = null;
+      _speech.errorListener = null;
+      _speech.cancel();
+    } catch (_) {}
     _responseController.dispose();
     super.dispose();
   }
@@ -308,7 +312,6 @@ class _AssessmentSessionPageState extends ConsumerState<AssessmentSessionPage>
   }
 
   Future<void> _initTts() async {
-    _flutterTts = FlutterTts();
     try {
       await _flutterTts.setLanguage('en-US');
       await _flutterTts.setSpeechRate(0.48);
@@ -343,8 +346,6 @@ class _AssessmentSessionPageState extends ConsumerState<AssessmentSessionPage>
   }
 
   Future<void> _initSpeech() async {
-    _speech = stt.SpeechToText();
-
     void statusHandler(String status) {
       debugPrint(
         '[CARE-STT] [5. Status Change] [6. Stop/Cancel Reason] status="$status", '

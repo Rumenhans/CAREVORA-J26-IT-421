@@ -112,8 +112,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
   int _camElapsedSeconds = 0;
 
   // Speech and Voice engines
-  late FlutterTts _flutterTts;
-  late stt.SpeechToText _speech;
+  final FlutterTts _flutterTts = FlutterTts();
+  final stt.SpeechToText _speech = stt.SpeechToText();
   bool _speechEnabled = false;
 
   // Camera & Image state
@@ -1669,11 +1669,11 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
   }
 
   Future<void> _initVoiceEngines() async {
-    _flutterTts = FlutterTts();
-    await _flutterTts.setLanguage("en-US");
-    await _flutterTts.setSpeechRate(0.45);
+    try {
+      await _flutterTts.setLanguage("en-US");
+      await _flutterTts.setSpeechRate(0.45);
+    } catch (_) {}
 
-    _speech = stt.SpeechToText();
     try {
       _speechEnabled = await _speech.initialize(
         onError: (err) {
@@ -2114,8 +2114,12 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
     LiveVoiceCaptureService.instance.stop();
     TtsService.instance.onComplete = null;
     TtsService.instance.stop();
-    _flutterTts.stop();
-    _speech.stop();
+    try {
+      _flutterTts.stop();
+    } catch (_) {}
+    try {
+      _speech.stop();
+    } catch (_) {}
     ElderAssessmentNavigationGuard.setSessionLocked(false);
     super.dispose();
   }
