@@ -195,13 +195,9 @@ class _ElderInteractiveHomePageState
   }
 
   String _formatElderHonorific(String name, bool isSinhala) {
-    if (!isSinhala) return name;
-    if (name.contains('මහත්මිය') ||
-        name.contains('මහතා') ||
-        name.contains('මහත්මයා')) {
-      return name;
-    }
-    return '$name මහත්මිය';
+    return name
+        .replaceAll(RegExp(r'\s*(මහත්මිය|මහත්මයා|මහතා)\s*'), ' ')
+        .trim();
   }
 
   void _speakInitialGreeting(
@@ -214,19 +210,19 @@ class _ElderInteractiveHomePageState
       switch (period) {
         case DayPeriod.morning:
           greeting =
-              'සුබ උදෑසනක්, $displayName! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවේවි ද?';
+              'සුබ උදෑසනක්! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවෙනවාද? ඔබ ගැන අදත් හොඳින් සලකමු!';
           break;
         case DayPeriod.afternoon:
           greeting =
-              'සුබ දහවලක්, $displayName! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවේවි ද?';
+              'සුබ දහවලක්! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවෙනවාද? ඔබ ගැන අදත් හොඳින් සලකමු!';
           break;
         case DayPeriod.evening:
           greeting =
-              'සුබ සන්ධ්‍යාවක්, $displayName! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවේවි ද?';
+              'සුබ සන්ධ්‍යාවක්! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවෙනවාද? ඔබ ගැන අදත් හොඳින් සලකමු!';
           break;
         case DayPeriod.night:
           greeting =
-              'සුබ රාත්‍රියක්, $displayName! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවේවි ද?';
+              'සුබ රාත්‍රියක්! ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවෙනවාද? ඔබ ගැන අදත් හොඳින් සලකමු!';
           break;
       }
     } else {
