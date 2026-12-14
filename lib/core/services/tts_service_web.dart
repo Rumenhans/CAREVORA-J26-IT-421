@@ -152,7 +152,12 @@ class WebTtsService implements TtsService {
     if (text.contains('සැහැල්ලු මතක ක්‍රීඩාවක් කරමු')) return 'cog_result_games.mp3';
     if (text.contains('විනෝද චාරිකා මතක ක්‍රීඩාව ක්‍රීඩා කරන ආකාරය')) return 'collab_howto.mp3';
     if (text.contains('අපි මතක ක්‍රීඩා කරමු')) return 'memory_hub_welcome.mp3';
-    if (text.contains('ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවෙනවාද')) {
+    if (text.contains('ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවෙනවාද') ||
+        text.contains('ඔබගේ සුවබර දිනය අදත් හොඳින් ගතවේවි') ||
+        text.contains('දවසේ ක්‍රියාකාරකම් සතුටින් ආරම්භ කරමු') ||
+        text.contains('සන්සුන් මනසකින් හා ප්‍රබෝධයෙන් දවසේ ඉතිරි කාලය') ||
+        text.contains('සවස සිසිලස විඳිමින් මනස සැහැල්ලු කරන') ||
+        text.contains('සුවබර නින්දකට පෙර සන්සුන්ව ඔබගේ දවසේ සටහන්')) {
       if (text.contains('සුබ උදෑසනක්')) return 'home_greet_morning.mp3';
       if (text.contains('සුබ දහවලක්')) return 'home_greet_afternoon.mp3';
       if (text.contains('සුබ සන්ධ්‍යාවක්')) return 'home_greet_evening.mp3';

@@ -37,6 +37,40 @@ List<({DateTime timestamp, double score})> _collectLast7DaysPoints(
   return points;
 }
 
+/// Returns the previous completed Mon–Sun week window matching the
+/// Cognitive and Emotional past-week summary sections.
+({DateTime start, DateTime endInclusive, DateTime endExclusive})
+    _pastMonSunWeekRange([DateTime? nowOverride]) {
+  final now = nowOverride ?? DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final thisMonday = today.subtract(Duration(days: today.weekday - 1));
+  final prevMonday = thisMonday.subtract(const Duration(days: 7));
+  final prevSunday = thisMonday.subtract(const Duration(days: 1));
+  return (
+    start: prevMonday,
+    endInclusive: prevSunday,
+    endExclusive: thisMonday,
+  );
+}
+
+List<({DateTime timestamp, double score})> _collectPastWeekPoints(
+  Iterable<({DateTime? timestamp, double? score})> entries, {
+  required DateTime startInclusive,
+  required DateTime endExclusive,
+}) {
+  final points = <({DateTime timestamp, double score})>[];
+  for (final e in entries) {
+    final ts = e.timestamp?.toLocal();
+    final val = e.score;
+    if (ts == null || val == null) continue;
+    if (!ts.isBefore(startInclusive) && ts.isBefore(endExclusive)) {
+      points.add((timestamp: ts, score: val));
+    }
+  }
+  points.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+  return points;
+}
+
 /// Computes the arithmetic mean of [entries] whose timestamp falls within the
 /// last 7 days relative to [nowOverride] (or `DateTime.now()`). Returns `null`
 /// if no valid scored entries exist in that 7-day window.
@@ -359,7 +393,9 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
       final rawList = (decoded['data'] as List?) ?? const [];
 
       final now = DateTime.now();
-      final sevenDayCutoff = now.subtract(const Duration(days: 7));
+      final pastWeek = _pastMonSunWeekRange(now);
+      final weekStart = pastWeek.start;
+      final weekEndExclusive = pastWeek.endExclusive;
 
       final baseRows = rawList.map<_ResidentAnalyticsRow>((item) {
         final map = (item as Map).cast<String, dynamic>();
@@ -405,7 +441,7 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                   residentId: row.id,
                   token: token,
                 );
-                final pts = _collectLast7DaysPoints(
+                final pts = _collectPastWeekPoints(
                   cogList.map(
                     (c) => (
                       timestamp: c.createdAt != null
@@ -414,7 +450,8 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                       score: _normalizePct(c.acrfScore),
                     ),
                   ),
-                  nowOverride: now,
+                  startInclusive: weekStart,
+                  endExclusive: weekEndExclusive,
                 );
                 final avg = pts.isEmpty
                     ? null
@@ -448,7 +485,9 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                   final ts = DateTime.tryParse(rec['timestamp']?.toString() ?? '');
                   final rawScore = rec['overallScore'] ?? rec['emotionalScore'];
                   entries.add((timestamp: ts, score: _normalizePct(rawScore)));
-                  if (ts != null && !ts.toLocal().isBefore(sevenDayCutoff)) {
+                  if (ts != null &&
+                      !ts.toLocal().isBefore(weekStart) &&
+                      ts.toLocal().isBefore(weekEndExclusive)) {
                     if (rec['negativeReasons'] is Map) {
                       (rec['negativeReasons'] as Map).forEach((k, v) {
                         mergedReasons[k.toString()] = v;
@@ -460,7 +499,9 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                   if (live['residentId']?.toString() != row.id.toString()) continue;
                   final bId = live['backendAssessmentId']?.toString();
                   final ts = DateTime.tryParse(live['timestamp']?.toString() ?? '');
-                  if (ts != null && !ts.toLocal().isBefore(sevenDayCutoff)) {
+                  if (ts != null &&
+                      !ts.toLocal().isBefore(weekStart) &&
+                      ts.toLocal().isBefore(weekEndExclusive)) {
                     if (live['negativeReasons'] is Map) {
                       (live['negativeReasons'] as Map).forEach((k, v) {
                         mergedReasons[k.toString()] = v;
@@ -474,7 +515,11 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                   final rawScore = live['wellnessScore'];
                   entries.add((timestamp: ts, score: _normalizePct(rawScore)));
                 }
-                final pts = _collectLast7DaysPoints(entries, nowOverride: now);
+                final pts = _collectPastWeekPoints(
+                  entries,
+                  startInclusive: weekStart,
+                  endExclusive: weekEndExclusive,
+                );
                 final avg = pts.isEmpty
                     ? null
                     : pts.fold<double>(0.0, (s, p) => s + p.score) / pts.length;
@@ -513,16 +558,18 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
                 final sevenDayItems = hist.items
                     .where((m) =>
                         m.createdAt != null &&
-                        !m.createdAt!.toLocal().isBefore(sevenDayCutoff))
+                        !m.createdAt!.toLocal().isBefore(weekStart) &&
+                        m.createdAt!.toLocal().isBefore(weekEndExclusive))
                     .toList();
-                final pts = _collectLast7DaysPoints(
+                final pts = _collectPastWeekPoints(
                   sevenDayItems.map(
                     (m) => (
                       timestamp: m.createdAt,
                       score: _scoreForMetabolicRecord(m),
                     ),
                   ),
-                  nowOverride: now,
+                  startInclusive: weekStart,
+                  endExclusive: weekEndExclusive,
                 );
                 final avg = pts.isEmpty
                     ? null
@@ -1161,9 +1208,9 @@ class _ReportsAnalyticsPageState extends ConsumerState<ReportsAnalyticsPage> {
     final emoStats = _riskBreakdownForLens(_AnalyticsLens.emotional);
     final metaStats = _riskBreakdownForLens(_AnalyticsLens.metabolic);
 
-    final now = DateTime.now();
-    final endDay = DateTime(now.year, now.month, now.day);
-    final startDay = endDay.subtract(const Duration(days: 7));
+    final pastWeek = _pastMonSunWeekRange();
+    final startDay = pastWeek.start;
+    final endDay = pastWeek.endInclusive;
     final weekRangeLabel =
         '${startDay.day} ${_monthShort(startDay.month)} – ${endDay.day} ${_monthShort(endDay.month)} ${endDay.year}';
 
