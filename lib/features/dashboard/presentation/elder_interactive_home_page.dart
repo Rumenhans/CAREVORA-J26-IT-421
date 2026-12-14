@@ -9,6 +9,7 @@ import '../../../core/localization/app_language.dart';
 import '../../../core/localization/sinhala_name_transliterator.dart';
 import '../../../core/services/tts_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/carevora_avatar.dart';
 import '../../assessment/application/social_audit_service.dart';
 import '../../auth/application/auth_controller.dart';
 
@@ -201,16 +202,6 @@ class _ElderInteractiveHomePageState
       return name;
     }
     return '$name මහත්මිය';
-  }
-
-  ImageProvider _resolveAvatarImage(String? avatarUrl) {
-    if (avatarUrl != null && avatarUrl.isNotEmpty) {
-      if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) {
-        return NetworkImage(avatarUrl);
-      }
-      return AssetImage(avatarUrl);
-    }
-    return const AssetImage('assets/images/landing/testimonial_1.jpg');
   }
 
   void _speakInitialGreeting(
@@ -623,13 +614,23 @@ class _ElderInteractiveHomePageState
                         child: Container(
                           width: 84,
                           height: 84,
-                          decoration: BoxDecoration(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
-                            image: DecorationImage(
-                              image: _resolveAvatarImage(avatarUrl),
-                              fit: BoxFit.cover,
-                            ),
+                            color: Colors.white,
+                          ),
+                          child: CarevoraAvatar(
+                            avatarUrl: avatarUrl,
+                            radius: 39,
+                            initials: displayName
+                                .trim()
+                                .split(RegExp(r'\s+'))
+                                .where((p) => p.isNotEmpty)
+                                .take(2)
+                                .map((p) => p[0])
+                                .join(),
+                            backgroundColor: const Color(0xFFEDE9FE),
+                            foregroundColor: const Color(0xFF5B21B6),
                           ),
                         ),
                       ),
@@ -2725,38 +2726,221 @@ class _ModernCareAuraPainter extends CustomPainter {
     if (size.width <= 0 || size.height <= 0) return;
     final angle = t * math.pi * 2;
 
+    // 1. Soft breathing aurora halos framing the page corners & margins
     void drawHalo(Offset center, double radius, Color color) {
       final paint = Paint()
         ..shader = RadialGradient(
-          colors: [color, Colors.transparent],
+          colors: [color, color.withValues(alpha: 0.0)],
         ).createShader(Rect.fromCircle(center: center, radius: radius));
       canvas.drawCircle(center, radius, paint);
     }
 
     drawHalo(
       Offset(
-        size.width * 0.08 + math.sin(angle) * 20,
-        size.height * 0.16 + math.cos(angle) * 14,
+        size.width * 0.04 + math.sin(angle) * 26,
+        size.height * 0.14 + math.cos(angle) * 20,
+      ),
+      280,
+      const Color(0xFF7C3AED).withValues(alpha: 0.11),
+    );
+    drawHalo(
+      Offset(
+        size.width * 0.96 + math.cos(angle) * 24,
+        size.height * 0.22 + math.sin(angle) * 22,
       ),
       260,
-      AppColors.primary.withValues(alpha: 0.07),
+      const Color(0xFF0D9488).withValues(alpha: 0.10),
     );
     drawHalo(
       Offset(
-        size.width * 0.92 + math.cos(angle) * 18,
-        size.height * 0.35 + math.sin(angle) * 16,
+        size.width * 0.05 + math.cos(angle * 1.1) * 22,
+        size.height * 0.84 + math.sin(angle * 1.1) * 20,
       ),
-      240,
-      const Color(0xFF0D9488).withValues(alpha: 0.06),
+      260,
+      const Color(0xFFEC4899).withValues(alpha: 0.09),
     );
     drawHalo(
       Offset(
-        size.width * 0.15 + math.cos(angle) * 15,
-        size.height * 0.85 + math.sin(angle) * 15,
+        size.width * 0.95 + math.sin(angle * 0.9) * 24,
+        size.height * 0.80 + math.cos(angle * 0.9) * 18,
       ),
-      240,
-      AppColors.accentPink.withValues(alpha: 0.07),
+      250,
+      const Color(0xFFF59E0B).withValues(alpha: 0.08),
     );
+
+    // 2. Calm pulsing water-serenity ripples near the outer edges
+    void drawRipple(Offset center, double phaseOffset, Color color) {
+      final p = (t + phaseOffset) % 1.0;
+      for (int ring = 0; ring < 2; ring++) {
+        final rp = (p + ring * 0.48) % 1.0;
+        final radius = 26.0 + rp * 110.0;
+        final alpha = (1.0 - rp) * 0.16;
+        final paint = Paint()
+          ..color = color.withValues(alpha: alpha)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4;
+        canvas.drawCircle(center, radius, paint);
+      }
+    }
+
+    drawRipple(
+      Offset(size.width * 0.03, size.height * 0.42),
+      0.0,
+      const Color(0xFF8B5CF6),
+    );
+    drawRipple(
+      Offset(size.width * 0.97, size.height * 0.56),
+      0.35,
+      const Color(0xFF14B8A6),
+    );
+    drawRipple(
+      Offset(size.width * 0.94, size.height * 0.12),
+      0.7,
+      const Color(0xFFEC4899),
+    );
+
+    // 3. Flowing translucent silk breeze wave along the outer margins
+    final leftWave = Path();
+    for (double y = 0; y <= size.height; y += 24) {
+      final norm = y / size.height;
+      final x = 18 + math.sin(norm * math.pi * 3 + angle) * 14;
+      if (y == 0) {
+        leftWave.moveTo(x, y);
+      } else {
+        leftWave.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(
+      leftWave,
+      Paint()
+        ..color = const Color(0xFF7C3AED).withValues(alpha: 0.08)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+
+    final rightWave = Path();
+    for (double y = 0; y <= size.height; y += 24) {
+      final norm = y / size.height;
+      final x = size.width - 18 + math.cos(norm * math.pi * 3 - angle) * 14;
+      if (y == 0) {
+        rightWave.moveTo(x, y);
+      } else {
+        rightWave.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(
+      rightWave,
+      Paint()
+        ..color = const Color(0xFF0D9488).withValues(alpha: 0.08)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // 4. Gently drifting botanical leaves & lotus petals along page borders
+    void drawLeafPetal(
+      Offset pos,
+      double length,
+      double width,
+      double rot,
+      Color color,
+    ) {
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(rot);
+
+      final path = Path()
+        ..moveTo(0, -length * 0.55)
+        ..quadraticBezierTo(width, -length * 0.1, 0, length * 0.55)
+        ..quadraticBezierTo(-width, -length * 0.1, 0, -length * 0.55)
+        ..close();
+
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.fill,
+      );
+
+      // Subtle central vein
+      canvas.drawLine(
+        Offset(0, -length * 0.36),
+        Offset(0, length * 0.38),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.45)
+          ..strokeWidth = 0.9
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.restore();
+    }
+
+    const borderItems = [
+      // Left margin floating petals & leaves
+      (0.025, 0.10, 17.0, 9.0, 0.0, Color(0xFF8B5CF6), 0.24),
+      (0.042, 0.30, 15.0, 8.0, 0.18, Color(0xFF10B981), 0.26),
+      (0.022, 0.54, 18.0, 9.5, 0.34, Color(0xFFEC4899), 0.22),
+      (0.038, 0.76, 16.0, 8.5, 0.56, Color(0xFF0D9488), 0.25),
+      (0.028, 0.92, 15.0, 8.0, 0.78, Color(0xFFF59E0B), 0.24),
+      // Right margin floating petals & leaves
+      (0.975, 0.14, 17.0, 9.0, 0.12, Color(0xFF0D9488), 0.25),
+      (0.958, 0.36, 16.0, 8.5, 0.29, Color(0xFF8B5CF6), 0.24),
+      (0.978, 0.58, 18.0, 9.5, 0.47, Color(0xFFF59E0B), 0.23),
+      (0.962, 0.78, 16.0, 8.5, 0.66, Color(0xFFEC4899), 0.24),
+      (0.972, 0.93, 15.0, 8.0, 0.85, Color(0xFF10B981), 0.25),
+      // Gentle top/bottom open edge accents
+      (0.24, 0.025, 13.0, 7.0, 0.22, Color(0xFF7C3AED), 0.20),
+      (0.76, 0.028, 14.0, 7.5, 0.61, Color(0xFF0D9488), 0.20),
+    ];
+
+    for (final item in borderItems) {
+      final (bx, by, len, wid, phase, color, baseAlpha) = item;
+      final driftY = ((by + t * 0.22 + phase) % 1.08) - 0.04;
+      final swayX = math.sin(angle + phase * math.pi * 2) * 10.0;
+      final rot = math.sin(angle * 0.9 + phase * 6.0) * 0.55 + phase * 1.4;
+      final shimmer = 0.78 + 0.22 * math.sin(angle * 2 + phase * 8.0);
+      drawLeafPetal(
+        Offset(size.width * bx + swayX, size.height * driftY),
+        len,
+        wid,
+        rot,
+        color.withValues(alpha: baseAlpha * shimmer),
+      );
+    }
+
+    // 5. Soft twinkling 4-point wellness sparkles framing the edges
+    void drawSparkle(Offset c, double r, Color color) {
+      final path = Path()
+        ..moveTo(c.dx, c.dy - r)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
+        ..close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
+
+    const sparkles = [
+      (0.05, 0.20, 6.5, 0.1, Color(0xFF8B5CF6)),
+      (0.03, 0.66, 5.5, 0.4, Color(0xFFF59E0B)),
+      (0.95, 0.25, 6.5, 0.25, Color(0xFF14B8A6)),
+      (0.97, 0.68, 6.0, 0.55, Color(0xFFEC4899)),
+      (0.94, 0.88, 5.5, 0.8, Color(0xFF8B5CF6)),
+      (0.06, 0.88, 6.0, 0.65, Color(0xFF14B8A6)),
+    ];
+
+    for (final sp in sparkles) {
+      final (sx, sy, r, phase, color) = sp;
+      final twinkle = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(angle * 2 + phase * math.pi * 2));
+      drawSparkle(
+        Offset(
+          size.width * sx + math.cos(angle + phase * 4) * 6,
+          size.height * sy + math.sin(angle + phase * 4) * 8,
+        ),
+        r * (0.8 + 0.35 * twinkle),
+        color.withValues(alpha: 0.36 * twinkle),
+      );
+    }
   }
 
   @override
