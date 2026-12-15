@@ -130,5 +130,50 @@ class TestAiMicroservice(unittest.TestCase):
         self.assertIn("forecast_14_days", data["data"])
         self.assertEqual(len(data["data"]["forecast_14_days"]), 14)
 
+    def test_09_no_face_wall_and_background_rejected(self):
+        # Simulate webcam pointed at a warm cream wall with mild shadow gradient (no face)
+        rng = np.random.default_rng(7)
+        grad_x = np.linspace(195, 228, 320, dtype=np.float32)[None, :]
+        wall_arr = np.repeat(grad_x, 240, axis=0)
+        rgb = np.stack([
+            np.clip(wall_arr + rng.normal(0, 6.0, (240, 320)), 0, 255),
+            np.clip(wall_arr - 10 + rng.normal(0, 6.0, (240, 320)), 0, 255),
+            np.clip(wall_arr - 28 + rng.normal(0, 6.0, (240, 320)), 0, 255),
+        ], axis=2).astype(np.uint8)
+        # Add a skin-colored hand/cushion rectangle without any facial features
+        rgb[70:190, 90:220] = [170, 125, 98]
+        buf = io.BytesIO()
+        Image.fromarray(rgb, mode="RGB").save(buf, format="JPEG")
+
+        res = analyze_facial_affect(image_bytes=buf.getvalue())
+        self.assertEqual(res["status"], "no_face")
+        self.assertFalse(res.get("face_detected", True))
+        self.assertIsNone(res.get("dominant_emotion"))
+
+        resp = self.client.post(
+            "/api/ml/analyze-photo",
+            files={"file": ("wall.jpg", buf.getvalue(), "image/jpeg")},
+        )
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.json()
+        self.assertFalse(payload["success"])
+        self.assertEqual(payload["status"], "no_face")
+
+        # Verify real portrait image still succeeds when present
+        portrait_path = os.path.join(
+            os.path.dirname(parent_dir),
+            "assets",
+            "images",
+            "landing",
+            "senior_happy_face.jpg",
+        )
+        if os.path.exists(portrait_path):
+            with open(portrait_path, "rb") as f:
+                real_res = analyze_facial_affect(image_bytes=f.read())
+            self.assertEqual(real_res["status"], "success")
+            self.assertTrue(real_res.get("face_detected"))
+            self.assertIsNotNone(real_res.get("dominant_emotion"))
+
+
 if __name__ == "__main__":
     unittest.main()

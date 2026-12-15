@@ -11893,9 +11893,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         ? runningAgg.totalCapturesAttempted
         : (_finalCameraSessionResult?.totalCapturesAttempted ?? 0);
     final FacialEmotionResult? activeDisplayResult =
-        (_latestFrameResult?.isSuccess ?? false)
-            ? _latestFrameResult
-            : (_consecutiveNoFaceFrames < 2 ? _lastValidFrameResult : null);
+        (_latestFrameResult?.isSuccess ?? false) ? _latestFrameResult : null;
     final bool faceLocked = isCameraActive && activeDisplayResult != null;
     final bool isSearchingFace = isCameraActive && !faceLocked;
 
