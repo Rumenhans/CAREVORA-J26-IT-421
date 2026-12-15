@@ -291,6 +291,17 @@ public class AiServiceAutoLauncher {
         }
 
         if (isWindows) {
+            String localAppData = System.getenv("LOCALAPPDATA");
+            if (localAppData != null && !localAppData.isBlank()) {
+                for (String verDir : List.of("Python313", "Python312", "Python311")) {
+                    Path exe = Path.of(localAppData, "Programs", "Python", verDir, "python.exe");
+                    if (Files.isRegularFile(exe)) {
+                        candidates.add(List.of(exe.toAbsolutePath().toString()));
+                    }
+                }
+            }
+            candidates.add(List.of("py", "-3.13"));
+            candidates.add(List.of("py", "-3.12"));
             candidates.add(List.of("python"));
             candidates.add(List.of("py", "-3"));
             candidates.add(List.of("python3"));
@@ -299,8 +310,15 @@ public class AiServiceAutoLauncher {
             candidates.add(List.of("python"));
         }
 
+        // First pass: prefer a Python runtime with OpenCV CascadeClassifier for real webcam face detection
         for (List<String> candidate : candidates) {
-            if (canRunAiServiceImports(candidate, aiDir)) {
+            if (canRunAiServiceImports(candidate, aiDir, true)) {
+                return candidate;
+            }
+        }
+        // Second pass: fall back to any Python runtime with core AI packages
+        for (List<String> candidate : candidates) {
+            if (canRunAiServiceImports(candidate, aiDir, false)) {
                 return candidate;
             }
         }
@@ -316,12 +334,20 @@ public class AiServiceAutoLauncher {
         }
     }
 
-    private static boolean canRunAiServiceImports(List<String> pythonPrefix, Path workingDir) {
+    private static boolean canRunAiServiceImports(
+            List<String> pythonPrefix,
+            Path workingDir,
+            boolean requireHaarCascade
+    ) {
+        String script = requireHaarCascade
+                ? "import importlib.util, os; "
+                  + "ok = all(importlib.util.find_spec(m) for m in ('fastapi','uvicorn','torch','cv2')); "
+                  + "cv2 = __import__('cv2') if ok else None; "
+                  + "xml = os.path.join(getattr(getattr(cv2,'data',None),'haarcascades','') or '','haarcascade_frontalface_default.xml') if cv2 else ''; "
+                  + "raise SystemExit(0 if (ok and hasattr(cv2,'CascadeClassifier') and os.path.isfile(xml)) else 1)"
+                : "import importlib.util; raise SystemExit(0 if all(importlib.util.find_spec(m) for m in ('fastapi','uvicorn','torch')) else 1)";
         List<String> probeCmd = new ArrayList<>(pythonPrefix);
-        probeCmd.addAll(List.of(
-                "-c",
-                "import importlib.util; raise SystemExit(0 if all(importlib.util.find_spec(m) for m in ('fastapi','uvicorn','torch')) else 1)"
-        ));
+        probeCmd.addAll(List.of("-c", script));
         ProcessBuilder pb = new ProcessBuilder(probeCmd);
         pb.directory(workingDir.toFile());
         pb.environment().putIfAbsent("OMP_NUM_THREADS", "1");
