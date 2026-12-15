@@ -1165,7 +1165,8 @@ class ElderActivityTelemetryService {
   }
 
   static Future<void> loadFromStorage({bool force = false}) async {
-    if (!force && _isLoaded && _records.isNotEmpty) return;
+    if (!force && _isLoaded) return;
+    bool changed = false;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_storageKey);
@@ -1181,12 +1182,15 @@ class ElderActivityTelemetryService {
               _records[k.toString()] = existing != null
                   ? _mergeReports(existing, incoming)
                   : incoming;
+              changed = true;
             }
           });
         }
       }
       _isLoaded = true;
-      telemetryVersion.value++;
+      if (changed) {
+        telemetryVersion.value++;
+      }
     } catch (_) {}
   }
 
@@ -1200,6 +1204,42 @@ class ElderActivityTelemetryService {
       await prefs.setString(_storageKey, jsonEncode(payload));
     } catch (_) {}
     unawaited(_flushPendingBackendSync());
+  }
+
+  static Future<void> _persistDailySlotPreference({
+    required String dateKey,
+    required String period,
+    required String normType,
+    int? residentId,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final scopedPrefix = (residentId != null && residentId > 0)
+          ? 'carevora_${dateKey}_r${residentId}_'
+          : null;
+      final legacyPrefix = 'carevora_${dateKey}_';
+      if (residentId != null && residentId > 0) {
+        await prefs.setInt('carevora_${dateKey}_owner_rid', residentId);
+      }
+      String? suffix;
+      if (normType == 'emotional') {
+        suffix = 'emotional_$period';
+      } else if (normType == 'cognitive' ||
+          normType == 'memory' ||
+          normType == 'games') {
+        suffix = 'memory_$period';
+      } else if (normType == 'meal') {
+        suffix = 'routine_meal';
+      } else if (normType == 'rest') {
+        suffix = 'routine_rest';
+      }
+      if (suffix != null) {
+        if (scopedPrefix != null) {
+          await prefs.setBool('$scopedPrefix$suffix', true);
+        }
+        await prefs.setBool('$legacyPrefix$suffix', true);
+      }
+    } catch (_) {}
   }
 
   static ElderDailyActivityReport _mergeReports(
@@ -1453,6 +1493,16 @@ class ElderActivityTelemetryService {
   }) async {
     final normType = activityType.trim().toLowerCase();
     if (normType.isEmpty) return;
+
+    final nowForSlot = timestamp ?? DateTime.now();
+    unawaited(
+      _persistDailySlotPreference(
+        dateKey: dateKeyFor(nowForSlot),
+        period: periodFor(nowForSlot),
+        normType: normType,
+        residentId: residentId,
+      ),
+    );
 
     for (final t in ElderActivityType.values) {
       if (t.key == normType) {
@@ -1957,7 +2007,7 @@ class ElderActivityTelemetryService {
         if (decoded is Map && decoded['data'] is List) {
           for (final raw in (decoded['data'] as List)) {
             if (raw is! Map) continue;
-            final dt = DateTime.tryParse(raw['timestamp']?.toString() ?? '');
+            final dt = DateTime.tryParse(raw['timestamp']?.toString() ?? '')?.toLocal();
             if (dt != null) {
               final dk = dateKeyFor(dt);
               if (inRange(dk)) {
@@ -1979,7 +2029,7 @@ class ElderActivityTelemetryService {
         if (decoded is Map && decoded['data'] is List) {
           for (final raw in (decoded['data'] as List)) {
             if (raw is! Map) continue;
-            final dt = DateTime.tryParse(raw['createdAt']?.toString() ?? '');
+            final dt = DateTime.tryParse(raw['createdAt']?.toString() ?? '')?.toLocal();
             if (dt != null) {
               final dk = dateKeyFor(dt);
               if (inRange(dk)) {
@@ -2001,7 +2051,7 @@ class ElderActivityTelemetryService {
         if (decoded is Map && decoded['data'] is List) {
           for (final raw in (decoded['data'] as List)) {
             if (raw is! Map) continue;
-            final dt = DateTime.tryParse(raw['completedAt']?.toString() ?? '');
+            final dt = DateTime.tryParse(raw['completedAt']?.toString() ?? '')?.toLocal();
             if (dt != null) {
               final dk = dateKeyFor(dt);
               if (inRange(dk)) {

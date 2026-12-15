@@ -10,6 +10,7 @@ import '../../../core/localization/sinhala_name_transliterator.dart';
 import '../../../core/services/tts_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/carevora_avatar.dart';
+import '../../assessment/application/emotional_assessment_service.dart';
 import '../../assessment/application/social_audit_service.dart';
 import '../../auth/application/auth_controller.dart';
 
@@ -59,6 +60,10 @@ class _ElderInteractiveHomePageState
   DailyAssessmentSlot? _selectedEmotionalSlot;
   DailyAssessmentSlot? _selectedMemorySlot;
 
+  // Track last synced resident/token so cold auth restore triggers a backend sync
+  int? _lastSyncedResidentId;
+  String? _lastSyncedToken;
+
   // Leisure quick-filter selection
   int _affirmationIndex = 0;
 
@@ -78,7 +83,10 @@ class _ElderInteractiveHomePageState
     )..repeat(reverse: true);
 
     _affirmationIndex = _now.day % 3;
-    _loadDailySessionStatus();
+    ElderActivityTelemetryService.telemetryVersion.addListener(
+      _onTelemetryUpdated,
+    );
+    _loadDailySessionStatus(syncBackend: true);
 
     final isTestEnv =
         WidgetsBinding.instance.runtimeType.toString().contains('Test');
@@ -105,6 +113,9 @@ class _ElderInteractiveHomePageState
 
   @override
   void dispose() {
+    ElderActivityTelemetryService.telemetryVersion.removeListener(
+      _onTelemetryUpdated,
+    );
     _clockTimer?.cancel();
     _ambientController.dispose();
     _pulseController.dispose();
@@ -255,33 +266,166 @@ class _ElderInteractiveHomePageState
     return "${_now.year.toString().padLeft(4, '0')}-${_now.month.toString().padLeft(2, '0')}-${_now.day.toString().padLeft(2, '0')}";
   }
 
-  Future<void> _loadDailySessionStatus() async {
+  void _onTelemetryUpdated() {
+    if (mounted) {
+      _loadDailySessionStatus(syncBackend: false, reloadStorage: false);
+    }
+  }
+
+  Future<void> _loadDailySessionStatus({
+    bool syncBackend = false,
+    bool reloadStorage = true,
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (reloadStorage) {
+        await ElderActivityTelemetryService.loadFromStorage();
+      }
+      if (!mounted) return;
+
+      final authState = ref.read(authProvider).state;
       final key = _todayKey();
+      final int? residentId = authState.residentId;
+      final String? scopedPrefix = (residentId != null && residentId > 0)
+          ? 'carevora_${key}_r${residentId}_'
+          : null;
+      final int? legacyOwnerRid = prefs.getInt('carevora_${key}_owner_rid');
+      final bool allowLegacyFallback = scopedPrefix == null ||
+          legacyOwnerRid == null ||
+          legacyOwnerRid == residentId;
+
+      bool readBoolFlag(String suffix) {
+        if (scopedPrefix != null) {
+          final scopedVal = prefs.getBool('$scopedPrefix$suffix');
+          if (scopedVal != null) return scopedVal;
+        }
+        if (allowLegacyFallback) {
+          return prefs.getBool('carevora_${key}_$suffix') ?? false;
+        }
+        return false;
+      }
+
+      int readIntValue(String suffix) {
+        if (scopedPrefix != null) {
+          final scopedVal = prefs.getInt('$scopedPrefix$suffix');
+          if (scopedVal != null) return scopedVal;
+        }
+        if (allowLegacyFallback) {
+          return prefs.getInt('carevora_${key}_$suffix') ?? 0;
+        }
+        return 0;
+      }
+
+      bool emMorning = readBoolFlag('emotional_morning');
+      bool emAfternoon = readBoolFlag('emotional_afternoon');
+      bool emNight = readBoolFlag('emotional_night');
+      bool memMorning = readBoolFlag('memory_morning');
+      bool memAfternoon = readBoolFlag('memory_afternoon');
+      bool memNight = readBoolFlag('memory_night');
+      bool mealDone = readBoolFlag('routine_meal');
+      bool restDone = readBoolFlag('routine_rest');
+      final int waterCount = readIntValue('water_glasses');
+
+      void applyReport(ElderDailyActivityReport report) {
+        void applyPeriod(
+          String period,
+          void Function() markEmotional,
+          void Function() markMemory,
+        ) {
+          for (final item in report.activitiesForPeriod(period)) {
+            if (!item.completed) continue;
+            if (item.activityType == 'emotional') {
+              markEmotional();
+            } else if (item.activityType == 'cognitive' ||
+                item.activityType == 'memory' ||
+                item.activityType == 'games') {
+              markMemory();
+            } else if (item.activityType == 'meal') {
+              mealDone = true;
+            } else if (item.activityType == 'rest') {
+              restDone = true;
+            }
+          }
+        }
+
+        applyPeriod('morning', () => emMorning = true, () => memMorning = true);
+        applyPeriod(
+          'afternoon',
+          () => emAfternoon = true,
+          () => memAfternoon = true,
+        );
+        applyPeriod('night', () => emNight = true, () => memNight = true);
+      }
+
+      applyReport(
+        ElderActivityTelemetryService.getReportForResidentSync(
+          residentId: residentId,
+          residentName: authState.userName,
+          date: _now,
+        ),
+      );
+
+      if (residentId != null && residentId > 0) {
+        for (final local in EmotionalAssessmentService.getLocalAssessments(residentId)) {
+          final tsRaw = (local['timestamp'] ?? local['createdAt'])?.toString();
+          final dt = tsRaw != null ? DateTime.tryParse(tsRaw)?.toLocal() : null;
+          if (dt != null && ElderActivityTelemetryService.dateKeyFor(dt) == key) {
+            final slot = _getCurrentAssessmentSlot(dt);
+            if (slot == DailyAssessmentSlot.morning) emMorning = true;
+            if (slot == DailyAssessmentSlot.afternoon) emAfternoon = true;
+            if (slot == DailyAssessmentSlot.night) emNight = true;
+          }
+        }
+      }
+
       if (!mounted) return;
       setState(() {
-        _emotionalMorningDone =
-            prefs.getBool('carevora_${key}_emotional_morning') ?? false;
-        _emotionalAfternoonDone =
-            prefs.getBool('carevora_${key}_emotional_afternoon') ?? false;
-        _emotionalNightDone =
-            prefs.getBool('carevora_${key}_emotional_night') ?? false;
-
-        _memoryMorningDone =
-            prefs.getBool('carevora_${key}_memory_morning') ?? false;
-        _memoryAfternoonDone =
-            prefs.getBool('carevora_${key}_memory_afternoon') ?? false;
-        _memoryNightDone =
-            prefs.getBool('carevora_${key}_memory_night') ?? false;
-
-        _routineMealDone =
-            prefs.getBool('carevora_${key}_routine_meal') ?? false;
-        _routineRestDone =
-            prefs.getBool('carevora_${key}_routine_rest') ?? false;
-        _waterGlassesCount =
-            prefs.getInt('carevora_${key}_water_glasses') ?? 0;
+        _emotionalMorningDone = emMorning;
+        _emotionalAfternoonDone = emAfternoon;
+        _emotionalNightDone = emNight;
+        _memoryMorningDone = memMorning;
+        _memoryAfternoonDone = memAfternoon;
+        _memoryNightDone = memNight;
+        _routineMealDone = mealDone;
+        _routineRestDone = restDone;
+        _waterGlassesCount = waterCount;
       });
+
+      final isTestEnv =
+          WidgetsBinding.instance.runtimeType.toString().contains('Test');
+      if (syncBackend &&
+          !isTestEnv &&
+          residentId != null &&
+          residentId > 0 &&
+          authState.token != null &&
+          authState.token!.isNotEmpty) {
+        _lastSyncedResidentId = residentId;
+        _lastSyncedToken = authState.token;
+        await ElderActivityTelemetryService.syncResidentActivitiesFromBackend(
+          residentId: residentId,
+          residentName: authState.userName,
+          token: authState.token,
+          date: _now,
+        );
+        if (!mounted) return;
+        applyReport(
+          ElderActivityTelemetryService.getReportForResidentSync(
+            residentId: residentId,
+            residentName: authState.userName,
+            date: _now,
+          ),
+        );
+        setState(() {
+          _emotionalMorningDone = emMorning;
+          _emotionalAfternoonDone = emAfternoon;
+          _emotionalNightDone = emNight;
+          _memoryMorningDone = memMorning;
+          _memoryAfternoonDone = memAfternoon;
+          _memoryNightDone = memNight;
+          _routineMealDone = mealDone;
+          _routineRestDone = restDone;
+        });
+      }
     } catch (_) {}
   }
 
@@ -289,6 +433,14 @@ class _ElderInteractiveHomePageState
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = _todayKey();
+      final int? residentId = ref.read(authProvider).state.residentId;
+      if (residentId != null && residentId > 0) {
+        final scopedPrefix = 'carevora_${key}_r${residentId}_';
+        await prefs.setInt('carevora_${key}_owner_rid', residentId);
+        await prefs.setBool('${scopedPrefix}routine_meal', _routineMealDone);
+        await prefs.setBool('${scopedPrefix}routine_rest', _routineRestDone);
+        await prefs.setInt('${scopedPrefix}water_glasses', _waterGlassesCount);
+      }
       await prefs.setBool('carevora_${key}_routine_meal', _routineMealDone);
       await prefs.setBool('carevora_${key}_routine_rest', _routineRestDone);
       await prefs.setInt('carevora_${key}_water_glasses', _waterGlassesCount);
@@ -302,6 +454,14 @@ class _ElderInteractiveHomePageState
     try {
       final prefs = await SharedPreferences.getInstance();
       final key = _todayKey();
+      final int? residentId = ref.read(authProvider).state.residentId;
+      if (residentId != null && residentId > 0) {
+        await prefs.setInt('carevora_${key}_owner_rid', residentId);
+        await prefs.setBool(
+          'carevora_${key}_r${residentId}_${activity}_${slot.name}',
+          true,
+        );
+      }
       await prefs.setBool('carevora_${key}_${activity}_${slot.name}', true);
       await _loadDailySessionStatus();
     } catch (_) {}
@@ -375,15 +535,33 @@ class _ElderInteractiveHomePageState
     if (_routineMealDone) count++;
     if (_routineRestDone) count++;
     if (_waterGlassesCount >= 3) count++;
-    final currentSlot = _getCurrentAssessmentSlot(_now);
-    if (_isSlotDone('emotional', currentSlot)) count++;
-    if (_isSlotDone('memory', currentSlot)) count++;
+    if (_emotionalMorningDone ||
+        _emotionalAfternoonDone ||
+        _emotionalNightDone) {
+      count++;
+    }
+    if (_memoryMorningDone || _memoryAfternoonDone || _memoryNightDone) {
+      count++;
+    }
     return count;
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider).state;
+    if (authState.isAuthenticated &&
+        authState.residentId != null &&
+        authState.residentId! > 0 &&
+        (authState.residentId != _lastSyncedResidentId ||
+            authState.token != _lastSyncedToken)) {
+      _lastSyncedResidentId = authState.residentId;
+      _lastSyncedToken = authState.token;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadDailySessionStatus(syncBackend: true);
+        }
+      });
+    }
     final isSinhala = ref.watch(languageProvider).isSinhala;
     final displayName = _resolveDisplayName(authState, isSinhala);
     final period = _getCurrentDayPeriod(_now);
