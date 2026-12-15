@@ -1,0 +1,98 @@
+﻿[
+    {
+        "relative_path":  "carevora-ai-service\\emotion_model.pth",
+        "backup_file":  "carevora-ai-service__emotion_model.pth",
+        "size_bytes":  2748754,
+        "last_write_utc":  "2026-10-15T05:23:38.4022808Z",
+        "sha256":  "5B320E3A5ABA0390C0D2FF758167297EED1C1C99D4488C4FAC553B295B90012A",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_model_checkpoint.pth",
+        "backup_file":  "carevora-ai-service__emotion_model_checkpoint.pth",
+        "size_bytes":  2749991,
+        "last_write_utc":  "2026-10-15T05:23:38.4316234Z",
+        "sha256":  "0A494AD1AF12F834151560E121C9CE62E6D34CC742ABCEA773D05296CB279CB3",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_model_synthetic.pth",
+        "backup_file":  "carevora-ai-service__emotion_model_synthetic.pth",
+        "size_bytes":  2749128,
+        "last_write_utc":  "2026-12-05T00:52:21.3383496Z",
+        "sha256":  "C0B414C97ADCB3915E4C14DA73CB59D388A9E59C68267E2F5A2722F7970A1EF7",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_synthetic_calibrator.joblib",
+        "backup_file":  "carevora-ai-service__emotion_synthetic_calibrator.joblib",
+        "size_bytes":  1710634,
+        "last_write_utc":  "2026-12-05T00:37:34.9829531Z",
+        "sha256":  "F4AC4557F9E470930C888BD20AD2DB4B661AE33A03E001F6A7575A253E3C43B6",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\resnet18_emotion_synthetic.pth",
+        "backup_file":  "carevora-ai-service__resnet18_emotion_synthetic.pth",
+        "size_bytes":  44796363,
+        "last_write_utc":  "2026-12-05T01:46:18.4338660Z",
+        "sha256":  "E08186942310BF704730C938F802B711E3CCFB43B25F4B27C74E3F377B023D95",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\clean_seed_emotion.pth",
+        "backup_file":  "carevora-ai-service__clean_seed_emotion.pth",
+        "size_bytes":  44795275,
+        "last_write_utc":  "2026-12-05T07:00:36.7431005Z",
+        "sha256":  "9CA95CD5CDC25BCA58786590BC93A18383419B1EC87B13A3EE162BBE1E9A8573",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\vision_analyzer.py",
+        "backup_file":  "carevora-ai-service__vision_analyzer.py",
+        "size_bytes":  43064,
+        "last_write_utc":  "2026-12-15T10:41:48.9478315Z",
+        "sha256":  "CA2F90F0D5FD92A685C65483B21C6356DB1D762441F2275BD8B010415F299285",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\main.py",
+        "backup_file":  "carevora-ai-service__main.py",
+        "size_bytes":  29950,
+        "last_write_utc":  "2026-12-13T18:00:33.1023615Z",
+        "sha256":  "D23D3F55AADB20D2A1A837E0250BE8A67F85289815A4188B38BB488E58BA9750",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\model_metrics.json",
+        "backup_file":  "carevora-ai-service__model_metrics.json",
+        "size_bytes":  2768,
+        "last_write_utc":  "2026-12-05T02:29:19.4081339Z",
+        "sha256":  "5F072BE844FF40631B6756A7F7F668E2D51467942678E3329C0BB7515E469903",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "carevora-ai-service\\requirements.txt",
+        "backup_file":  "carevora-ai-service__requirements.txt",
+        "size_bytes":  257,
+        "last_write_utc":  "2026-12-05T11:30:39.8836889Z",
+        "sha256":  "9BA3F1BAEA5D50E86FDBC26F04E21630D1A53676FCE4B8F2C06EB20DFAE7AF46",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "lib\\features\\assessment\\application\\automatic_facial_capture_service.dart",
+        "backup_file":  "lib__features__assessment__application__automatic_facial_capture_service.dart",
+        "size_bytes":  20060,
+        "last_write_utc":  "2026-12-04T10:02:46.3236109Z",
+        "sha256":  "FB6F421DEADC333FA5B43832E980CD08F79AEE297E1DA111E4B869BED072D180",
+        "backup_sha256_match":  true
+    },
+    {
+        "relative_path":  "lib\\features\\assessment\\application\\facial_emotion_ai_service.dart",
+        "backup_file":  "lib__features__assessment__application__facial_emotion_ai_service.dart",
+        "size_bytes":  22383,
+        "last_write_utc":  "2026-12-13T03:00:03.2307188Z",
+        "sha256":  "89BA5754EFE492ED8B14046F73E1B9AA4FEE545072B565F5DED140F1AFC5DDDE",
+        "backup_sha256_match":  true
+    }
+]
