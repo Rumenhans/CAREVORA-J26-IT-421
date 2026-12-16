@@ -1,0 +1,631 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-16T03:10:01.482895+00:00",
+    "default_feature_flag": "haar",
+    "feature_flag_env_vars": [
+      "CAREVORA_FACE_DETECTOR=yunet|haar",
+      "CAREVORA_ENABLE_YUNET_DETECTOR=true|false"
+    ],
+    "emotion_models_modified_or_retrained": false,
+    "duration_seconds": 46.47
+  },
+  "haar_baseline": {
+    "negative_safety_n100": {
+      "total_negatives": 100,
+      "total_false_positives": 0,
+      "overall_fpr_percent": 0.0,
+      "blank_wall_fpr_percent": 0.0,
+      "category_false_positives": {
+        "blank_walls": 0,
+        "skin_nonface_patches": 0,
+        "nonface_textures_noise": 0,
+        "dark_glare_empty": 0
+      },
+      "mean_latency_ms": 5.26
+    },
+    "environmental_conditions_n200": {
+      "normal_lighting": {
+        "detection_rate_recall_percent": 46.5,
+        "precision_percent": 100.0,
+        "f1_percent": 63.48,
+        "mean_iou": 0.759,
+        "iou_ge_050_rate_percent": 97.85,
+        "mean_latency_ms": 7.38,
+        "p95_latency_ms": 10.0
+      },
+      "dim_lighting": {
+        "detection_rate_recall_percent": 44.5,
+        "precision_percent": 100.0,
+        "f1_percent": 61.59,
+        "mean_iou": 0.7625,
+        "iou_ge_050_rate_percent": 97.75,
+        "mean_latency_ms": 6.32,
+        "p95_latency_ms": 8.34
+      },
+      "low_lighting": {
+        "detection_rate_recall_percent": 2.0,
+        "precision_percent": 100.0,
+        "f1_percent": 3.92,
+        "mean_iou": 0.8771,
+        "iou_ge_050_rate_percent": 100.0,
+        "mean_latency_ms": 1.92,
+        "p95_latency_ms": 7.68
+      },
+      "overexposed_glare": {
+        "detection_rate_recall_percent": 35.5,
+        "precision_percent": 100.0,
+        "f1_percent": 52.4,
+        "mean_iou": 0.7638,
+        "iou_ge_050_rate_percent": 97.18,
+        "mean_latency_ms": 5.61,
+        "p95_latency_ms": 8.32
+      },
+      "head_tilt_15deg": {
+        "detection_rate_recall_percent": 6.0,
+        "precision_percent": 100.0,
+        "f1_percent": 11.32,
+        "mean_iou": 0.7803,
+        "iou_ge_050_rate_percent": 100.0,
+        "mean_latency_ms": 6.57,
+        "p95_latency_ms": 8.04
+      },
+      "head_tilt_25deg": {
+        "detection_rate_recall_percent": 0.5,
+        "precision_percent": 100.0,
+        "f1_percent": 1.0,
+        "mean_iou": 0.1803,
+        "iou_ge_050_rate_percent": 0.0,
+        "mean_latency_ms": 6.21,
+        "p95_latency_ms": 7.49
+      },
+      "eyeglasses": {
+        "detection_rate_recall_percent": 16.0,
+        "precision_percent": 100.0,
+        "f1_percent": 27.59,
+        "mean_iou": 0.7796,
+        "iou_ge_050_rate_percent": 96.88,
+        "mean_latency_ms": 6.93,
+        "p95_latency_ms": 8.06
+      }
+    },
+    "fullhead_portraits_n18": {
+      "normal_lighting": 100.0,
+      "dim_lighting": 100.0,
+      "low_lighting": 61.11,
+      "head_tilt_15deg": 94.44,
+      "head_tilt_25deg": 27.78,
+      "eyeglasses": 94.44
+    },
+    "latency_and_memory_normal_n200": {
+      "tracemalloc_peak_kb": 3015.02,
+      "rss_before_mb": 0.0,
+      "rss_after_mb": 0.0,
+      "rss_delta_mb": 0.0,
+      "detector_mean_latency_ms": 7.38,
+      "detector_p95_latency_ms": 10.0
+    }
+  },
+  "yunet_production_candidate": {
+    "negative_safety_n100": {
+      "total_negatives": 100,
+      "total_false_positives": 0,
+      "overall_fpr_percent": 0.0,
+      "blank_wall_fpr_percent": 0.0,
+      "category_false_positives": {
+        "blank_walls": 0,
+        "skin_nonface_patches": 0,
+        "nonface_textures_noise": 0,
+        "dark_glare_empty": 0
+      },
+      "mean_latency_ms": 10.84
+    },
+    "environmental_conditions_n200": {
+      "normal_lighting": {
+        "detection_rate_recall_percent": 98.0,
+        "precision_percent": 100.0,
+        "f1_percent": 98.99,
+        "mean_iou": 0.6015,
+        "iou_ge_050_rate_percent": 91.84,
+        "mean_latency_ms": 14.44,
+        "p95_latency_ms": 21.33
+      },
+      "dim_lighting": {
+        "detection_rate_recall_percent": 98.5,
+        "precision_percent": 100.0,
+        "f1_percent": 99.24,
+        "mean_iou": 0.6071,
+        "iou_ge_050_rate_percent": 94.42,
+        "mean_latency_ms": 11.13,
+        "p95_latency_ms": 18.15
+      },
+      "low_lighting": {
+        "detection_rate_recall_percent": 98.0,
+        "precision_percent": 100.0,
+        "f1_percent": 98.99,
+        "mean_iou": 0.607,
+        "iou_ge_050_rate_percent": 91.33,
+        "mean_latency_ms": 9.84,
+        "p95_latency_ms": 12.45
+      },
+      "overexposed_glare": {
+        "detection_rate_recall_percent": 78.5,
+        "precision_percent": 100.0,
+        "f1_percent": 87.96,
+        "mean_iou": 0.5929,
+        "iou_ge_050_rate_percent": 84.08,
+        "mean_latency_ms": 8.19,
+        "p95_latency_ms": 11.63
+      },
+      "head_tilt_15deg": {
+        "detection_rate_recall_percent": 96.5,
+        "precision_percent": 100.0,
+        "f1_percent": 98.22,
+        "mean_iou": 0.6394,
+        "iou_ge_050_rate_percent": 96.37,
+        "mean_latency_ms": 9.28,
+        "p95_latency_ms": 11.41
+      },
+      "head_tilt_25deg": {
+        "detection_rate_recall_percent": 90.0,
+        "precision_percent": 100.0,
+        "f1_percent": 94.74,
+        "mean_iou": 0.6654,
+        "iou_ge_050_rate_percent": 93.89,
+        "mean_latency_ms": 9.81,
+        "p95_latency_ms": 14.71
+      },
+      "eyeglasses": {
+        "detection_rate_recall_percent": 95.5,
+        "precision_percent": 100.0,
+        "f1_percent": 97.7,
+        "mean_iou": 0.6171,
+        "iou_ge_050_rate_percent": 89.01,
+        "mean_latency_ms": 8.97,
+        "p95_latency_ms": 10.81
+      }
+    },
+    "fullhead_portraits_n18": {
+      "normal_lighting": 100.0,
+      "dim_lighting": 100.0,
+      "low_lighting": 100.0,
+      "head_tilt_15deg": 100.0,
+      "head_tilt_25deg": 100.0,
+      "eyeglasses": 100.0
+    },
+    "latency_and_memory_normal_n200": {
+      "tracemalloc_peak_kb": 3241.98,
+      "rss_before_mb": 0.0,
+      "rss_after_mb": 0.0,
+      "rss_delta_mb": 0.0,
+      "detector_mean_latency_ms": 14.44,
+      "detector_p95_latency_ms": 21.33
+    }
+  },
+  "end_to_end_api_comparison": {
+    "haar": {
+      "total_calls": 20,
+      "success_count": 14,
+      "detection_rate_percent": 70.0,
+      "mean_e2e_api_latency_ms": 153.76,
+      "p95_e2e_api_latency_ms": 225.91,
+      "records": [
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.4568,
+          "affect_score": 43.0,
+          "latency_ms": 667.6
+        },
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "low_0.22x",
+          "status": "no_face",
+          "face_detected": false,
+          "five_class_emotion": null,
+          "confidence": 0.0,
+          "affect_score": null,
+          "latency_ms": 53.57
+        },
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.4827,
+          "affect_score": 42.7,
+          "latency_ms": 152.88
+        },
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.5301,
+          "affect_score": 40.9,
+          "latency_ms": 160.29
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "sad",
+          "confidence": 0.3253,
+          "affect_score": null,
+          "latency_ms": 150.27
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.3795,
+          "affect_score": 50.0,
+          "latency_ms": 202.67
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "sad",
+          "confidence": 0.3449,
+          "affect_score": null,
+          "latency_ms": 166.19
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "no_face",
+          "face_detected": false,
+          "five_class_emotion": null,
+          "confidence": 0.0,
+          "affect_score": null,
+          "latency_ms": 43.75
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.8471,
+          "affect_score": 81.9,
+          "latency_ms": 169.6
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.6168,
+          "affect_score": 64.1,
+          "latency_ms": 152.86
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.7106,
+          "affect_score": 69.5,
+          "latency_ms": 163.85
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "no_face",
+          "face_detected": false,
+          "five_class_emotion": null,
+          "confidence": 0.0,
+          "affect_score": null,
+          "latency_ms": 67.24
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.5338,
+          "affect_score": 53.2,
+          "latency_ms": 181.26
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "low_0.22x",
+          "status": "no_face",
+          "face_detected": false,
+          "five_class_emotion": null,
+          "confidence": 0.0,
+          "affect_score": null,
+          "latency_ms": 54.46
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "no_face",
+          "face_detected": false,
+          "five_class_emotion": null,
+          "confidence": 0.0,
+          "affect_score": null,
+          "latency_ms": 42.71
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "no_face",
+          "face_detected": false,
+          "five_class_emotion": null,
+          "confidence": 0.0,
+          "affect_score": null,
+          "latency_ms": 42.42
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.3523,
+          "affect_score": 46.1,
+          "latency_ms": 160.63
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.3347,
+          "affect_score": null,
+          "latency_ms": 149.92
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "sad",
+          "confidence": 0.4217,
+          "affect_score": 45.1,
+          "latency_ms": 142.83
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "sad",
+          "confidence": 0.3738,
+          "affect_score": 45.0,
+          "latency_ms": 150.25
+        }
+      ]
+    },
+    "yunet": {
+      "total_calls": 20,
+      "success_count": 20,
+      "detection_rate_percent": 100.0,
+      "mean_e2e_api_latency_ms": 156.11,
+      "p95_e2e_api_latency_ms": 191.43,
+      "records": [
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.4751,
+          "affect_score": 44.7,
+          "latency_ms": 191.43
+        },
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.4267,
+          "affect_score": 43.8,
+          "latency_ms": 148.55
+        },
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.4894,
+          "affect_score": 44.8,
+          "latency_ms": 144.45
+        },
+        {
+          "portrait": "senior_confused_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.4571,
+          "affect_score": 45.0,
+          "latency_ms": 136.96
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.304,
+          "affect_score": null,
+          "latency_ms": 147.25
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.2884,
+          "affect_score": null,
+          "latency_ms": 148.13
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "fear",
+          "confidence": 0.3547,
+          "affect_score": 47.3,
+          "latency_ms": 149.72
+        },
+        {
+          "portrait": "senior_fear_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "fear",
+          "confidence": 0.362,
+          "affect_score": 45.6,
+          "latency_ms": 147.18
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.5625,
+          "affect_score": 60.7,
+          "latency_ms": 190.08
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.7479,
+          "affect_score": 72.5,
+          "latency_ms": 191.46
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.503,
+          "affect_score": 57.5,
+          "latency_ms": 159.85
+        },
+        {
+          "portrait": "senior_happy_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "happy",
+          "confidence": 0.2821,
+          "affect_score": null,
+          "latency_ms": 169.11
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.4369,
+          "affect_score": 50.1,
+          "latency_ms": 148.82
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.5049,
+          "affect_score": 52.5,
+          "latency_ms": 145.67
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.3419,
+          "affect_score": null,
+          "latency_ms": 143.23
+        },
+        {
+          "portrait": "senior_neutral_calm_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "angry",
+          "confidence": 0.3361,
+          "affect_score": null,
+          "latency_ms": 156.22
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "normal",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.3377,
+          "affect_score": null,
+          "latency_ms": 160.71
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "low_0.22x",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "calm",
+          "confidence": 0.3278,
+          "affect_score": null,
+          "latency_ms": 144.72
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "tilt_15deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "sad",
+          "confidence": 0.2965,
+          "affect_score": null,
+          "latency_ms": 152.6
+        },
+        {
+          "portrait": "senior_sad_face.jpg",
+          "condition": "tilt_25deg",
+          "status": "success",
+          "face_detected": true,
+          "five_class_emotion": "sad",
+          "confidence": 0.3366,
+          "affect_score": null,
+          "latency_ms": 146.09
+        }
+      ]
+    }
+  },
+  "hardware_webcam_live_probe_yunet": {
+    "camera_opened": true,
+    "frames": 10,
+    "no_face": 8,
+    "success": 2,
+    "mean_latency_ms": 95.9
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "evaluation_timestamp_utc": "2026-12-16T03:20:33Z",
+  "pilot_configuration": {
+    "global_default": "haar",
+    "pilot_enabled": true,
+    "pilot_detector": "yunet",
+    "pilot_header": "X-Carevora-Detector-Pilot",
+    "pilot_resident_ids": [
+      "pilot-resident-1",
+      "pilot-resident-2"
+    ],
+    "require_consent_for_pilot": true,
+    "notes": "Controlled CAREVORA pilot configuration. Global default detector remains 'haar' until pilot results are reviewed and separately approved."
+  },
+  "global_default_detector": "haar",
+  "hardware_webcam_status": "live_hardware_40_frames",
+  "total_pilot_frames_evaluated": 560,
+  "yunet_pilot": {
+    "mode": "yunet_pilot",
+    "total_frames": 520,
+    "overall_mean_latency_ms": 127.63,
+    "overall_p95_latency_ms": 167.87,
+    "telemetry": {
+      "haar_calls": 0,
+      "yunet_calls": 520,
+      "yunet_success": 440,
+      "yunet_no_face": 80,
+      "yunet_fallback_to_haar": 0,
+      "yunet_fallback_rate": 0.0
+    },
+    "sessions": {
+      "normal_indoor": {
+        "frames": 80,
+        "success_count": 80,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 150.66,
+        "p95_latency_ms": 168.09,
+        "max_latency_ms": 687.57,
+        "emotion_distribution": {
+          "calm": 33,
+          "angry": 10,
+          "sad": 17,
+          "fear": 10,
+          "happy": 10
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 72,
+          "emotion_flips": 4,
+          "flip_rate_pct": 5.56,
+          "mean_sequence_mode_agreement_pct": 96.25,
+          "mean_confidence": 0.5026,
+          "std_confidence": 0.142
+        }
+      },
+      "dim_lighting": {
+        "frames": 80,
+        "success_count": 80,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 142.3,
+        "p95_latency_ms": 162.45,
+        "max_latency_ms": 168.44,
+        "emotion_distribution": {
+          "calm": 15,
+          "angry": 11,
+          "fear": 3,
+          "sad": 21,
+          "happy": 30
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 72,
+          "emotion_flips": 14,
+          "flip_rate_pct": 19.44,
+          "mean_sequence_mode_agreement_pct": 86.25,
+          "mean_confidence": 0.5791,
+          "std_confidence": 0.2591
+        }
+      },
+      "low_light_bedside": {
+        "frames": 80,
+        "success_count": 80,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 141.67,
+        "p95_latency_ms": 159.97,
+        "max_latency_ms": 190.09,
+        "emotion_distribution": {
+          "angry": 10,
+          "sad": 7,
+          "calm": 43,
+          "fear": 10,
+          "happy": 10
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 72,
+          "emotion_flips": 10,
+          "flip_rate_pct": 13.89,
+          "mean_sequence_mode_agreement_pct": 91.25,
+          "mean_confidence": 0.5232,
+          "std_confidence": 0.1933
+        }
+      },
+      "head_tilt": {
+        "frames": 80,
+        "success_count": 80,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 149.69,
+        "p95_latency_ms": 163.84,
+        "max_latency_ms": 178.63,
+        "emotion_distribution": {
+          "calm": 9,
+          "sad": 45,
+          "happy": 20,
+          "fear": 4,
+          "angry": 2
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 72,
+          "emotion_flips": 14,
+          "flip_rate_pct": 19.44,
+          "mean_sequence_mode_agreement_pct": 88.75,
+          "mean_confidence": 0.5044,
+          "std_confidence": 0.2371
+        }
+      },
+      "eyeglasses_occlusion": {
+        "frames": 80,
+        "success_count": 80,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 148.08,
+        "p95_latency_ms": 177.75,
+        "max_latency_ms": 194.98,
+        "emotion_distribution": {
+          "sad": 13,
+          "fear": 10,
+          "happy": 10,
+          "calm": 27,
+          "angry": 20
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 72,
+          "emotion_flips": 5,
+          "flip_rate_pct": 6.94,
+          "mean_sequence_mode_agreement_pct": 96.25,
+          "mean_confidence": 0.4276,
+          "std_confidence": 0.0687
+        }
+      },
+      "no_face_safety": {
+        "frames": 80,
+        "success_count": 0,
+        "no_face_count": 80,
+        "error_count": 0,
+        "false_positive_rate_pct": 0.0,
+        "mean_latency_ms": 17.41,
+        "p95_latency_ms": 33.39,
+        "max_latency_ms": 51.17,
+        "emotion_distribution": {},
+        "stability": null
+      },
+      "live_hardware_webcam": {
+        "frames": 40,
+        "success_count": 40,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 159.51,
+        "p95_latency_ms": 176.72,
+        "max_latency_ms": 186.79,
+        "emotion_distribution": {
+          "sad": 40
+        },
+        "stability": {
+          "sequences_evaluated": 1,
+          "consecutive_transitions": 39,
+          "emotion_flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_sequence_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.391,
+          "std_confidence": 0.0367
+        }
+      }
+    }
+  },
+  "haar_rollback_baseline": {
+    "mode": "haar_rollback_baseline",
+    "total_frames": 520,
+    "overall_mean_latency_ms": 107.05,
+    "overall_p95_latency_ms": 232.74,
+    "telemetry": {
+      "haar_calls": 520,
+      "yunet_calls": 0,
+      "yunet_success": 0,
+      "yunet_no_face": 0,
+      "yunet_fallback_to_haar": 0,
+      "yunet_fallback_rate": 0.0
+    },
+    "sessions": {
+      "normal_indoor": {
+        "frames": 80,
+        "success_count": 80,
+        "no_face_count": 0,
+        "error_count": 0,
+        "detection_rate_pct": 100.0,
+        "mean_latency_ms": 143.09,
+        "p95_latency_ms": 166.63,
+        "max_latency_ms": 298.77,
+        "emotion_distribution": {
+          "fear": 20,
+          "angry": 10,
+          "sad": 10,
+          "happy": 10,
+          "calm": 30
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 72,
+          "emotion_flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_sequence_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.5709,
+          "std_confidence": 0.1419
+        }
+      },
+      "dim_lighting": {
+        "frames": 80,
+        "success_count": 54,
+        "no_face_count": 26,
+        "error_count": 0,
+        "detection_rate_pct": 67.5,
+        "mean_latency_ms": 132.24,
+        "p95_latency_ms": 341.13,
+        "max_latency_ms": 396.52,
+        "emotion_distribution": {
+          "calm": 13,
+          "sad": 20,
+          "happy": 21
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 46,
+          "emotion_flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_sequence_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.6414,
+          "std_confidence": 0.2145
+        }
+      },
+      "low_light_bedside": {
+        "frames": 80,
+        "success_count": 38,
+        "no_face_count": 42,
+        "error_count": 0,
+        "detection_rate_pct": 47.5,
+        "mean_latency_ms": 109.38,
+        "p95_latency_ms": 223.51,
+        "max_latency_ms": 532.14,
+        "emotion_distribution": {
+          "angry": 5,
+          "calm": 26,
+          "sad": 3,
+          "happy": 3,
+          "fear": 1
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 32,
+          "emotion_flips": 7,
+          "flip_rate_pct": 21.88,
+          "mean_sequence_mode_agreement_pct": 92.78,
+          "mean_confidence": 0.4983,
+          "std_confidence": 0.1492
+        }
+      },
+      "head_tilt": {
+        "frames": 80,
+        "success_count": 34,
+        "no_face_count": 46,
+        "error_count": 0,
+        "detection_rate_pct": 42.5,
+        "mean_latency_ms": 115.04,
+        "p95_latency_ms": 243.29,
+        "max_latency_ms": 476.12,
+        "emotion_distribution": {
+          "sad": 19,
+          "happy": 15
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 30,
+          "emotion_flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_sequence_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.6505,
+          "std_confidence": 0.2369
+        }
+      },
+      "eyeglasses_occlusion": {
+        "frames": 80,
+        "success_count": 54,
+        "no_face_count": 26,
+        "error_count": 0,
+        "detection_rate_pct": 67.5,
+        "mean_latency_ms": 150.99,
+        "p95_latency_ms": 323.85,
+        "max_latency_ms": 405.68,
+        "emotion_distribution": {
+          "sad": 10,
+          "fear": 14,
+          "happy": 2,
+          "calm": 18,
+          "angry": 10
+        },
+        "stability": {
+          "sequences_evaluated": 8,
+          "consecutive_transitions": 47,
+          "emotion_flips": 2,
+          "flip_rate_pct": 4.26,
+          "mean_sequence_mode_agreement_pct": 97.14,
+          "mean_confidence": 0.4526,
+          "std_confidence": 0.0405
+        }
+      },
+      "no_face_safety": {
+        "frames": 80,
+        "success_count": 0,
+        "no_face_count": 80,
+        "error_count": 0,
+        "false_positive_rate_pct": 0.0,
+        "mean_latency_ms": 16.66,
+        "p95_latency_ms": 31.36,
+        "max_latency_ms": 55.05,
+        "emotion_distribution": {},
+        "stability": null
+      },
+      "live_hardware_webcam": {
+        "frames": 40,
+        "success_count": 0,
+        "no_face_count": 40,
+        "error_count": 0,
+        "detection_rate_pct": 0.0,
+        "mean_latency_ms": 56.87,
+        "p95_latency_ms": 98.99,
+        "max_latency_ms": 108.78,
+        "emotion_distribution": {},
+        "stability": {
+          "sequences_evaluated": 1,
+          "consecutive_transitions": 0,
+          "emotion_flips": 0,
+          "flip_rate_pct": null,
+          "mean_sequence_mode_agreement_pct": null,
+          "mean_confidence": null,
+          "std_confidence": 0.0
+        }
+      }
+    }
+  },
+  "session_8_resilience_and_fallback": {
+    "frames": 40,
+    "disconnect_corrupt_frames": 5,
+    "disconnect_graceful_handled": 5,
+    "post_disconnect_recovery_frames": 5,
+    "post_disconnect_recovery_success": 5,
+    "consent_denied_checks": 5,
+    "consent_rejected_http_403": 5,
+    "consent_restored_checks": 5,
+    "consent_restored_success": 5,
+    "fault_injected_fallback_frames": 20,
+    "fault_injected_graceful_outcomes": 20,
+    "yunet_fallback_to_haar_counted": 20,
+    "mean_latency_ms": 127.28,
+    "p95_latency_ms": 183.87,
+    "global_default_isolation_verified": true
+  }
+}

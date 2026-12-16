@@ -1,0 +1,218 @@
+{
+  "source_dataset_path": "C:\\Users\\HP\\Downloads\\archive (1).zip",
+  "source_dataset_sha256": "86c6796dc768cfe75820232cb5d5c7b68837217e339783b55b0978d7bd6ed2ef",
+  "source_preserved_unchanged": true,
+  "raw_total_images": 35221,
+  "raw_train_images": 28044,
+  "raw_test_images": 7177,
+  "exact_file_md5_stats": {
+    "duplicate_groups": 1491,
+    "redundant_copies": 1814,
+    "within_train_groups": 917,
+    "within_test_groups": 50,
+    "cross_train_test_groups": 524,
+    "label_conflict_groups": 57,
+    "cross_split_label_conflict_groups": 25
+  },
+  "exact_pixel_sha256_stats": {
+    "duplicate_groups": 1491,
+    "redundant_copies": 1814,
+    "within_train_groups": 917,
+    "within_test_groups": 50,
+    "cross_train_test_groups": 524,
+    "label_conflict_groups": 57,
+    "cross_split_label_conflict_groups": 25
+  },
+  "exact_and_mirrored_pixel_stats": {
+    "duplicate_groups": 1491,
+    "redundant_copies": 1814,
+    "within_train_groups": 917,
+    "within_test_groups": 50,
+    "cross_train_test_groups": 524,
+    "label_conflict_groups": 57,
+    "cross_split_label_conflict_groups": 25
+  },
+  "verified_near_duplicate_pairs_among_unique_reps": 977,
+  "near_duplicate_criteria": "16x16 cosine >= 0.94 prefilter + 48x48 verification (Pearson corr >= 0.95 OR MAD <= 8.0 across orig & mirrored)",
+  "total_connected_clusters": 32645,
+  "redundant_copies_removed": 2576,
+  "quarantined_label_conflict_clusters": 142,
+  "unambiguous_usable_clusters": 32503,
+  "sample_near_duplicate_pairs": [
+    {
+      "a": "test/angry/PrivateTest_14444117.jpg",
+      "b": "train/angry/Training_77971888.jpg",
+      "mad": 8.244,
+      "corr": 0.96937,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_20953901.jpg",
+      "b": "train/sad/Training_1389634.jpg",
+      "mad": 6.81,
+      "corr": 0.9883,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_20953901.jpg",
+      "b": "train/sad/Training_25083767.jpg",
+      "mad": 20.446,
+      "corr": 0.96173,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_22203098.jpg",
+      "b": "train/angry/Training_15081195.jpg",
+      "mad": 9.806,
+      "corr": 0.95155,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_23120934.jpg",
+      "b": "train/angry/Training_39945497.jpg",
+      "mad": 10.113,
+      "corr": 0.9535,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_23120934.jpg",
+      "b": "train/angry/Training_52654745.jpg",
+      "mad": 5.73,
+      "corr": 0.97993,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_26560060.jpg",
+      "b": "train/angry/Training_9952687.jpg",
+      "mad": 11.476,
+      "corr": 0.96041,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_33746988.jpg",
+      "b": "test/angry/PublicTest_69194031.jpg",
+      "mad": 7.863,
+      "corr": 0.94923,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_33746988.jpg",
+      "b": "train/angry/Training_233976.jpg",
+      "mad": 6.714,
+      "corr": 0.96003,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_33746988.jpg",
+      "b": "train/angry/Training_70272883.jpg",
+      "mad": 0.883,
+      "corr": 0.99951,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_33746988.jpg",
+      "b": "train/angry/Training_78618686.jpg",
+      "mad": 6.067,
+      "corr": 0.96571,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_33861977.jpg",
+      "b": "test/angry/PrivateTest_64954005.jpg",
+      "mad": 3.066,
+      "corr": 0.99676,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_33861977.jpg",
+      "b": "train/angry/Training_14530363.jpg",
+      "mad": 8.222,
+      "corr": 0.97936,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_35186407.jpg",
+      "b": "train/neutral/Training_31260105.jpg",
+      "mad": 9.278,
+      "corr": 0.9502,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_37769125.jpg",
+      "b": "test/angry/PrivateTest_41308674.jpg",
+      "mad": 3.755,
+      "corr": 0.98375,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_37769125.jpg",
+      "b": "train/angry/Training_71241230.jpg",
+      "mad": 47.172,
+      "corr": 0.99663,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_39402661.jpg",
+      "b": "train/fear/Training_91588777.jpg",
+      "mad": 13.7,
+      "corr": 0.97546,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_41308674.jpg",
+      "b": "train/angry/Training_71241230.jpg",
+      "mad": 46.78,
+      "corr": 0.97799,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_43692546.jpg",
+      "b": "test/angry/PrivateTest_50685265.jpg",
+      "mad": 1.927,
+      "corr": 0.99867,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_43692546.jpg",
+      "b": "test/fear/PublicTest_97108933.jpg",
+      "mad": 1.488,
+      "corr": 0.9989,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_43692546.jpg",
+      "b": "train/angry/Training_54878698.jpg",
+      "mad": 1.978,
+      "corr": 0.99798,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_43692546.jpg",
+      "b": "train/angry/Training_60157856.jpg",
+      "mad": 2.457,
+      "corr": 0.99878,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_43692546.jpg",
+      "b": "train/angry/Training_75182084.jpg",
+      "mad": 1.785,
+      "corr": 0.99796,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_50685265.jpg",
+      "b": "test/fear/PublicTest_97108933.jpg",
+      "mad": 1.236,
+      "corr": 0.99962,
+      "orient": "orig"
+    },
+    {
+      "a": "test/angry/PrivateTest_50685265.jpg",
+      "b": "train/angry/Training_54878698.jpg",
+      "mad": 1.263,
+      "corr": 0.99938,
+      "orient": "orig"
+    }
+  ]
+}

@@ -1,0 +1,3515 @@
+{
+  "metadata": {
+    "protocol_name": "CAREVORA_FER2013_INDEPENDENT_V1",
+    "protocol_version": "1.0.0",
+    "evaluated_at_utc": "2026-12-16T02:42:49.833205+00:00",
+    "evaluation_classification": "RETROSPECTIVE_LEAKAGE_CONTROLLED_EVALUATION",
+    "unbiased_locked_test_claim": false,
+    "reason_not_unbiased": "Although fer2013_independent_v1 eliminates cross-split exact/near duplicates (694 clusters) and conflicting-label clusters (142 clusters) between train and val/locked_test, historical checkpoint selection for emotion_model_synthetic.pth (line 271), resnet18_emotion_synthetic.pth (line 223), and clean_seed_emotion.pth (lines 254-262) originally used the un-deduplicated FER-2013 test split during epoch selection. Results must be interpreted strictly as retrospective leakage-controlled benchmarks of existing pretrained checkpoints.",
+    "models_retrained_or_modified": false,
+    "locked_test_used_for_tuning_or_selection": false,
+    "runtime_notes": {
+      "python": "3.13.14",
+      "torch": "2.14.0+cpu",
+      "image_resolution": "48x48 lossless PNG from fer2013_independent_v1",
+      "tta_applied": "Original + horizontal mirror average",
+      "open_mouth_fear_calibration_note": "_apply_open_mouth_fear_calibration is inactive on 48x48 images (requires min(cw, ch) >= 96).",
+      "highres_au_calibration_note": "_apply_highres_au_calibration is skipped because clean_seed_emotion.pth is loaded (and also requires min >= 96)."
+    },
+    "model_availability": {
+      "LightweightEmotionCNN (emotion_model.pth)": true,
+      "Synthetic CNN (emotion_model_synthetic.pth)": true,
+      "Calibrator (emotion_synthetic_calibrator.joblib)": true,
+      "ResNet18 (resnet18_emotion_synthetic.pth)": true,
+      "Clean Seed ResNet (clean_seed_emotion.pth)": true
+    },
+    "duration_seconds": 427.27
+  },
+  "seven_class_benchmark": {
+    "label_space": [
+      "angry",
+      "disgust",
+      "fear",
+      "happy",
+      "neutral",
+      "sad",
+      "surprise"
+    ],
+    "random_chance_percent": 14.29,
+    "val_n3166": {
+      "LightweightEmotionCNN (emotion_model.pth) [single-crop]": {
+        "total_samples": 3166,
+        "correct_predictions": 1589,
+        "overall_accuracy_percent": 50.19,
+        "macro_precision_percent": 39.53,
+        "macro_recall_percent": 39.59,
+        "macro_f1_percent": 38.22,
+        "weighted_precision_percent": 47.19,
+        "weighted_recall_percent": 50.19,
+        "weighted_f1_percent": 47.27,
+        "per_class": {
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 30.91,
+            "precision_percent": 39.29,
+            "recall_percent": 30.91,
+            "f1_percent": 34.6
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 8.25,
+            "precision_percent": 32.11,
+            "recall_percent": 8.25,
+            "f1_percent": 13.13
+          },
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 80.02,
+            "precision_percent": 65.17,
+            "recall_percent": 80.02,
+            "f1_percent": 71.84
+          },
+          "neutral": {
+            "support": 578,
+            "accuracy_recall_percent": 57.44,
+            "precision_percent": 43.46,
+            "recall_percent": 57.44,
+            "f1_percent": 49.48
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 44.67,
+            "precision_percent": 40.06,
+            "recall_percent": 44.67,
+            "f1_percent": 42.24
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 55.81,
+            "precision_percent": 56.65,
+            "recall_percent": 55.81,
+            "f1_percent": 56.23
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              132,
+              0,
+              15,
+              68,
+              82,
+              110,
+              20
+            ],
+            [
+              15,
+              0,
+              2,
+              9,
+              1,
+              10,
+              0
+            ],
+            [
+              53,
+              0,
+              35,
+              65,
+              95,
+              119,
+              57
+            ],
+            [
+              40,
+              0,
+              10,
+              681,
+              57,
+              45,
+              18
+            ],
+            [
+              39,
+              0,
+              10,
+              99,
+              332,
+              87,
+              11
+            ],
+            [
+              47,
+              0,
+              17,
+              93,
+              157,
+              260,
+              8
+            ],
+            [
+              10,
+              0,
+              20,
+              30,
+              40,
+              18,
+              149
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4394,
+          "std": 0.2277,
+          "min": 0.1785,
+          "p10": 0.2427,
+          "p25": 0.275,
+          "median_p50": 0.3373,
+          "p75": 0.5381,
+          "p90": 0.8619,
+          "p95": 0.9469,
+          "max": 0.999,
+          "mean_confidence_correct": 0.5349,
+          "mean_confidence_incorrect": 0.3431,
+          "ece_10_bins": 0.0637,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1683,
+          "low_confidence_rejection_rate_percent": 53.16,
+          "accepted_count": 1483,
+          "accuracy_on_accepted_predictions_percent": 67.7,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 29,
+              "percent": 0.92
+            },
+            "0.20-0.35": {
+              "count": 1654,
+              "percent": 52.24
+            },
+            "0.35-0.50": {
+              "count": 608,
+              "percent": 19.2
+            },
+            "0.50-0.70": {
+              "count": 338,
+              "percent": 10.68
+            },
+            "0.70-0.85": {
+              "count": 203,
+              "percent": 6.41
+            },
+            "0.85-1.00": {
+              "count": 334,
+              "percent": 10.55
+            }
+          }
+        }
+      },
+      "LightweightEmotionCNN (emotion_model.pth) [TTA]": {
+        "total_samples": 3166,
+        "correct_predictions": 1585,
+        "overall_accuracy_percent": 50.06,
+        "macro_precision_percent": 39.15,
+        "macro_recall_percent": 39.33,
+        "macro_f1_percent": 37.83,
+        "weighted_precision_percent": 46.74,
+        "weighted_recall_percent": 50.06,
+        "weighted_f1_percent": 46.89,
+        "per_class": {
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 29.27,
+            "precision_percent": 38.82,
+            "recall_percent": 29.27,
+            "f1_percent": 33.38
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 7.78,
+            "precision_percent": 31.43,
+            "recall_percent": 7.78,
+            "f1_percent": 12.48
+          },
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 81.67,
+            "precision_percent": 64.47,
+            "recall_percent": 81.67,
+            "f1_percent": 72.06
+          },
+          "neutral": {
+            "support": 578,
+            "accuracy_recall_percent": 57.61,
+            "precision_percent": 43.36,
+            "recall_percent": 57.61,
+            "f1_percent": 49.48
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 42.78,
+            "precision_percent": 39.78,
+            "recall_percent": 42.78,
+            "f1_percent": 41.23
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 56.18,
+            "precision_percent": 56.18,
+            "recall_percent": 56.18,
+            "f1_percent": 56.18
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              125,
+              0,
+              16,
+              72,
+              83,
+              111,
+              20
+            ],
+            [
+              16,
+              0,
+              2,
+              9,
+              1,
+              9,
+              0
+            ],
+            [
+              53,
+              0,
+              33,
+              68,
+              98,
+              110,
+              62
+            ],
+            [
+              32,
+              0,
+              11,
+              695,
+              53,
+              42,
+              18
+            ],
+            [
+              39,
+              0,
+              6,
+              101,
+              333,
+              89,
+              10
+            ],
+            [
+              48,
+              0,
+              18,
+              100,
+              160,
+              249,
+              7
+            ],
+            [
+              9,
+              0,
+              19,
+              33,
+              40,
+              16,
+              150
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4369,
+          "std": 0.2273,
+          "min": 0.1702,
+          "p10": 0.2413,
+          "p25": 0.2744,
+          "median_p50": 0.3357,
+          "p75": 0.5276,
+          "p90": 0.8592,
+          "p95": 0.9478,
+          "max": 0.9984,
+          "mean_confidence_correct": 0.5332,
+          "mean_confidence_incorrect": 0.3404,
+          "ece_10_bins": 0.0644,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1696,
+          "low_confidence_rejection_rate_percent": 53.57,
+          "accepted_count": 1470,
+          "accuracy_on_accepted_predictions_percent": 68.3,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 30,
+              "percent": 0.95
+            },
+            "0.20-0.35": {
+              "count": 1666,
+              "percent": 52.62
+            },
+            "0.35-0.50": {
+              "count": 618,
+              "percent": 19.52
+            },
+            "0.50-0.70": {
+              "count": 312,
+              "percent": 9.85
+            },
+            "0.70-0.85": {
+              "count": 204,
+              "percent": 6.44
+            },
+            "0.85-1.00": {
+              "count": 336,
+              "percent": 10.61
+            }
+          }
+        }
+      },
+      "Synthetic CNN (emotion_model_synthetic.pth) [single-crop]": {
+        "total_samples": 3166,
+        "correct_predictions": 1597,
+        "overall_accuracy_percent": 50.44,
+        "macro_precision_percent": 42.78,
+        "macro_recall_percent": 40.23,
+        "macro_f1_percent": 40.76,
+        "weighted_precision_percent": 52.15,
+        "weighted_recall_percent": 50.44,
+        "weighted_f1_percent": 50.72,
+        "per_class": {
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 47.31,
+            "precision_percent": 34.59,
+            "recall_percent": 47.31,
+            "f1_percent": 39.96
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 23.11,
+            "precision_percent": 26.78,
+            "recall_percent": 23.11,
+            "f1_percent": 24.81
+          },
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 73.44,
+            "precision_percent": 81.91,
+            "recall_percent": 73.44,
+            "f1_percent": 77.45
+          },
+          "neutral": {
+            "support": 578,
+            "accuracy_recall_percent": 51.73,
+            "precision_percent": 50.42,
+            "recall_percent": 51.73,
+            "f1_percent": 51.07
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 45.53,
+            "precision_percent": 37.8,
+            "recall_percent": 45.53,
+            "f1_percent": 41.31
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 40.45,
+            "precision_percent": 67.92,
+            "recall_percent": 40.45,
+            "f1_percent": 50.7
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              202,
+              0,
+              47,
+              22,
+              52,
+              101,
+              3
+            ],
+            [
+              23,
+              0,
+              3,
+              4,
+              3,
+              4,
+              0
+            ],
+            [
+              102,
+              0,
+              98,
+              23,
+              52,
+              115,
+              34
+            ],
+            [
+              59,
+              0,
+              30,
+              625,
+              52,
+              77,
+              8
+            ],
+            [
+              72,
+              0,
+              37,
+              38,
+              299,
+              130,
+              2
+            ],
+            [
+              103,
+              0,
+              55,
+              36,
+              119,
+              265,
+              4
+            ],
+            [
+              23,
+              0,
+              96,
+              15,
+              16,
+              9,
+              108
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4521,
+          "std": 0.2159,
+          "min": 0.1892,
+          "p10": 0.2666,
+          "p25": 0.3005,
+          "median_p50": 0.3603,
+          "p75": 0.5235,
+          "p90": 0.8654,
+          "p95": 0.9577,
+          "max": 0.9988,
+          "mean_confidence_correct": 0.547,
+          "mean_confidence_incorrect": 0.3555,
+          "ece_10_bins": 0.0524,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1473,
+          "low_confidence_rejection_rate_percent": 46.53,
+          "accepted_count": 1693,
+          "accuracy_on_accepted_predictions_percent": 65.86,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 1,
+              "percent": 0.03
+            },
+            "0.20-0.35": {
+              "count": 1472,
+              "percent": 46.49
+            },
+            "0.35-0.50": {
+              "count": 833,
+              "percent": 26.31
+            },
+            "0.50-0.70": {
+              "count": 356,
+              "percent": 11.24
+            },
+            "0.70-0.85": {
+              "count": 171,
+              "percent": 5.4
+            },
+            "0.85-1.00": {
+              "count": 333,
+              "percent": 10.52
+            }
+          }
+        }
+      },
+      "Synthetic CNN (emotion_model_synthetic.pth) [TTA]": {
+        "total_samples": 3166,
+        "correct_predictions": 1595,
+        "overall_accuracy_percent": 50.38,
+        "macro_precision_percent": 42.34,
+        "macro_recall_percent": 40.11,
+        "macro_f1_percent": 40.53,
+        "weighted_precision_percent": 51.76,
+        "weighted_recall_percent": 50.38,
+        "weighted_f1_percent": 50.53,
+        "per_class": {
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 47.31,
+            "precision_percent": 34.18,
+            "recall_percent": 47.31,
+            "f1_percent": 39.69
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 20.75,
+            "precision_percent": 24.79,
+            "recall_percent": 20.75,
+            "f1_percent": 22.59
+          },
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 73.44,
+            "precision_percent": 80.85,
+            "recall_percent": 73.44,
+            "f1_percent": 76.97
+          },
+          "neutral": {
+            "support": 578,
+            "accuracy_recall_percent": 51.38,
+            "precision_percent": 50.94,
+            "recall_percent": 51.38,
+            "f1_percent": 51.16
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 47.08,
+            "precision_percent": 39.14,
+            "recall_percent": 47.08,
+            "f1_percent": 42.75
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 40.82,
+            "precision_percent": 66.46,
+            "recall_percent": 40.82,
+            "f1_percent": 50.58
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              202,
+              0,
+              43,
+              21,
+              50,
+              107,
+              4
+            ],
+            [
+              23,
+              0,
+              2,
+              6,
+              2,
+              4,
+              0
+            ],
+            [
+              109,
+              0,
+              88,
+              22,
+              48,
+              122,
+              35
+            ],
+            [
+              60,
+              0,
+              32,
+              625,
+              60,
+              65,
+              9
+            ],
+            [
+              78,
+              0,
+              36,
+              44,
+              297,
+              120,
+              3
+            ],
+            [
+              99,
+              0,
+              57,
+              37,
+              111,
+              274,
+              4
+            ],
+            [
+              20,
+              0,
+              97,
+              18,
+              15,
+              8,
+              109
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4495,
+          "std": 0.2152,
+          "min": 0.1949,
+          "p10": 0.2652,
+          "p25": 0.3003,
+          "median_p50": 0.3596,
+          "p75": 0.5176,
+          "p90": 0.8599,
+          "p95": 0.9541,
+          "max": 0.9988,
+          "mean_confidence_correct": 0.5454,
+          "mean_confidence_incorrect": 0.3521,
+          "ece_10_bins": 0.0544,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1487,
+          "low_confidence_rejection_rate_percent": 46.97,
+          "accepted_count": 1679,
+          "accuracy_on_accepted_predictions_percent": 65.93,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 1,
+              "percent": 0.03
+            },
+            "0.20-0.35": {
+              "count": 1486,
+              "percent": 46.94
+            },
+            "0.35-0.50": {
+              "count": 828,
+              "percent": 26.15
+            },
+            "0.50-0.70": {
+              "count": 360,
+              "percent": 11.37
+            },
+            "0.70-0.85": {
+              "count": 162,
+              "percent": 5.12
+            },
+            "0.85-1.00": {
+              "count": 329,
+              "percent": 10.39
+            }
+          }
+        }
+      },
+      "incompatible_5class_models": {
+        "models": [
+          "ResNet18 (resnet18_emotion_synthetic.pth)",
+          "Clean Seed ResNet (clean_seed_emotion.pth)",
+          "Calibrator (emotion_synthetic_calibrator.joblib)",
+          "Active 5-Model Ensemble (ens5)"
+        ],
+        "reason": "Native 5-class architectures (happy, sad, angry, fear, calm) have no disgust or surprise output heads and cannot be evaluated on the 7-class benchmark without inventing ungrounded inverse label mappings."
+      }
+    },
+    "locked_test_n3166": {
+      "LightweightEmotionCNN (emotion_model.pth) [single-crop]": {
+        "total_samples": 3166,
+        "correct_predictions": 1567,
+        "overall_accuracy_percent": 49.49,
+        "macro_precision_percent": 39.19,
+        "macro_recall_percent": 38.94,
+        "macro_f1_percent": 37.85,
+        "weighted_precision_percent": 46.44,
+        "weighted_recall_percent": 49.49,
+        "weighted_f1_percent": 46.65,
+        "per_class": {
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 28.74,
+            "precision_percent": 36.94,
+            "recall_percent": 28.74,
+            "f1_percent": 32.33
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 9.43,
+            "precision_percent": 32.0,
+            "recall_percent": 9.43,
+            "f1_percent": 14.57
+          },
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 82.0,
+            "precision_percent": 64.6,
+            "recall_percent": 82.0,
+            "f1_percent": 72.27
+          },
+          "neutral": {
+            "support": 579,
+            "accuracy_recall_percent": 53.37,
+            "precision_percent": 41.81,
+            "recall_percent": 53.37,
+            "f1_percent": 46.89
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 42.51,
+            "precision_percent": 38.59,
+            "recall_percent": 42.51,
+            "f1_percent": 40.46
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 56.55,
+            "precision_percent": 60.4,
+            "recall_percent": 56.55,
+            "f1_percent": 58.41
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              123,
+              0,
+              18,
+              81,
+              91,
+              105,
+              10
+            ],
+            [
+              18,
+              0,
+              2,
+              2,
+              5,
+              8,
+              2
+            ],
+            [
+              62,
+              0,
+              40,
+              78,
+              90,
+              97,
+              57
+            ],
+            [
+              30,
+              0,
+              9,
+              697,
+              50,
+              52,
+              12
+            ],
+            [
+              33,
+              0,
+              5,
+              109,
+              309,
+              114,
+              9
+            ],
+            [
+              62,
+              0,
+              27,
+              81,
+              155,
+              247,
+              9
+            ],
+            [
+              5,
+              0,
+              24,
+              31,
+              39,
+              17,
+              151
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.436,
+          "std": 0.2279,
+          "min": 0.1729,
+          "p10": 0.24,
+          "p25": 0.275,
+          "median_p50": 0.3351,
+          "p75": 0.5297,
+          "p90": 0.8647,
+          "p95": 0.9521,
+          "max": 0.9983,
+          "mean_confidence_correct": 0.5318,
+          "mean_confidence_incorrect": 0.3422,
+          "ece_10_bins": 0.059,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1717,
+          "low_confidence_rejection_rate_percent": 54.23,
+          "accepted_count": 1449,
+          "accuracy_on_accepted_predictions_percent": 66.74,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 30,
+              "percent": 0.95
+            },
+            "0.20-0.35": {
+              "count": 1687,
+              "percent": 53.28
+            },
+            "0.35-0.50": {
+              "count": 587,
+              "percent": 18.54
+            },
+            "0.50-0.70": {
+              "count": 342,
+              "percent": 10.8
+            },
+            "0.70-0.85": {
+              "count": 184,
+              "percent": 5.81
+            },
+            "0.85-1.00": {
+              "count": 336,
+              "percent": 10.61
+            }
+          }
+        }
+      },
+      "LightweightEmotionCNN (emotion_model.pth) [TTA]": {
+        "total_samples": 3166,
+        "correct_predictions": 1580,
+        "overall_accuracy_percent": 49.91,
+        "macro_precision_percent": 39.38,
+        "macro_recall_percent": 39.26,
+        "macro_f1_percent": 37.95,
+        "weighted_precision_percent": 46.59,
+        "weighted_recall_percent": 49.91,
+        "weighted_f1_percent": 46.76,
+        "per_class": {
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 28.04,
+            "precision_percent": 37.62,
+            "recall_percent": 28.04,
+            "f1_percent": 32.13
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 8.25,
+            "precision_percent": 31.53,
+            "recall_percent": 8.25,
+            "f1_percent": 13.08
+          },
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 82.71,
+            "precision_percent": 63.97,
+            "recall_percent": 82.71,
+            "f1_percent": 72.14
+          },
+          "neutral": {
+            "support": 579,
+            "accuracy_recall_percent": 54.75,
+            "precision_percent": 42.61,
+            "recall_percent": 54.75,
+            "f1_percent": 47.92
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 43.03,
+            "precision_percent": 39.18,
+            "recall_percent": 43.03,
+            "f1_percent": 41.02
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 58.05,
+            "precision_percent": 60.78,
+            "recall_percent": 58.05,
+            "f1_percent": 59.39
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              120,
+              0,
+              17,
+              86,
+              90,
+              106,
+              9
+            ],
+            [
+              17,
+              0,
+              2,
+              3,
+              5,
+              8,
+              2
+            ],
+            [
+              60,
+              0,
+              35,
+              83,
+              92,
+              95,
+              59
+            ],
+            [
+              27,
+              0,
+              9,
+              703,
+              47,
+              52,
+              12
+            ],
+            [
+              33,
+              0,
+              4,
+              105,
+              317,
+              113,
+              7
+            ],
+            [
+              56,
+              0,
+              22,
+              88,
+              154,
+              250,
+              11
+            ],
+            [
+              6,
+              0,
+              22,
+              31,
+              39,
+              14,
+              155
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4338,
+          "std": 0.2271,
+          "min": 0.1697,
+          "p10": 0.2397,
+          "p25": 0.2741,
+          "median_p50": 0.3314,
+          "p75": 0.521,
+          "p90": 0.8637,
+          "p95": 0.9493,
+          "max": 0.9982,
+          "mean_confidence_correct": 0.5282,
+          "mean_confidence_incorrect": 0.3398,
+          "ece_10_bins": 0.0652,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1724,
+          "low_confidence_rejection_rate_percent": 54.45,
+          "accepted_count": 1442,
+          "accuracy_on_accepted_predictions_percent": 66.37,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 41,
+              "percent": 1.3
+            },
+            "0.20-0.35": {
+              "count": 1683,
+              "percent": 53.16
+            },
+            "0.35-0.50": {
+              "count": 587,
+              "percent": 18.54
+            },
+            "0.50-0.70": {
+              "count": 338,
+              "percent": 10.68
+            },
+            "0.70-0.85": {
+              "count": 182,
+              "percent": 5.75
+            },
+            "0.85-1.00": {
+              "count": 335,
+              "percent": 10.58
+            }
+          }
+        }
+      },
+      "Synthetic CNN (emotion_model_synthetic.pth) [single-crop]": {
+        "total_samples": 3166,
+        "correct_predictions": 1571,
+        "overall_accuracy_percent": 49.62,
+        "macro_precision_percent": 42.49,
+        "macro_recall_percent": 39.57,
+        "macro_f1_percent": 40.21,
+        "weighted_precision_percent": 51.43,
+        "weighted_recall_percent": 49.62,
+        "weighted_f1_percent": 49.91,
+        "per_class": {
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 47.43,
+            "precision_percent": 34.29,
+            "recall_percent": 47.43,
+            "f1_percent": 39.8
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 25.0,
+            "precision_percent": 28.8,
+            "recall_percent": 25.0,
+            "f1_percent": 26.77
+          },
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 74.0,
+            "precision_percent": 80.33,
+            "recall_percent": 74.0,
+            "f1_percent": 77.04
+          },
+          "neutral": {
+            "support": 579,
+            "accuracy_recall_percent": 47.5,
+            "precision_percent": 49.46,
+            "recall_percent": 47.5,
+            "f1_percent": 48.46
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 43.37,
+            "precision_percent": 35.29,
+            "recall_percent": 43.37,
+            "f1_percent": 38.92
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 39.7,
+            "precision_percent": 69.28,
+            "recall_percent": 39.7,
+            "f1_percent": 50.48
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              203,
+              0,
+              31,
+              30,
+              52,
+              109,
+              3
+            ],
+            [
+              22,
+              0,
+              5,
+              3,
+              3,
+              3,
+              1
+            ],
+            [
+              92,
+              0,
+              106,
+              29,
+              56,
+              113,
+              28
+            ],
+            [
+              73,
+              0,
+              26,
+              629,
+              45,
+              67,
+              10
+            ],
+            [
+              63,
+              0,
+              40,
+              45,
+              275,
+              153,
+              3
+            ],
+            [
+              127,
+              0,
+              61,
+              32,
+              107,
+              252,
+              2
+            ],
+            [
+              12,
+              0,
+              99,
+              15,
+              18,
+              17,
+              106
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4488,
+          "std": 0.2151,
+          "min": 0.1881,
+          "p10": 0.2641,
+          "p25": 0.2978,
+          "median_p50": 0.3625,
+          "p75": 0.5208,
+          "p90": 0.8526,
+          "p95": 0.9622,
+          "max": 0.9992,
+          "mean_confidence_correct": 0.5459,
+          "mean_confidence_incorrect": 0.3531,
+          "ece_10_bins": 0.0482,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1462,
+          "low_confidence_rejection_rate_percent": 46.18,
+          "accepted_count": 1704,
+          "accuracy_on_accepted_predictions_percent": 64.5,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 3,
+              "percent": 0.09
+            },
+            "0.20-0.35": {
+              "count": 1459,
+              "percent": 46.08
+            },
+            "0.35-0.50": {
+              "count": 852,
+              "percent": 26.91
+            },
+            "0.50-0.70": {
+              "count": 364,
+              "percent": 11.5
+            },
+            "0.70-0.85": {
+              "count": 169,
+              "percent": 5.34
+            },
+            "0.85-1.00": {
+              "count": 319,
+              "percent": 10.08
+            }
+          }
+        }
+      },
+      "Synthetic CNN (emotion_model_synthetic.pth) [TTA]": {
+        "total_samples": 3166,
+        "correct_predictions": 1600,
+        "overall_accuracy_percent": 50.54,
+        "macro_precision_percent": 43.37,
+        "macro_recall_percent": 40.29,
+        "macro_f1_percent": 40.98,
+        "weighted_precision_percent": 52.31,
+        "weighted_recall_percent": 50.54,
+        "weighted_f1_percent": 50.8,
+        "per_class": {
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 47.66,
+            "precision_percent": 35.48,
+            "recall_percent": 47.66,
+            "f1_percent": 40.68
+          },
+          "disgust": {
+            "support": 37,
+            "accuracy_recall_percent": 0.0,
+            "precision_percent": 0.0,
+            "recall_percent": 0.0,
+            "f1_percent": 0.0
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 25.24,
+            "precision_percent": 29.32,
+            "recall_percent": 25.24,
+            "f1_percent": 27.12
+          },
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 75.53,
+            "precision_percent": 81.27,
+            "recall_percent": 75.53,
+            "f1_percent": 78.29
+          },
+          "neutral": {
+            "support": 579,
+            "accuracy_recall_percent": 48.19,
+            "precision_percent": 50.36,
+            "recall_percent": 48.19,
+            "f1_percent": 49.25
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 44.58,
+            "precision_percent": 35.48,
+            "recall_percent": 44.58,
+            "f1_percent": 39.51
+          },
+          "surprise": {
+            "support": 267,
+            "accuracy_recall_percent": 40.82,
+            "precision_percent": 71.71,
+            "recall_percent": 40.82,
+            "f1_percent": 52.03
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "angry",
+            "disgust",
+            "fear",
+            "happy",
+            "neutral",
+            "sad",
+            "surprise"
+          ],
+          "matrix": [
+            [
+              204,
+              0,
+              32,
+              29,
+              51,
+              108,
+              4
+            ],
+            [
+              22,
+              0,
+              5,
+              3,
+              2,
+              5,
+              0
+            ],
+            [
+              95,
+              0,
+              107,
+              26,
+              55,
+              116,
+              25
+            ],
+            [
+              61,
+              0,
+              24,
+              642,
+              44,
+              69,
+              10
+            ],
+            [
+              67,
+              0,
+              35,
+              41,
+              279,
+              155,
+              2
+            ],
+            [
+              115,
+              0,
+              66,
+              33,
+              106,
+              259,
+              2
+            ],
+            [
+              11,
+              0,
+              96,
+              16,
+              17,
+              18,
+              109
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.446,
+          "std": 0.2142,
+          "min": 0.1905,
+          "p10": 0.2653,
+          "p25": 0.2967,
+          "median_p50": 0.3585,
+          "p75": 0.5145,
+          "p90": 0.8491,
+          "p95": 0.9611,
+          "max": 0.9988,
+          "mean_confidence_correct": 0.5398,
+          "mean_confidence_incorrect": 0.3502,
+          "ece_10_bins": 0.0594,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1500,
+          "low_confidence_rejection_rate_percent": 47.38,
+          "accepted_count": 1666,
+          "accuracy_on_accepted_predictions_percent": 65.97,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 3,
+              "percent": 0.09
+            },
+            "0.20-0.35": {
+              "count": 1497,
+              "percent": 47.28
+            },
+            "0.35-0.50": {
+              "count": 836,
+              "percent": 26.41
+            },
+            "0.50-0.70": {
+              "count": 356,
+              "percent": 11.24
+            },
+            "0.70-0.85": {
+              "count": 158,
+              "percent": 4.99
+            },
+            "0.85-1.00": {
+              "count": 316,
+              "percent": 9.98
+            }
+          }
+        }
+      },
+      "incompatible_5class_models": {
+        "models": [
+          "ResNet18 (resnet18_emotion_synthetic.pth)",
+          "Clean Seed ResNet (clean_seed_emotion.pth)",
+          "Calibrator (emotion_synthetic_calibrator.joblib)",
+          "Active 5-Model Ensemble (ens5)"
+        ],
+        "reason": "Native 5-class architectures (happy, sad, angry, fear, calm) have no disgust or surprise output heads and cannot be evaluated on the 7-class benchmark without inventing ungrounded inverse label mappings."
+      }
+    }
+  },
+  "five_class_benchmark": {
+    "label_space": [
+      "happy",
+      "sad",
+      "angry",
+      "fear",
+      "calm"
+    ],
+    "random_chance_percent": 20.0,
+    "seven_to_five_projection": {
+      "happy": "p[happy]",
+      "sad": "p[sad] + 0.35 * p[disgust]",
+      "angry": "p[angry] + 0.65 * p[disgust]",
+      "fear": "p[fear] + 0.55 * p[surprise]",
+      "calm": "p[neutral] + 0.25 * p[surprise] (renormalized to sum=1.0)"
+    },
+    "val_n2862": {
+      "LightweightEmotionCNN (emotion_model.pth, 7->5 TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1504,
+        "overall_accuracy_percent": 52.55,
+        "macro_precision_percent": 48.3,
+        "macro_recall_percent": 47.41,
+        "macro_f1_percent": 47.11,
+        "weighted_precision_percent": 50.95,
+        "weighted_recall_percent": 52.55,
+        "weighted_f1_percent": 51.08,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 81.08,
+            "precision_percent": 68.93,
+            "recall_percent": 81.08,
+            "f1_percent": 74.51
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 39.0,
+            "precision_percent": 42.91,
+            "recall_percent": 39.0,
+            "f1_percent": 40.86
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 31.38,
+            "precision_percent": 40.36,
+            "recall_percent": 31.38,
+            "f1_percent": 35.31
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 27.12,
+            "precision_percent": 43.23,
+            "recall_percent": 27.12,
+            "f1_percent": 33.33
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 58.48,
+            "precision_percent": 46.05,
+            "recall_percent": 58.48,
+            "f1_percent": 51.52
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              690,
+              30,
+              33,
+              42,
+              56
+            ],
+            [
+              94,
+              227,
+              60,
+              39,
+              162
+            ],
+            [
+              63,
+              103,
+              134,
+              46,
+              81
+            ],
+            [
+              58,
+              93,
+              61,
+              115,
+              97
+            ],
+            [
+              96,
+              76,
+              44,
+              24,
+              338
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4479,
+          "std": 0.2171,
+          "min": 0.2171,
+          "p10": 0.2609,
+          "p25": 0.2915,
+          "median_p50": 0.3539,
+          "p75": 0.5286,
+          "p90": 0.8541,
+          "p95": 0.9527,
+          "max": 0.9984,
+          "mean_confidence_correct": 0.5348,
+          "mean_confidence_incorrect": 0.3516,
+          "ece_10_bins": 0.0776,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1398,
+          "low_confidence_rejection_rate_percent": 48.85,
+          "accepted_count": 1464,
+          "accuracy_on_accepted_predictions_percent": 68.24,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 1398,
+              "percent": 48.85
+            },
+            "0.35-0.50": {
+              "count": 671,
+              "percent": 23.45
+            },
+            "0.50-0.70": {
+              "count": 340,
+              "percent": 11.88
+            },
+            "0.70-0.85": {
+              "count": 156,
+              "percent": 5.45
+            },
+            "0.85-1.00": {
+              "count": 297,
+              "percent": 10.38
+            }
+          }
+        }
+      },
+      "Synthetic CNN (emotion_model_synthetic.pth, 7->5 TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1516,
+        "overall_accuracy_percent": 52.97,
+        "macro_precision_percent": 50.51,
+        "macro_recall_percent": 49.74,
+        "macro_f1_percent": 49.66,
+        "weighted_precision_percent": 55.23,
+        "weighted_recall_percent": 52.97,
+        "weighted_f1_percent": 53.68,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 72.62,
+            "precision_percent": 85.01,
+            "recall_percent": 72.62,
+            "f1_percent": 78.33
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 45.36,
+            "precision_percent": 40.68,
+            "recall_percent": 45.36,
+            "f1_percent": 42.89
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 49.65,
+            "precision_percent": 35.45,
+            "recall_percent": 49.65,
+            "f1_percent": 41.37
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 30.19,
+            "precision_percent": 38.32,
+            "recall_percent": 30.19,
+            "f1_percent": 33.77
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 50.87,
+            "precision_percent": 53.07,
+            "recall_percent": 50.87,
+            "f1_percent": 51.94
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              618,
+              60,
+              67,
+              48,
+              58
+            ],
+            [
+              30,
+              264,
+              114,
+              66,
+              108
+            ],
+            [
+              19,
+              99,
+              212,
+              49,
+              48
+            ],
+            [
+              19,
+              112,
+              119,
+              128,
+              46
+            ],
+            [
+              41,
+              114,
+              86,
+              43,
+              294
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4746,
+          "std": 0.2153,
+          "min": 0.2275,
+          "p10": 0.2875,
+          "p25": 0.3188,
+          "median_p50": 0.382,
+          "p75": 0.5643,
+          "p90": 0.8813,
+          "p95": 0.9629,
+          "max": 0.9988,
+          "mean_confidence_correct": 0.5635,
+          "mean_confidence_incorrect": 0.3744,
+          "ece_10_bins": 0.0551,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1135,
+          "low_confidence_rejection_rate_percent": 39.66,
+          "accepted_count": 1727,
+          "accuracy_on_accepted_predictions_percent": 64.91,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 1135,
+              "percent": 39.66
+            },
+            "0.35-0.50": {
+              "count": 848,
+              "percent": 29.63
+            },
+            "0.50-0.70": {
+              "count": 375,
+              "percent": 13.1
+            },
+            "0.70-0.85": {
+              "count": 179,
+              "percent": 6.25
+            },
+            "0.85-1.00": {
+              "count": 325,
+              "percent": 11.36
+            }
+          }
+        }
+      },
+      "Calibrator (emotion_synthetic_calibrator.joblib, TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1573,
+        "overall_accuracy_percent": 54.96,
+        "macro_precision_percent": 52.56,
+        "macro_recall_percent": 52.51,
+        "macro_f1_percent": 52.24,
+        "weighted_precision_percent": 57.02,
+        "weighted_recall_percent": 54.96,
+        "weighted_f1_percent": 55.71,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 72.97,
+            "precision_percent": 84.26,
+            "recall_percent": 72.97,
+            "f1_percent": 78.21
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 42.96,
+            "precision_percent": 47.17,
+            "recall_percent": 42.96,
+            "f1_percent": 44.96
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 50.82,
+            "precision_percent": 39.31,
+            "recall_percent": 50.82,
+            "f1_percent": 44.33
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 44.58,
+            "precision_percent": 38.73,
+            "recall_percent": 44.58,
+            "f1_percent": 41.45
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 51.21,
+            "precision_percent": 53.33,
+            "recall_percent": 51.21,
+            "f1_percent": 52.25
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              621,
+              50,
+              68,
+              54,
+              58
+            ],
+            [
+              38,
+              250,
+              89,
+              106,
+              99
+            ],
+            [
+              26,
+              66,
+              217,
+              70,
+              48
+            ],
+            [
+              18,
+              82,
+              81,
+              189,
+              54
+            ],
+            [
+              34,
+              82,
+              97,
+              69,
+              296
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.6919,
+          "std": 0.1974,
+          "min": 0.2263,
+          "p10": 0.433,
+          "p25": 0.5146,
+          "median_p50": 0.694,
+          "p75": 0.863,
+          "p90": 0.9772,
+          "p95": 0.9935,
+          "max": 0.9998,
+          "mean_confidence_correct": 0.7606,
+          "mean_confidence_incorrect": 0.608,
+          "ece_10_bins": 0.1422,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 42,
+          "low_confidence_rejection_rate_percent": 1.47,
+          "accepted_count": 2820,
+          "accuracy_on_accepted_predictions_percent": 55.32,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 42,
+              "percent": 1.47
+            },
+            "0.35-0.50": {
+              "count": 604,
+              "percent": 21.1
+            },
+            "0.50-0.70": {
+              "count": 803,
+              "percent": 28.06
+            },
+            "0.70-0.85": {
+              "count": 644,
+              "percent": 22.5
+            },
+            "0.85-1.00": {
+              "count": 769,
+              "percent": 26.87
+            }
+          }
+        }
+      },
+      "ResNet18 (resnet18_emotion_synthetic.pth, TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1800,
+        "overall_accuracy_percent": 62.89,
+        "macro_precision_percent": 60.6,
+        "macro_recall_percent": 59.97,
+        "macro_f1_percent": 59.89,
+        "weighted_precision_percent": 64.33,
+        "weighted_recall_percent": 62.89,
+        "weighted_f1_percent": 63.2,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 78.61,
+            "precision_percent": 90.9,
+            "recall_percent": 78.61,
+            "f1_percent": 84.31
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 52.92,
+            "precision_percent": 53.01,
+            "recall_percent": 52.92,
+            "f1_percent": 52.97
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 55.97,
+            "precision_percent": 53.59,
+            "recall_percent": 55.97,
+            "f1_percent": 54.75
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 42.45,
+            "precision_percent": 51.72,
+            "recall_percent": 42.45,
+            "f1_percent": 46.63
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 69.9,
+            "precision_percent": 53.79,
+            "recall_percent": 69.9,
+            "f1_percent": 60.8
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              669,
+              33,
+              37,
+              35,
+              77
+            ],
+            [
+              22,
+              308,
+              67,
+              47,
+              138
+            ],
+            [
+              17,
+              58,
+              239,
+              53,
+              60
+            ],
+            [
+              7,
+              100,
+              65,
+              180,
+              72
+            ],
+            [
+              21,
+              82,
+              38,
+              33,
+              404
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.6272,
+          "std": 0.2038,
+          "min": 0.2301,
+          "p10": 0.377,
+          "p25": 0.4574,
+          "median_p50": 0.5908,
+          "p75": 0.8047,
+          "p90": 0.9431,
+          "p95": 0.9705,
+          "max": 0.9973,
+          "mean_confidence_correct": 0.6947,
+          "mean_confidence_incorrect": 0.5128,
+          "ece_10_bins": 0.0166,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 180,
+          "low_confidence_rejection_rate_percent": 6.29,
+          "accepted_count": 2682,
+          "accuracy_on_accepted_predictions_percent": 64.8,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 180,
+              "percent": 6.29
+            },
+            "0.35-0.50": {
+              "count": 795,
+              "percent": 27.78
+            },
+            "0.50-0.70": {
+              "count": 860,
+              "percent": 30.05
+            },
+            "0.70-0.85": {
+              "count": 443,
+              "percent": 15.48
+            },
+            "0.85-1.00": {
+              "count": 584,
+              "percent": 20.41
+            }
+          }
+        }
+      },
+      "Clean Seed ResNet (clean_seed_emotion.pth, TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1542,
+        "overall_accuracy_percent": 53.88,
+        "macro_precision_percent": 50.94,
+        "macro_recall_percent": 48.68,
+        "macro_f1_percent": 47.85,
+        "weighted_precision_percent": 53.37,
+        "weighted_recall_percent": 53.88,
+        "weighted_f1_percent": 52.01,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 80.85,
+            "precision_percent": 71.15,
+            "recall_percent": 80.85,
+            "f1_percent": 75.69
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 39.18,
+            "precision_percent": 45.69,
+            "recall_percent": 39.18,
+            "f1_percent": 42.18
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 37.7,
+            "precision_percent": 40.35,
+            "recall_percent": 37.7,
+            "f1_percent": 38.98
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 19.58,
+            "precision_percent": 51.88,
+            "recall_percent": 19.58,
+            "f1_percent": 28.42
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 66.09,
+            "precision_percent": 45.64,
+            "recall_percent": 66.09,
+            "f1_percent": 53.99
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              688,
+              31,
+              46,
+              15,
+              71
+            ],
+            [
+              85,
+              228,
+              82,
+              32,
+              155
+            ],
+            [
+              71,
+              74,
+              161,
+              18,
+              103
+            ],
+            [
+              45,
+              98,
+              72,
+              83,
+              126
+            ],
+            [
+              78,
+              68,
+              38,
+              12,
+              382
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.531,
+          "std": 0.2067,
+          "min": 0.2259,
+          "p10": 0.3179,
+          "p25": 0.3704,
+          "median_p50": 0.4631,
+          "p75": 0.6536,
+          "p90": 0.8964,
+          "p95": 0.9604,
+          "max": 0.9974,
+          "mean_confidence_correct": 0.6096,
+          "mean_confidence_incorrect": 0.4393,
+          "ece_10_bins": 0.0148,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 538,
+          "low_confidence_rejection_rate_percent": 18.8,
+          "accepted_count": 2324,
+          "accuracy_on_accepted_predictions_percent": 58.65,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 538,
+              "percent": 18.8
+            },
+            "0.35-0.50": {
+              "count": 1099,
+              "percent": 38.4
+            },
+            "0.50-0.70": {
+              "count": 615,
+              "percent": 21.49
+            },
+            "0.70-0.85": {
+              "count": 246,
+              "percent": 8.6
+            },
+            "0.85-1.00": {
+              "count": 364,
+              "percent": 12.72
+            }
+          }
+        }
+      },
+      "Active 5-Model Ensemble (raw weighted blend, no mult.)": {
+        "total_samples": 2862,
+        "correct_predictions": 1799,
+        "overall_accuracy_percent": 62.86,
+        "macro_precision_percent": 59.99,
+        "macro_recall_percent": 59.2,
+        "macro_f1_percent": 59.08,
+        "weighted_precision_percent": 63.06,
+        "weighted_recall_percent": 62.86,
+        "weighted_f1_percent": 62.52,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 82.37,
+            "precision_percent": 84.97,
+            "recall_percent": 82.37,
+            "f1_percent": 83.65
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 51.55,
+            "precision_percent": 53.19,
+            "recall_percent": 51.55,
+            "f1_percent": 52.36
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 54.1,
+            "precision_percent": 53.23,
+            "recall_percent": 54.1,
+            "f1_percent": 53.66
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 37.03,
+            "precision_percent": 53.58,
+            "recall_percent": 37.03,
+            "f1_percent": 43.79
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 70.93,
+            "precision_percent": 54.96,
+            "recall_percent": 70.93,
+            "f1_percent": 61.93
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              701,
+              30,
+              38,
+              29,
+              53
+            ],
+            [
+              39,
+              300,
+              67,
+              38,
+              138
+            ],
+            [
+              27,
+              65,
+              231,
+              40,
+              64
+            ],
+            [
+              19,
+              95,
+              72,
+              157,
+              81
+            ],
+            [
+              39,
+              74,
+              26,
+              29,
+              410
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.5129,
+          "std": 0.1993,
+          "min": 0.2195,
+          "p10": 0.3115,
+          "p25": 0.3605,
+          "median_p50": 0.4524,
+          "p75": 0.6142,
+          "p90": 0.8733,
+          "p95": 0.9441,
+          "max": 0.9947,
+          "mean_confidence_correct": 0.5783,
+          "mean_confidence_incorrect": 0.4021,
+          "ece_10_bins": 0.1157,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 629,
+          "low_confidence_rejection_rate_percent": 21.98,
+          "accepted_count": 2233,
+          "accuracy_on_accepted_predictions_percent": 70.26,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 629,
+              "percent": 21.98
+            },
+            "0.35-0.50": {
+              "count": 1093,
+              "percent": 38.19
+            },
+            "0.50-0.70": {
+              "count": 608,
+              "percent": 21.24
+            },
+            "0.70-0.85": {
+              "count": 214,
+              "percent": 7.48
+            },
+            "0.85-1.00": {
+              "count": 318,
+              "percent": 11.11
+            }
+          }
+        }
+      },
+      "Active 5-Model Ensemble (vision_analyzer.py active)": {
+        "total_samples": 2862,
+        "correct_predictions": 1805,
+        "overall_accuracy_percent": 63.07,
+        "macro_precision_percent": 60.0,
+        "macro_recall_percent": 59.73,
+        "macro_f1_percent": 59.57,
+        "weighted_precision_percent": 63.21,
+        "weighted_recall_percent": 63.07,
+        "weighted_f1_percent": 62.88,
+        "per_class": {
+          "happy": {
+            "support": 851,
+            "accuracy_recall_percent": 82.26,
+            "precision_percent": 84.85,
+            "recall_percent": 82.26,
+            "f1_percent": 83.53
+          },
+          "sad": {
+            "support": 582,
+            "accuracy_recall_percent": 50.52,
+            "precision_percent": 54.44,
+            "recall_percent": 50.52,
+            "f1_percent": 52.41
+          },
+          "angry": {
+            "support": 427,
+            "accuracy_recall_percent": 56.21,
+            "precision_percent": 51.84,
+            "recall_percent": 56.21,
+            "f1_percent": 53.93
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 40.8,
+            "precision_percent": 52.27,
+            "recall_percent": 40.8,
+            "f1_percent": 45.83
+          },
+          "calm": {
+            "support": 578,
+            "accuracy_recall_percent": 68.86,
+            "precision_percent": 56.61,
+            "recall_percent": 68.86,
+            "f1_percent": 62.14
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              700,
+              33,
+              38,
+              34,
+              46
+            ],
+            [
+              40,
+              294,
+              77,
+              44,
+              127
+            ],
+            [
+              26,
+              54,
+              240,
+              49,
+              58
+            ],
+            [
+              18,
+              85,
+              74,
+              173,
+              74
+            ],
+            [
+              41,
+              74,
+              34,
+              31,
+              398
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.5098,
+          "std": 0.1999,
+          "min": 0.2137,
+          "p10": 0.3096,
+          "p25": 0.356,
+          "median_p50": 0.4471,
+          "p75": 0.6128,
+          "p90": 0.8726,
+          "p95": 0.9446,
+          "max": 0.9945,
+          "mean_confidence_correct": 0.5744,
+          "mean_confidence_incorrect": 0.3995,
+          "ece_10_bins": 0.1209,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 657,
+          "low_confidence_rejection_rate_percent": 22.96,
+          "accepted_count": 2205,
+          "accuracy_on_accepted_predictions_percent": 70.61,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 657,
+              "percent": 22.96
+            },
+            "0.35-0.50": {
+              "count": 1069,
+              "percent": 37.35
+            },
+            "0.50-0.70": {
+              "count": 607,
+              "percent": 21.21
+            },
+            "0.70-0.85": {
+              "count": 211,
+              "percent": 7.37
+            },
+            "0.85-1.00": {
+              "count": 318,
+              "percent": 11.11
+            }
+          }
+        }
+      }
+    },
+    "locked_test_n2862": {
+      "LightweightEmotionCNN (emotion_model.pth, 7->5 TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1478,
+        "overall_accuracy_percent": 51.64,
+        "macro_precision_percent": 47.34,
+        "macro_recall_percent": 46.45,
+        "macro_f1_percent": 46.18,
+        "weighted_precision_percent": 49.94,
+        "weighted_recall_percent": 51.64,
+        "weighted_f1_percent": 50.14,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 81.06,
+            "precision_percent": 67.62,
+            "recall_percent": 81.06,
+            "f1_percent": 73.73
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 38.73,
+            "precision_percent": 42.06,
+            "recall_percent": 38.73,
+            "f1_percent": 40.32
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 29.67,
+            "precision_percent": 38.6,
+            "recall_percent": 29.67,
+            "f1_percent": 33.55
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 27.36,
+            "precision_percent": 43.28,
+            "recall_percent": 27.36,
+            "f1_percent": 33.53
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 55.44,
+            "precision_percent": 45.15,
+            "recall_percent": 55.44,
+            "f1_percent": 49.77
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              689,
+              44,
+              33,
+              29,
+              55
+            ],
+            [
+              78,
+              225,
+              67,
+              57,
+              154
+            ],
+            [
+              79,
+              87,
+              127,
+              46,
+              89
+            ],
+            [
+              74,
+              80,
+              62,
+              116,
+              92
+            ],
+            [
+              99,
+              99,
+              40,
+              20,
+              321
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.4448,
+          "std": 0.2172,
+          "min": 0.2156,
+          "p10": 0.2607,
+          "p25": 0.292,
+          "median_p50": 0.3483,
+          "p75": 0.5271,
+          "p90": 0.8604,
+          "p95": 0.9592,
+          "max": 0.9982,
+          "mean_confidence_correct": 0.532,
+          "mean_confidence_incorrect": 0.3517,
+          "ece_10_bins": 0.0716,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1446,
+          "low_confidence_rejection_rate_percent": 50.52,
+          "accepted_count": 1416,
+          "accuracy_on_accepted_predictions_percent": 66.03,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 1446,
+              "percent": 50.52
+            },
+            "0.35-0.50": {
+              "count": 638,
+              "percent": 22.29
+            },
+            "0.50-0.70": {
+              "count": 344,
+              "percent": 12.02
+            },
+            "0.70-0.85": {
+              "count": 141,
+              "percent": 4.93
+            },
+            "0.85-1.00": {
+              "count": 293,
+              "percent": 10.24
+            }
+          }
+        }
+      },
+      "Synthetic CNN (emotion_model_synthetic.pth, 7->5 TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1495,
+        "overall_accuracy_percent": 52.24,
+        "macro_precision_percent": 49.87,
+        "macro_recall_percent": 48.97,
+        "macro_f1_percent": 48.96,
+        "weighted_precision_percent": 54.35,
+        "weighted_recall_percent": 52.24,
+        "weighted_f1_percent": 52.89,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 74.47,
+            "precision_percent": 83.95,
+            "recall_percent": 74.47,
+            "f1_percent": 78.93
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 41.31,
+            "precision_percent": 36.42,
+            "recall_percent": 41.31,
+            "f1_percent": 38.71
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 50.23,
+            "precision_percent": 35.89,
+            "recall_percent": 50.23,
+            "f1_percent": 41.87
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 31.84,
+            "precision_percent": 40.18,
+            "recall_percent": 31.84,
+            "f1_percent": 35.53
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 46.98,
+            "precision_percent": 52.92,
+            "recall_percent": 46.98,
+            "f1_percent": 49.77
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              633,
+              62,
+              70,
+              43,
+              42
+            ],
+            [
+              32,
+              240,
+              135,
+              75,
+              99
+            ],
+            [
+              27,
+              98,
+              215,
+              38,
+              50
+            ],
+            [
+              24,
+              112,
+              102,
+              135,
+              51
+            ],
+            [
+              38,
+              147,
+              77,
+              45,
+              272
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.469,
+          "std": 0.2131,
+          "min": 0.2247,
+          "p10": 0.2864,
+          "p25": 0.317,
+          "median_p50": 0.3777,
+          "p75": 0.5492,
+          "p90": 0.8717,
+          "p95": 0.967,
+          "max": 0.9988,
+          "mean_confidence_correct": 0.5611,
+          "mean_confidence_incorrect": 0.3683,
+          "ece_10_bins": 0.0533,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 1140,
+          "low_confidence_rejection_rate_percent": 39.83,
+          "accepted_count": 1722,
+          "accuracy_on_accepted_predictions_percent": 65.1,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 1140,
+              "percent": 39.83
+            },
+            "0.35-0.50": {
+              "count": 881,
+              "percent": 30.78
+            },
+            "0.50-0.70": {
+              "count": 368,
+              "percent": 12.86
+            },
+            "0.70-0.85": {
+              "count": 161,
+              "percent": 5.63
+            },
+            "0.85-1.00": {
+              "count": 312,
+              "percent": 10.9
+            }
+          }
+        }
+      },
+      "Calibrator (emotion_synthetic_calibrator.joblib, TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1511,
+        "overall_accuracy_percent": 52.8,
+        "macro_precision_percent": 50.33,
+        "macro_recall_percent": 50.11,
+        "macro_f1_percent": 50.02,
+        "weighted_precision_percent": 54.49,
+        "weighted_recall_percent": 52.8,
+        "weighted_f1_percent": 53.45,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 71.29,
+            "precision_percent": 80.59,
+            "recall_percent": 71.29,
+            "f1_percent": 75.66
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 41.82,
+            "precision_percent": 42.63,
+            "recall_percent": 41.82,
+            "f1_percent": 42.22
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 46.26,
+            "precision_percent": 35.74,
+            "recall_percent": 46.26,
+            "f1_percent": 40.33
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 41.27,
+            "precision_percent": 40.51,
+            "recall_percent": 41.27,
+            "f1_percent": 40.89
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 49.91,
+            "precision_percent": 52.17,
+            "recall_percent": 49.91,
+            "f1_percent": 51.02
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              606,
+              67,
+              78,
+              35,
+              64
+            ],
+            [
+              47,
+              243,
+              108,
+              94,
+              89
+            ],
+            [
+              30,
+              71,
+              198,
+              68,
+              61
+            ],
+            [
+              22,
+              89,
+              87,
+              175,
+              51
+            ],
+            [
+              47,
+              100,
+              83,
+              60,
+              289
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.6915,
+          "std": 0.1992,
+          "min": 0.2775,
+          "p10": 0.4257,
+          "p25": 0.5136,
+          "median_p50": 0.6963,
+          "p75": 0.8671,
+          "p90": 0.9747,
+          "p95": 0.9924,
+          "max": 0.9998,
+          "mean_confidence_correct": 0.7691,
+          "mean_confidence_incorrect": 0.6047,
+          "ece_10_bins": 0.1635,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 58,
+          "low_confidence_rejection_rate_percent": 2.03,
+          "accepted_count": 2804,
+          "accuracy_on_accepted_predictions_percent": 53.39,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 58,
+              "percent": 2.03
+            },
+            "0.35-0.50": {
+              "count": 590,
+              "percent": 20.61
+            },
+            "0.50-0.70": {
+              "count": 799,
+              "percent": 27.92
+            },
+            "0.70-0.85": {
+              "count": 632,
+              "percent": 22.08
+            },
+            "0.85-1.00": {
+              "count": 783,
+              "percent": 27.36
+            }
+          }
+        }
+      },
+      "ResNet18 (resnet18_emotion_synthetic.pth, TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1778,
+        "overall_accuracy_percent": 62.12,
+        "macro_precision_percent": 60.25,
+        "macro_recall_percent": 59.22,
+        "macro_f1_percent": 59.24,
+        "weighted_precision_percent": 63.86,
+        "weighted_recall_percent": 62.12,
+        "weighted_f1_percent": 62.49,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 77.65,
+            "precision_percent": 91.03,
+            "recall_percent": 77.65,
+            "f1_percent": 83.81
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 53.01,
+            "precision_percent": 49.52,
+            "recall_percent": 53.01,
+            "f1_percent": 51.21
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 55.61,
+            "precision_percent": 52.65,
+            "recall_percent": 55.61,
+            "f1_percent": 54.09
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 41.27,
+            "precision_percent": 54.52,
+            "recall_percent": 41.27,
+            "f1_percent": 46.98
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 68.57,
+            "precision_percent": 53.5,
+            "recall_percent": 68.57,
+            "f1_percent": 60.11
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              660,
+              45,
+              42,
+              19,
+              84
+            ],
+            [
+              19,
+              308,
+              70,
+              52,
+              132
+            ],
+            [
+              14,
+              63,
+              238,
+              44,
+              69
+            ],
+            [
+              10,
+              112,
+              67,
+              175,
+              60
+            ],
+            [
+              22,
+              94,
+              35,
+              31,
+              397
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.6166,
+          "std": 0.2018,
+          "min": 0.2456,
+          "p10": 0.3699,
+          "p25": 0.4466,
+          "median_p50": 0.5843,
+          "p75": 0.7765,
+          "p90": 0.9327,
+          "p95": 0.9719,
+          "max": 0.9976,
+          "mean_confidence_correct": 0.6864,
+          "mean_confidence_incorrect": 0.5022,
+          "ece_10_bins": 0.0247,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 198,
+          "low_confidence_rejection_rate_percent": 6.92,
+          "accepted_count": 2664,
+          "accuracy_on_accepted_predictions_percent": 64.41,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 198,
+              "percent": 6.92
+            },
+            "0.35-0.50": {
+              "count": 799,
+              "percent": 27.92
+            },
+            "0.50-0.70": {
+              "count": 897,
+              "percent": 31.34
+            },
+            "0.70-0.85": {
+              "count": 458,
+              "percent": 16.0
+            },
+            "0.85-1.00": {
+              "count": 510,
+              "percent": 17.82
+            }
+          }
+        }
+      },
+      "Clean Seed ResNet (clean_seed_emotion.pth, TTA)": {
+        "total_samples": 2862,
+        "correct_predictions": 1487,
+        "overall_accuracy_percent": 51.96,
+        "macro_precision_percent": 49.21,
+        "macro_recall_percent": 46.62,
+        "macro_f1_percent": 45.91,
+        "weighted_precision_percent": 51.42,
+        "weighted_recall_percent": 51.96,
+        "weighted_f1_percent": 50.03,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 81.18,
+            "precision_percent": 68.73,
+            "recall_percent": 81.18,
+            "f1_percent": 74.43
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 36.66,
+            "precision_percent": 43.56,
+            "recall_percent": 36.66,
+            "f1_percent": 39.81
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 35.28,
+            "precision_percent": 39.53,
+            "recall_percent": 35.28,
+            "f1_percent": 37.28
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 19.34,
+            "precision_percent": 51.9,
+            "recall_percent": 19.34,
+            "f1_percent": 28.18
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 60.62,
+            "precision_percent": 42.34,
+            "recall_percent": 60.62,
+            "f1_percent": 49.86
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              690,
+              36,
+              34,
+              10,
+              80
+            ],
+            [
+              92,
+              213,
+              88,
+              29,
+              159
+            ],
+            [
+              69,
+              75,
+              151,
+              25,
+              108
+            ],
+            [
+              68,
+              74,
+              69,
+              82,
+              131
+            ],
+            [
+              85,
+              91,
+              40,
+              12,
+              351
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.5329,
+          "std": 0.2074,
+          "min": 0.2281,
+          "p10": 0.3152,
+          "p25": 0.3688,
+          "median_p50": 0.4728,
+          "p75": 0.6553,
+          "p90": 0.903,
+          "p95": 0.9599,
+          "max": 0.9977,
+          "mean_confidence_correct": 0.6168,
+          "mean_confidence_incorrect": 0.4421,
+          "ece_10_bins": 0.0213,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 563,
+          "low_confidence_rejection_rate_percent": 19.67,
+          "accepted_count": 2299,
+          "accuracy_on_accepted_predictions_percent": 56.63,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 563,
+              "percent": 19.67
+            },
+            "0.35-0.50": {
+              "count": 1036,
+              "percent": 36.2
+            },
+            "0.50-0.70": {
+              "count": 649,
+              "percent": 22.68
+            },
+            "0.70-0.85": {
+              "count": 242,
+              "percent": 8.46
+            },
+            "0.85-1.00": {
+              "count": 372,
+              "percent": 13.0
+            }
+          }
+        }
+      },
+      "Active 5-Model Ensemble (raw weighted blend, no mult.)": {
+        "total_samples": 2862,
+        "correct_predictions": 1753,
+        "overall_accuracy_percent": 61.25,
+        "macro_precision_percent": 59.04,
+        "macro_recall_percent": 57.49,
+        "macro_f1_percent": 57.49,
+        "weighted_precision_percent": 61.7,
+        "weighted_recall_percent": 61.25,
+        "weighted_f1_percent": 60.85,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 82.24,
+            "precision_percent": 82.82,
+            "recall_percent": 82.24,
+            "f1_percent": 82.53
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 48.54,
+            "precision_percent": 49.39,
+            "recall_percent": 48.54,
+            "f1_percent": 48.96
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 52.8,
+            "precision_percent": 50.79,
+            "recall_percent": 52.8,
+            "f1_percent": 51.78
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 35.85,
+            "precision_percent": 59.38,
+            "recall_percent": 35.85,
+            "f1_percent": 44.71
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 68.05,
+            "precision_percent": 52.82,
+            "recall_percent": 68.05,
+            "f1_percent": 59.47
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              699,
+              34,
+              36,
+              13,
+              68
+            ],
+            [
+              43,
+              282,
+              86,
+              42,
+              128
+            ],
+            [
+              32,
+              66,
+              226,
+              28,
+              76
+            ],
+            [
+              31,
+              99,
+              62,
+              152,
+              80
+            ],
+            [
+              39,
+              90,
+              35,
+              21,
+              394
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.5061,
+          "std": 0.1983,
+          "min": 0.2169,
+          "p10": 0.3102,
+          "p25": 0.3577,
+          "median_p50": 0.4408,
+          "p75": 0.6018,
+          "p90": 0.8613,
+          "p95": 0.9454,
+          "max": 0.9956,
+          "mean_confidence_correct": 0.5766,
+          "mean_confidence_incorrect": 0.3946,
+          "ece_10_bins": 0.1064,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 649,
+          "low_confidence_rejection_rate_percent": 22.68,
+          "accepted_count": 2213,
+          "accuracy_on_accepted_predictions_percent": 68.59,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 649,
+              "percent": 22.68
+            },
+            "0.35-0.50": {
+              "count": 1124,
+              "percent": 39.27
+            },
+            "0.50-0.70": {
+              "count": 587,
+              "percent": 20.51
+            },
+            "0.70-0.85": {
+              "count": 194,
+              "percent": 6.78
+            },
+            "0.85-1.00": {
+              "count": 308,
+              "percent": 10.76
+            }
+          }
+        }
+      },
+      "Active 5-Model Ensemble (vision_analyzer.py active)": {
+        "total_samples": 2862,
+        "correct_predictions": 1758,
+        "overall_accuracy_percent": 61.43,
+        "macro_precision_percent": 58.81,
+        "macro_recall_percent": 57.94,
+        "macro_f1_percent": 57.9,
+        "weighted_precision_percent": 61.6,
+        "weighted_recall_percent": 61.43,
+        "weighted_f1_percent": 61.13,
+        "per_class": {
+          "happy": {
+            "support": 850,
+            "accuracy_recall_percent": 82.0,
+            "precision_percent": 82.19,
+            "recall_percent": 82.0,
+            "f1_percent": 82.1
+          },
+          "sad": {
+            "support": 581,
+            "accuracy_recall_percent": 48.54,
+            "precision_percent": 50.45,
+            "recall_percent": 48.54,
+            "f1_percent": 49.47
+          },
+          "angry": {
+            "support": 428,
+            "accuracy_recall_percent": 54.44,
+            "precision_percent": 49.57,
+            "recall_percent": 54.44,
+            "f1_percent": 51.89
+          },
+          "fear": {
+            "support": 424,
+            "accuracy_recall_percent": 38.92,
+            "precision_percent": 57.09,
+            "recall_percent": 38.92,
+            "f1_percent": 46.28
+          },
+          "calm": {
+            "support": 579,
+            "accuracy_recall_percent": 65.8,
+            "precision_percent": 54.74,
+            "recall_percent": 65.8,
+            "f1_percent": 59.76
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "happy",
+            "sad",
+            "angry",
+            "fear",
+            "calm"
+          ],
+          "matrix": [
+            [
+              697,
+              37,
+              38,
+              16,
+              62
+            ],
+            [
+              45,
+              282,
+              91,
+              48,
+              115
+            ],
+            [
+              33,
+              60,
+              233,
+              34,
+              68
+            ],
+            [
+              30,
+              91,
+              68,
+              165,
+              70
+            ],
+            [
+              43,
+              89,
+              40,
+              26,
+              381
+            ]
+          ]
+        },
+        "confidence_distribution": {
+          "mean": 0.5027,
+          "std": 0.1988,
+          "min": 0.222,
+          "p10": 0.3098,
+          "p25": 0.3546,
+          "median_p50": 0.4379,
+          "p75": 0.5962,
+          "p90": 0.8599,
+          "p95": 0.9448,
+          "max": 0.9956,
+          "mean_confidence_correct": 0.5726,
+          "mean_confidence_incorrect": 0.3915,
+          "ece_10_bins": 0.1115,
+          "low_confidence_threshold": 0.35,
+          "low_confidence_rejected_count": 672,
+          "low_confidence_rejection_rate_percent": 23.48,
+          "accepted_count": 2190,
+          "accuracy_on_accepted_predictions_percent": 68.72,
+          "histogram": {
+            "0.00-0.20": {
+              "count": 0,
+              "percent": 0.0
+            },
+            "0.20-0.35": {
+              "count": 672,
+              "percent": 23.48
+            },
+            "0.35-0.50": {
+              "count": 1140,
+              "percent": 39.83
+            },
+            "0.50-0.70": {
+              "count": 555,
+              "percent": 19.39
+            },
+            "0.70-0.85": {
+              "count": 189,
+              "percent": 6.6
+            },
+            "0.85-1.00": {
+              "count": 306,
+              "percent": 10.69
+            }
+          }
+        }
+      }
+    }
+  }
+}

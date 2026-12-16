@@ -1,0 +1,51 @@
+{
+  "study_id": "CAREVORA-PHASE3-2-ELDERLY-TEMPORAL-VALIDATION",
+  "generated_timestamp_utc": "2026-12-16T06:37:22Z",
+  "study_status": "PENDING_ETHICS_AND_DATA_COLLECTION",
+  "real_consented_participants_enrolled": 0,
+  "real_consented_sessions_collected": 0,
+  "synthetic_substitution_used": false,
+  "production_deployment_authorized": false,
+  "global_default_detector": "haar",
+  "ethics_and_data_gates": {
+    "ready": false,
+    "status": "PENDING_ETHICS_AND_DATA_COLLECTION",
+    "reasons": [
+      "Institutional IRB/ERC approval not yet recorded",
+      "No consented elderly participants enrolled (n=0)",
+      "No annotated longitudinal elderly sessions recorded (n=0)"
+    ]
+  },
+  "frozen_experimental_arms": {
+    "arm_1_raw_baseline": {
+      "mode": "raw",
+      "alpha": 1.0,
+      "hysteresis_margin": 0.0,
+      "confidence_aware": false,
+      "reset_on_no_face": true
+    },
+    "arm_2_ema_only_050": {
+      "mode": "ema",
+      "alpha": 0.5,
+      "hysteresis_margin": 0.0,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    },
+    "arm_3_balanced_ema_hyst_060_005": {
+      "mode": "ema_hysteresis",
+      "alpha": 0.6,
+      "hysteresis_margin": 0.05,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    },
+    "arm_4_low_lag_ema_hyst_080_008": {
+      "mode": "ema_hysteresis",
+      "alpha": 0.8,
+      "hysteresis_margin": 0.08,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    }
+  },
+  "measured_results": null,
+  "notes": "Zero real consented elderly resident sessions or IRB/ERC approvals are present in this repository. No synthetic/augmented frames were substituted and no results were fabricated. Study remains PENDING_ETHICS_AND_DATA_COLLECTION."
+}

@@ -749,6 +749,8 @@ class WebTtsService implements TtsService {
 
   void _playSinhalaAudio(String fileName, String originalText) {
     stop();
+    final myToken = (_speakToken ?? 0) + 1;
+    _speakToken = myToken;
     _isSpeaking = true;
 
     // Flutter web may serve audio from embedded data URI, root 'audio/...' or 'assets/...'
@@ -764,6 +766,7 @@ class WebTtsService implements TtsService {
     int candidateIndex = 0;
 
     void tryNextCandidate() {
+      if ((_speakToken ?? 0) != myToken) return;
       if (candidateIndex >= candidatePaths.length) {
         debugPrint('All static audio paths exhausted for $fileName. Using phonetic speech.');
         _speakPhoneticSinhala(originalText);
@@ -772,36 +775,43 @@ class WebTtsService implements TtsService {
 
       final path = candidatePaths[candidateIndex];
       candidateIndex++;
+      final logLabel = path.startsWith('data:') ? 'embedded:$fileName' : path;
 
       try {
         final audio = html.AudioElement(path);
         _audio = audio;
 
         audio.onEnded.listen((_) {
+          if ((_speakToken ?? 0) != myToken || _audio != audio) return;
           _isSpeaking = false;
-          if (_audio == audio) _audio = null;
+          _audio = null;
           onComplete?.call();
         });
 
         audio.onError.listen((e) {
-          debugPrint('Audio candidate $path failed to load.');
-          if (_audio == audio) {
-            _audio = null;
-            tryNextCandidate();
-          }
+          if ((_speakToken ?? 0) != myToken || _audio != audio) return;
+          debugPrint('Audio candidate $logLabel failed to load.');
+          _audio = null;
+          tryNextCandidate();
         });
 
         audio.play().catchError((e) {
+          // Expected cancellation when stop()/pause() interrupts an in-flight play() promise
           final errStr = e.toString().toLowerCase();
-          if ((errStr.contains('notallowed') ||
-                  errStr.contains('user didn\'t interact') ||
-                  errStr.contains('autoplay')) &&
-              _audio == audio) {
+          if ((_speakToken ?? 0) != myToken ||
+              _audio != audio ||
+              errStr.contains('aborterror') ||
+              errStr.contains('interrupted by a call to pause')) {
+            return;
+          }
+          if (errStr.contains('notallowed') ||
+              errStr.contains('user didn\'t interact') ||
+              errStr.contains('autoplay')) {
             debugPrint('Autoplay blocked for $fileName; waiting for first user interaction.');
             _clearAutoplayListeners();
             void resumeOnInteraction(html.Event _) {
               _clearAutoplayListeners();
-              if (_audio == audio) {
+              if ((_speakToken ?? 0) == myToken && _audio == audio) {
                 audio.play().catchError((_) {});
               }
             }
@@ -811,14 +821,15 @@ class WebTtsService implements TtsService {
             _autoplayKeySub = html.window.onKeyDown.listen(resumeOnInteraction);
             return;
           }
-          debugPrint('Playback error on $path: $e');
+          debugPrint('Playback error on $logLabel: $e');
           if (_audio == audio) {
             _audio = null;
             tryNextCandidate();
           }
         });
       } catch (e) {
-        debugPrint('AudioElement exception: $e');
+        if ((_speakToken ?? 0) != myToken) return;
+        debugPrint('AudioElement exception ($logLabel): $e');
         tryNextCandidate();
       }
     }

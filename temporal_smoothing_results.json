@@ -1,0 +1,602 @@
+{
+  "experiment_timestamp_utc": "2026-12-16T03:34:41Z",
+  "global_default_detector": "haar",
+  "webcam_status": "live_hardware_40_frames",
+  "total_unique_frames_evaluated": 636,
+  "configs": {
+    "raw": {
+      "mode": "raw"
+    },
+    "ema": {
+      "mode": "ema",
+      "alpha": 0.35,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    },
+    "ema_hysteresis": {
+      "mode": "ema_hysteresis",
+      "alpha": 0.35,
+      "hysteresis_margin": 0.08,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    }
+  },
+  "steady_stability": {
+    "raw": {
+      "valid_frames": 340,
+      "transitions": 309,
+      "flips": 46,
+      "flip_rate_pct": 14.89,
+      "mean_mode_agreement_pct": 91.94,
+      "mean_confidence": 0.4719,
+      "std_confidence": 0.1843,
+      "low_confidence_frames": 105,
+      "mean_filter_overhead_us": 0.83,
+      "p95_filter_overhead_us": 1.3,
+      "per_condition": {
+        "normal_indoor": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.5853
+        },
+        "dim_lighting": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 9,
+          "flip_rate_pct": 16.67,
+          "mean_mode_agreement_pct": 90.0,
+          "mean_confidence": 0.5075
+        },
+        "low_light_bedside": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 7,
+          "flip_rate_pct": 12.96,
+          "mean_mode_agreement_pct": 91.67,
+          "mean_confidence": 0.5314
+        },
+        "head_tilt": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 4,
+          "flip_rate_pct": 7.41,
+          "mean_mode_agreement_pct": 96.67,
+          "mean_confidence": 0.4475
+        },
+        "eyeglasses_occlusion": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 12,
+          "flip_rate_pct": 22.22,
+          "mean_mode_agreement_pct": 86.67,
+          "mean_confidence": 0.3617
+        },
+        "live_hardware_webcam": {
+          "valid_frames": 40,
+          "transitions": 39,
+          "flips": 14,
+          "flip_rate_pct": 35.9,
+          "mean_mode_agreement_pct": 60.0,
+          "mean_confidence": 0.3614
+        }
+      },
+      "per_class_stability": {
+        "happy": {
+          "frames": 77,
+          "transitions": 70,
+          "flips_out": 3,
+          "flip_rate_pct": 4.29,
+          "mean_confidence": 0.6896
+        },
+        "sad": {
+          "frames": 89,
+          "transitions": 81,
+          "flips_out": 14,
+          "flip_rate_pct": 17.28,
+          "mean_confidence": 0.4138
+        },
+        "angry": {
+          "frames": 88,
+          "transitions": 79,
+          "flips_out": 12,
+          "flip_rate_pct": 15.19,
+          "mean_confidence": 0.437
+        },
+        "fear": {
+          "frames": 11,
+          "transitions": 10,
+          "flips_out": 1,
+          "flip_rate_pct": 10.0,
+          "mean_confidence": 0.4154
+        },
+        "calm": {
+          "frames": 75,
+          "transitions": 69,
+          "flips_out": 16,
+          "flip_rate_pct": 23.19,
+          "mean_confidence": 0.3668
+        }
+      }
+    },
+    "ema": {
+      "valid_frames": 340,
+      "transitions": 309,
+      "flips": 12,
+      "flip_rate_pct": 3.88,
+      "mean_mode_agreement_pct": 96.13,
+      "mean_confidence": 0.4714,
+      "std_confidence": 0.183,
+      "low_confidence_frames": 106,
+      "mean_filter_overhead_us": 26.33,
+      "p95_filter_overhead_us": 38.72,
+      "per_condition": {
+        "normal_indoor": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.5828
+        },
+        "dim_lighting": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 3,
+          "flip_rate_pct": 5.56,
+          "mean_mode_agreement_pct": 93.33,
+          "mean_confidence": 0.5061
+        },
+        "low_light_bedside": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 3,
+          "flip_rate_pct": 5.56,
+          "mean_mode_agreement_pct": 93.33,
+          "mean_confidence": 0.5263
+        },
+        "head_tilt": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.4536
+        },
+        "eyeglasses_occlusion": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.3619
+        },
+        "live_hardware_webcam": {
+          "valid_frames": 40,
+          "transitions": 39,
+          "flips": 6,
+          "flip_rate_pct": 15.38,
+          "mean_mode_agreement_pct": 60.0,
+          "mean_confidence": 0.3608
+        }
+      },
+      "per_class_stability": {
+        "happy": {
+          "frames": 80,
+          "transitions": 72,
+          "flips_out": 0,
+          "flip_rate_pct": 0.0,
+          "mean_confidence": 0.6751
+        },
+        "sad": {
+          "frames": 88,
+          "transitions": 81,
+          "flips_out": 5,
+          "flip_rate_pct": 6.17,
+          "mean_confidence": 0.4152
+        },
+        "angry": {
+          "frames": 81,
+          "transitions": 72,
+          "flips_out": 1,
+          "flip_rate_pct": 1.39,
+          "mean_confidence": 0.4466
+        },
+        "fear": {
+          "frames": 10,
+          "transitions": 9,
+          "flips_out": 0,
+          "flip_rate_pct": 0.0,
+          "mean_confidence": 0.4151
+        },
+        "calm": {
+          "frames": 81,
+          "transitions": 75,
+          "flips_out": 6,
+          "flip_rate_pct": 8.0,
+          "mean_confidence": 0.3631
+        }
+      }
+    },
+    "ema_hysteresis": {
+      "valid_frames": 340,
+      "transitions": 309,
+      "flips": 2,
+      "flip_rate_pct": 0.65,
+      "mean_mode_agreement_pct": 97.82,
+      "mean_confidence": 0.4682,
+      "std_confidence": 0.1856,
+      "low_confidence_frames": 117,
+      "mean_filter_overhead_us": 26.4,
+      "p95_filter_overhead_us": 45.55,
+      "per_condition": {
+        "normal_indoor": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.5828
+        },
+        "dim_lighting": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.5058
+        },
+        "low_light_bedside": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 1,
+          "flip_rate_pct": 1.85,
+          "mean_mode_agreement_pct": 95.0,
+          "mean_confidence": 0.5203
+        },
+        "head_tilt": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.4536
+        },
+        "eyeglasses_occlusion": {
+          "valid_frames": 60,
+          "transitions": 54,
+          "flips": 0,
+          "flip_rate_pct": 0.0,
+          "mean_mode_agreement_pct": 100.0,
+          "mean_confidence": 0.3619
+        },
+        "live_hardware_webcam": {
+          "valid_frames": 40,
+          "transitions": 39,
+          "flips": 1,
+          "flip_rate_pct": 2.56,
+          "mean_mode_agreement_pct": 62.5,
+          "mean_confidence": 0.3429
+        }
+      },
+      "per_class_stability": {
+        "happy": {
+          "frames": 80,
+          "transitions": 72,
+          "flips_out": 0,
+          "flip_rate_pct": 0.0,
+          "mean_confidence": 0.6751
+        },
+        "sad": {
+          "frames": 112,
+          "transitions": 103,
+          "flips_out": 1,
+          "flip_rate_pct": 0.97,
+          "mean_confidence": 0.3883
+        },
+        "angry": {
+          "frames": 70,
+          "transitions": 63,
+          "flips_out": 0,
+          "flip_rate_pct": 0.0,
+          "mean_confidence": 0.4658
+        },
+        "fear": {
+          "frames": 10,
+          "transitions": 9,
+          "flips_out": 0,
+          "flip_rate_pct": 0.0,
+          "mean_confidence": 0.4151
+        },
+        "calm": {
+          "frames": 68,
+          "transitions": 62,
+          "flips_out": 1,
+          "flip_rate_pct": 1.61,
+          "mean_confidence": 0.3666
+        }
+      }
+    }
+  },
+  "emotion_transitions": {
+    "raw": {
+      "transition_streams": 9,
+      "completed_switches": 9,
+      "switch_completion_rate_pct": 100.0,
+      "mean_transition_delay_frames": 0,
+      "median_transition_delay_frames": 0,
+      "max_transition_delay_frames": 0,
+      "mean_false_persistence_frames": 0,
+      "false_persistence_rate_pct": 0.0,
+      "post_transition_target_accuracy_pct": 95.56
+    },
+    "ema": {
+      "transition_streams": 9,
+      "completed_switches": 8,
+      "switch_completion_rate_pct": 88.89,
+      "mean_transition_delay_frames": 2.22,
+      "median_transition_delay_frames": 2,
+      "max_transition_delay_frames": 10,
+      "mean_false_persistence_frames": 2,
+      "false_persistence_rate_pct": 20.0,
+      "post_transition_target_accuracy_pct": 77.78
+    },
+    "ema_hysteresis": {
+      "transition_streams": 9,
+      "completed_switches": 8,
+      "switch_completion_rate_pct": 88.89,
+      "mean_transition_delay_frames": 3.67,
+      "median_transition_delay_frames": 2,
+      "max_transition_delay_frames": 10,
+      "mean_false_persistence_frames": 3.67,
+      "false_persistence_rate_pct": 36.67,
+      "post_transition_target_accuracy_pct": 63.33
+    }
+  },
+  "no_face_recovery": {
+    "raw": {
+      "occlusion_events": 10,
+      "reset_on_no_face_enabled": true,
+      "immediate_recovery_match_count": 10,
+      "immediate_recovery_rate_pct": 100.0,
+      "stale_carryover_after_no_face_count": 0,
+      "stale_carryover_rate_pct": 0.0,
+      "reset_events_recorded": 0
+    },
+    "ema": {
+      "occlusion_events": 10,
+      "reset_on_no_face_enabled": true,
+      "immediate_recovery_match_count": 10,
+      "immediate_recovery_rate_pct": 100.0,
+      "stale_carryover_after_no_face_count": 0,
+      "stale_carryover_rate_pct": 0.0,
+      "reset_events_recorded": 10
+    },
+    "ema_hysteresis": {
+      "occlusion_events": 10,
+      "reset_on_no_face_enabled": true,
+      "immediate_recovery_match_count": 10,
+      "immediate_recovery_rate_pct": 100.0,
+      "stale_carryover_after_no_face_count": 0,
+      "stale_carryover_rate_pct": 0.0,
+      "reset_events_recorded": 10
+    },
+    "ema_hysteresis_no_reset_ablation": {
+      "occlusion_events": 10,
+      "reset_on_no_face_enabled": false,
+      "immediate_recovery_match_count": 0,
+      "immediate_recovery_rate_pct": 0.0,
+      "stale_carryover_after_no_face_count": 10,
+      "stale_carryover_rate_pct": 100.0,
+      "reset_events_recorded": 0
+    }
+  },
+  "end_to_end_latency_and_isolation": {
+    "end_to_end_latency": {
+      "raw": {
+        "frames": 36,
+        "mean_ms": 136.65,
+        "p95_ms": 167.49
+      },
+      "ema": {
+        "frames": 36,
+        "mean_ms": 129.37,
+        "p95_ms": 139.37
+      },
+      "ema_hysteresis": {
+        "frames": 36,
+        "mean_ms": 128.5,
+        "p95_ms": 138.23
+      }
+    },
+    "interleaved_cross_resident_leaks": {
+      "raw": 0,
+      "ema": 0,
+      "ema_hysteresis": 0
+    }
+  },
+  "stability_responsiveness_sweep": [
+    {
+      "mode": "ema",
+      "alpha": 0.2,
+      "hysteresis_margin": 0.0,
+      "steady_flip_rate_pct": 3.24,
+      "mean_transition_delay_frames": 4.22,
+      "false_persistence_rate_pct": 42.22,
+      "post_transition_accuracy_pct": 57.78
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.2,
+      "hysteresis_margin": 0.05,
+      "steady_flip_rate_pct": 0.97,
+      "mean_transition_delay_frames": 5.22,
+      "false_persistence_rate_pct": 52.22,
+      "post_transition_accuracy_pct": 47.78
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.2,
+      "hysteresis_margin": 0.08,
+      "steady_flip_rate_pct": 0.32,
+      "mean_transition_delay_frames": 5.44,
+      "false_persistence_rate_pct": 54.44,
+      "post_transition_accuracy_pct": 45.56
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.2,
+      "hysteresis_margin": 0.12,
+      "steady_flip_rate_pct": 0.0,
+      "mean_transition_delay_frames": 5.89,
+      "false_persistence_rate_pct": 58.89,
+      "post_transition_accuracy_pct": 41.11
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.2,
+      "hysteresis_margin": 0.18,
+      "steady_flip_rate_pct": 0.0,
+      "mean_transition_delay_frames": 6.78,
+      "false_persistence_rate_pct": 67.78,
+      "post_transition_accuracy_pct": 32.22
+    },
+    {
+      "mode": "ema",
+      "alpha": 0.35,
+      "hysteresis_margin": 0.0,
+      "steady_flip_rate_pct": 3.88,
+      "mean_transition_delay_frames": 2.22,
+      "false_persistence_rate_pct": 20.0,
+      "post_transition_accuracy_pct": 77.78
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.35,
+      "hysteresis_margin": 0.05,
+      "steady_flip_rate_pct": 0.97,
+      "mean_transition_delay_frames": 2.78,
+      "false_persistence_rate_pct": 27.78,
+      "post_transition_accuracy_pct": 72.22
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.35,
+      "hysteresis_margin": 0.08,
+      "steady_flip_rate_pct": 0.65,
+      "mean_transition_delay_frames": 3.67,
+      "false_persistence_rate_pct": 36.67,
+      "post_transition_accuracy_pct": 63.33
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.35,
+      "hysteresis_margin": 0.12,
+      "steady_flip_rate_pct": 0.32,
+      "mean_transition_delay_frames": 4.22,
+      "false_persistence_rate_pct": 42.22,
+      "post_transition_accuracy_pct": 57.78
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.35,
+      "hysteresis_margin": 0.18,
+      "steady_flip_rate_pct": 0.0,
+      "mean_transition_delay_frames": 5,
+      "false_persistence_rate_pct": 50.0,
+      "post_transition_accuracy_pct": 50.0
+    },
+    {
+      "mode": "ema",
+      "alpha": 0.5,
+      "hysteresis_margin": 0.0,
+      "steady_flip_rate_pct": 4.53,
+      "mean_transition_delay_frames": 1.44,
+      "false_persistence_rate_pct": 10.0,
+      "post_transition_accuracy_pct": 85.56
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.5,
+      "hysteresis_margin": 0.05,
+      "steady_flip_rate_pct": 1.62,
+      "mean_transition_delay_frames": 1.89,
+      "false_persistence_rate_pct": 17.78,
+      "post_transition_accuracy_pct": 81.11
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.5,
+      "hysteresis_margin": 0.08,
+      "steady_flip_rate_pct": 0.65,
+      "mean_transition_delay_frames": 2,
+      "false_persistence_rate_pct": 20.0,
+      "post_transition_accuracy_pct": 80.0
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.5,
+      "hysteresis_margin": 0.12,
+      "steady_flip_rate_pct": 0.32,
+      "mean_transition_delay_frames": 2.56,
+      "false_persistence_rate_pct": 25.56,
+      "post_transition_accuracy_pct": 74.44
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.5,
+      "hysteresis_margin": 0.18,
+      "steady_flip_rate_pct": 0.32,
+      "mean_transition_delay_frames": 4.22,
+      "false_persistence_rate_pct": 42.22,
+      "post_transition_accuracy_pct": 57.78
+    },
+    {
+      "mode": "ema",
+      "alpha": 0.7,
+      "hysteresis_margin": 0.0,
+      "steady_flip_rate_pct": 5.18,
+      "mean_transition_delay_frames": 1,
+      "false_persistence_rate_pct": 3.33,
+      "post_transition_accuracy_pct": 90.0
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.7,
+      "hysteresis_margin": 0.05,
+      "steady_flip_rate_pct": 1.62,
+      "mean_transition_delay_frames": 1.11,
+      "false_persistence_rate_pct": 6.67,
+      "post_transition_accuracy_pct": 88.89
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.7,
+      "hysteresis_margin": 0.08,
+      "steady_flip_rate_pct": 1.29,
+      "mean_transition_delay_frames": 1.56,
+      "false_persistence_rate_pct": 13.33,
+      "post_transition_accuracy_pct": 84.44
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.7,
+      "hysteresis_margin": 0.12,
+      "steady_flip_rate_pct": 0.97,
+      "mean_transition_delay_frames": 1.67,
+      "false_persistence_rate_pct": 16.67,
+      "post_transition_accuracy_pct": 83.33
+    },
+    {
+      "mode": "ema_hysteresis",
+      "alpha": 0.7,
+      "hysteresis_margin": 0.18,
+      "steady_flip_rate_pct": 0.32,
+      "mean_transition_delay_frames": 2.56,
+      "false_persistence_rate_pct": 25.56,
+      "post_transition_accuracy_pct": 74.44
+    }
+  ]
+}
