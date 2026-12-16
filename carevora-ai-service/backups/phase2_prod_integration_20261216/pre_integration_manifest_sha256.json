@@ -1,0 +1,47 @@
+﻿[
+    {
+        "relative_path":  "carevora-ai-service\\vision_analyzer.py",
+        "sha256":  "CA2F90F0D5FD92A685C65483B21C6356DB1D762441F2275BD8B010415F299285",
+        "size_bytes":  43064
+    },
+    {
+        "relative_path":  "carevora-ai-service\\main.py",
+        "sha256":  "D23D3F55AADB20D2A1A837E0250BE8A67F85289815A4188B38BB488E58BA9750",
+        "size_bytes":  29950
+    },
+    {
+        "relative_path":  "carevora-ai-service\\tests\\test_ai_service.py",
+        "sha256":  "AC8CF8A365FBF8D18C854B8CFCB090779DE2F233584C67E9A5AA8FE1E2888217",
+        "size_bytes":  7621
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_model.pth",
+        "sha256":  "5B320E3A5ABA0390C0D2FF758167297EED1C1C99D4488C4FAC553B295B90012A",
+        "size_bytes":  2748754
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_model_checkpoint.pth",
+        "sha256":  "0A494AD1AF12F834151560E121C9CE62E6D34CC742ABCEA773D05296CB279CB3",
+        "size_bytes":  2749991
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_model_synthetic.pth",
+        "sha256":  "C0B414C97ADCB3915E4C14DA73CB59D388A9E59C68267E2F5A2722F7970A1EF7",
+        "size_bytes":  2749128
+    },
+    {
+        "relative_path":  "carevora-ai-service\\emotion_synthetic_calibrator.joblib",
+        "sha256":  "F4AC4557F9E470930C888BD20AD2DB4B661AE33A03E001F6A7575A253E3C43B6",
+        "size_bytes":  1710634
+    },
+    {
+        "relative_path":  "carevora-ai-service\\resnet18_emotion_synthetic.pth",
+        "sha256":  "E08186942310BF704730C938F802B711E3CCFB43B25F4B27C74E3F377B023D95",
+        "size_bytes":  44796363
+    },
+    {
+        "relative_path":  "carevora-ai-service\\clean_seed_emotion.pth",
+        "sha256":  "9CA95CD5CDC25BCA58786590BC93A18383419B1EC87B13A3EE162BBE1E9A8573",
+        "size_bytes":  44795275
+    }
+]

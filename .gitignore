@@ -85,6 +85,7 @@ __pycache__/
 # Large external downloaded speech datasets (tracked models live in carevora-ai-service/models/)
 carevora-ai-service/data/ravdess/
 carevora-ai-service/data/sinhala_emotional/
+carevora-ai-service/evaluation_datasets/*/images/
 
 # Runtime caches & temporary behaviour session stores
 carevora-ai-service/behaviour_analyzer/.keras_cache/

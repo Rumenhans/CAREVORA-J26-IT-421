@@ -1,0 +1,69 @@
+{
+  "manifest_version": "1.0.0",
+  "study_id": "CAREVORA-PHASE3-2-ELDERLY-TEMPORAL-VALIDATION",
+  "created_at_utc": "2026-12-16T06:33:57Z",
+  "study_status": "PENDING_ETHICS_AND_DATA_COLLECTION",
+  "ethics_and_governance": {
+    "irb_erc_approved": false,
+    "irb_protocol_id": null,
+    "institutional_care_home_approval": false,
+    "video_retention_authorized": false,
+    "ram_only_inference_required": true,
+    "identity_linkage_table_separated": true,
+    "consent_withdrawal_and_erasure_sop": "phase3_2_privacy_and_ethics_checklist.md"
+  },
+  "split_design": {
+    "splitting_unit": "pseudonymous_participant_id",
+    "random_frame_splitting_prohibited": true,
+    "participant_overlap_between_val_and_locked_test": 0,
+    "target_enrollment": {
+      "minimum_participants_total": 30,
+      "validation_participants": 10,
+      "locked_test_participants": 20,
+      "minimum_sites": 2
+    }
+  },
+  "frozen_arms": {
+    "arm_1_raw_baseline": {
+      "mode": "raw",
+      "alpha": 1.0,
+      "hysteresis_margin": 0.0,
+      "confidence_aware": false,
+      "reset_on_no_face": true
+    },
+    "arm_2_ema_only_050": {
+      "mode": "ema",
+      "alpha": 0.50,
+      "hysteresis_margin": 0.00,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    },
+    "arm_3_balanced_ema_hyst_060_005": {
+      "mode": "ema_hysteresis",
+      "alpha": 0.60,
+      "hysteresis_margin": 0.05,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    },
+    "arm_4_low_lag_ema_hyst_080_008": {
+      "mode": "ema_hysteresis",
+      "alpha": 0.80,
+      "hysteresis_margin": 0.08,
+      "confidence_aware": true,
+      "reset_on_no_face": true
+    }
+  },
+  "allowed_human_annotation_labels": [
+    "happy",
+    "sad",
+    "angry",
+    "fear",
+    "calm",
+    "uncertain",
+    "ambiguous",
+    "no_visible_face"
+  ],
+  "participants": [],
+  "sessions": [],
+  "notes": "Empty participants and sessions arrays are intentional: zero IRB-approved, consented elderly resident sessions exist in this repository. Synthetic or augmented datasets must NOT be inserted here."
+}

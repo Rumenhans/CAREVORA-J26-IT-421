@@ -1,0 +1,12 @@
+{
+  "global_default": "haar",
+  "pilot_enabled": true,
+  "pilot_detector": "yunet",
+  "pilot_header": "X-Carevora-Detector-Pilot",
+  "pilot_resident_ids": [
+    "pilot-resident-1",
+    "pilot-resident-2"
+  ],
+  "require_consent_for_pilot": true,
+  "notes": "Controlled CAREVORA pilot configuration. Global default detector remains 'haar' until pilot results are reviewed and separately approved."
+}

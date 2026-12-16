@@ -1,0 +1,70 @@
+{
+  "audit_timestamp_utc": "2026-12-15T16:40:47.287874+00:00",
+  "historical_script_leakage_findings": [
+    {
+      "script": "carevora-ai-service/train_emotion_model.py",
+      "output_checkpoint": "emotion_model.pth",
+      "data_leakage": "Trained directly on raw FER-2013 train (28,044) with 524 exact MD5 overlaps and 694 total exact+near-duplicate clusters shared with FER-2013 test.",
+      "checkpoint_selection_leakage": "None (saves final epoch 2), but lacks any validation split."
+    },
+    {
+      "script": "carevora-ai-service/fast_train_model.py",
+      "output_checkpoint": "emotion_model.pth (alternative trainer)",
+      "data_leakage": "Loads FER-2013 train and test directly without deduplication or validation split.",
+      "checkpoint_selection_leakage": "Evaluates test_loader every epoch; no separate validation split."
+    },
+    {
+      "script": "carevora-ai-service/train_synthetic_cnn.py",
+      "output_checkpoint": "emotion_model_synthetic.pth",
+      "data_leakage": "Warm-started from emotion_model.pth on raw FER-2013 train without deduplicating 694 cross-split clusters.",
+      "checkpoint_selection_leakage": "CRITICAL (line 271): `if fer_acc > best_fer:` selects saved model checkpoint directly on FER-2013 test split + 5 senior stock portraits."
+    },
+    {
+      "script": "carevora-ai-service/train_synthetic_resnet.py",
+      "output_checkpoint": "resnet18_emotion_synthetic.pth",
+      "data_leakage": "Trained on raw FER-2013 train (1,500/class/epoch) without deduplicating cross-split clusters.",
+      "checkpoint_selection_leakage": "CRITICAL (line 223): `if fer_acc > best_fer:` selects saved model checkpoint directly on FER-2013 test split (2,000 samples)."
+    },
+    {
+      "script": "carevora-ai-service/train_synthetic_ensemble.py",
+      "output_checkpoint": "emotion_synthetic_calibrator.joblib",
+      "data_leakage": "Trained on raw FER-2013 train without deduplicating cross-split clusters.",
+      "checkpoint_selection_leakage": "MLP uses sklearn internal early_stopping=True; no independent validation benchmark saved; evaluated on FER-2013 test + 5 senior portraits."
+    },
+    {
+      "script": "carevora-ai-service/train_clean_seed_synthetic.py",
+      "output_checkpoint": "clean_seed_emotion.pth (earlier iteration)",
+      "data_leakage": "Uses only 13 clean_faces images with 80/20 split (~3 validation images).",
+      "checkpoint_selection_leakage": "Insufficient validation sample size; saves weights without persisted metrics."
+    },
+    {
+      "script": "carevora-ai-service/train_multi_domain_synthetic.py",
+      "output_checkpoint": "clean_seed_emotion.pth (active)",
+      "data_leakage": "Samples 500/class from raw FER-2013 train + up to 220/class from archive.zip color (100% of color fear=168); 14 train portrait seeds vs 5 held-out portraits.",
+      "checkpoint_selection_leakage": "CRITICAL (lines 254-262): `comb = unseen_acc * 0.5 + fer_acc * 0.5`; `if comb > best_score:` selects saved weights using n=5 held-out portraits and 1,250 FER-2013 test images every epoch."
+    }
+  ],
+  "zero_leakage_verification_new_splits": {
+    "cluster_id_overlap": {
+      "train_vs_val": 0,
+      "train_vs_locked_test": 0,
+      "val_vs_locked_test": 0
+    },
+    "canonical_pixel_sha256_overlap": {
+      "train_vs_val": 0,
+      "train_vs_locked_test": 0,
+      "val_vs_locked_test": 0
+    },
+    "file_md5_overlap": {
+      "train_vs_val": 0,
+      "train_vs_locked_test": 0,
+      "val_vs_locked_test": 0
+    },
+    "near_duplicate_cross_split_pairs": {
+      "train_vs_val_near_dups": 0,
+      "train_vs_locked_test_near_dups": 0,
+      "val_vs_locked_test_near_dups": 0
+    },
+    "zero_leakage_verified": true
+  }
+}

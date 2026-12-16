@@ -165,7 +165,12 @@ class WebElderMusicPlayerService implements ElderMusicPlayerService {
     try {
       final playFuture = element.play();
       playFuture.catchError((err) {
-        if (_sessionId != session) return;
+        final msg = err.toString().toLowerCase();
+        if (_sessionId != session ||
+            msg.contains('aborterror') ||
+            msg.contains('interrupted by a call to pause')) {
+          return;
+        }
         final fb = _fallbackAssetPath;
         if (!_attemptedFallback && fb != null && fb.isNotEmpty) {
           _attemptedFallback = true;
@@ -203,8 +208,18 @@ class WebElderMusicPlayerService implements ElderMusicPlayerService {
   @override
   void resume() {
     try {
-      if (_audio != null) {
-        _audio!.play();
+      final audio = _audio;
+      if (audio != null) {
+        final activeSession = _sessionId;
+        audio.play().catchError((err) {
+          final msg = err.toString().toLowerCase();
+          if (_sessionId != activeSession ||
+              msg.contains('aborterror') ||
+              msg.contains('interrupted by a call to pause')) {
+            return;
+          }
+          _isPlaying = false;
+        });
         _isPlaying = true;
         _isPaused = false;
       }

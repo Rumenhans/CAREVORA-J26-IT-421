@@ -1,0 +1,122 @@
+{
+  "protocol_name": "CAREVORA_FER2013_INDEPENDENT_V1",
+  "version": "1.0.0",
+  "created_at_utc": "2026-12-15T16:40:47.288457+00:00",
+  "deterministic_seed": 42,
+  "dataset_directory": "C:\\Users\\HP\\Downloads\\CAREVORA-J26-IT-421-main (1)\\CAREVORA-J26-IT-421-main\\carevora-ai-service\\evaluation_datasets\\fer2013_independent_v1",
+  "source_archive": "C:\\Users\\HP\\Downloads\\archive (1).zip",
+  "source_archive_sha256": "86c6796dc768cfe75820232cb5d5c7b68837217e339783b55b0978d7bd6ed2ef",
+  "split_design": {
+    "train": {
+      "rule": "Pure FER-2013 train clusters plus 630 same-label cross-train/test clusters (absorbed into train so zero train pixels ever enter val or locked_test).",
+      "total_7class": 26171,
+      "per_class_7": {
+        "angry": 3629,
+        "disgust": 358,
+        "fear": 3608,
+        "happy": 6831,
+        "neutral": 4672,
+        "sad": 4596,
+        "surprise": 2477
+      },
+      "total_5class": 23336,
+      "per_class_5": {
+        "happy": 6831,
+        "sad": 4596,
+        "angry": 3629,
+        "fear": 3608,
+        "calm": 4672
+      }
+    },
+    "val": {
+      "rule": "50% stratified cluster-level holdout from pure test-only clusters (0 overlap with train, 0 overlap with locked_test). Sole split permitted for hyperparameter tuning, checkpoint selection, and calibration fitting.",
+      "total_7class": 3166,
+      "per_class_7": {
+        "angry": 427,
+        "disgust": 37,
+        "fear": 424,
+        "happy": 851,
+        "neutral": 578,
+        "sad": 582,
+        "surprise": 267
+      },
+      "total_5class": 2862,
+      "per_class_5": {
+        "happy": 851,
+        "sad": 582,
+        "angry": 427,
+        "fear": 424,
+        "calm": 578
+      }
+    },
+    "locked_test": {
+      "rule": "Remaining 50% stratified cluster-level holdout from pure test-only clusters. Strictly write-once locked benchmark; NEVER used for epoch selection, threshold tuning, or calibration.",
+      "total_7class": 3166,
+      "per_class_7": {
+        "angry": 428,
+        "disgust": 37,
+        "fear": 424,
+        "happy": 850,
+        "neutral": 579,
+        "sad": 581,
+        "surprise": 267
+      },
+      "total_5class": 2862,
+      "per_class_5": {
+        "happy": 850,
+        "sad": 581,
+        "angry": 428,
+        "fear": 424,
+        "calm": 579
+      }
+    }
+  },
+  "label_mappings": {
+    "seven_class_labels": [
+      "angry",
+      "disgust",
+      "fear",
+      "happy",
+      "neutral",
+      "sad",
+      "surprise"
+    ],
+    "five_class_labels": [
+      "happy",
+      "sad",
+      "angry",
+      "fear",
+      "calm"
+    ],
+    "direct_five_class_filter": {
+      "happy": "happy",
+      "sad": "sad",
+      "angry": "angry",
+      "fear": "fear",
+      "neutral": "calm"
+    },
+    "excluded_from_5class_eval": [
+      "disgust",
+      "surprise"
+    ],
+    "seven_to_five_prob_projection": {
+      "happy": "p[happy]",
+      "sad": "p[sad] + 0.35 * p[disgust]",
+      "angry": "p[angry] + 0.65 * p[disgust]",
+      "fear": "p[fear] + 0.55 * p[surprise]",
+      "calm": "p[neutral] + 0.25 * p[surprise] (renormalized to sum=1.0)"
+    },
+    "comparison_rule": "7-class metrics (chance 14.29%) and 5-class metrics (chance 20.00%) must always be reported in separate tables."
+  },
+  "metrics_specification": [
+    "overall_accuracy_percent",
+    "per_class_accuracy_recall_percent",
+    "per_class_precision_percent",
+    "per_class_f1_percent",
+    "macro_f1_percent",
+    "weighted_f1_percent",
+    "confusion_matrix",
+    "expected_calibration_error_ece",
+    "low_confidence_rate_below_0.35"
+  ]
+}

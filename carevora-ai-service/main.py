@@ -14,7 +14,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 # RALPA LightGBM models segfault on load on macOS (two libomp copies in one process).
 import lightgbm  # noqa: F401  pyrefly: ignore [missing-import]
 
-from vision_analyzer import analyze_facial_affect
+from vision_analyzer import (
+    analyze_facial_affect,
+    get_configured_face_detector,
+    get_detector_telemetry,
+    use_face_detector_override,
+)
 from audio_analyzer import analyze_vocal_affect, enroll_speaker_voice
 from ralpa_engine import RALPAEngine
 from cognitive_engine import CognitiveEngine, CognitiveValidationError
@@ -314,15 +319,90 @@ def get_model_metrics():
     return {"success": False, "message": "Metrics not found"}
 
 
+_PILOT_DETECTOR_CONFIG_PATH = Path(__file__).resolve().parent / "pilot_detector_config.json"
+
+
+def _load_pilot_detector_config() -> Dict[str, Any]:
+    default_cfg: Dict[str, Any] = {
+        "global_default": "haar",
+        "pilot_enabled": False,
+        "pilot_detector": "yunet",
+        "pilot_header": "X-Carevora-Detector-Pilot",
+        "pilot_resident_ids": [],
+        "require_consent_for_pilot": True,
+    }
+    try:
+        if _PILOT_DETECTOR_CONFIG_PATH.is_file():
+            loaded = json.loads(_PILOT_DETECTOR_CONFIG_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                default_cfg.update(loaded)
+    except Exception:
+        pass
+    return default_cfg
+
+
+def _resolve_pilot_face_detector(request: Request, resident_id: Optional[str] = None) -> Optional[str]:
+    """
+    Resolve scoped face detector override ONLY for controlled pilot requests/sessions.
+    Non-pilot traffic always returns None so global DEFAULT_FACE_DETECTOR ('haar') applies.
+    """
+    cfg = _load_pilot_detector_config()
+    if not bool(cfg.get("pilot_enabled", False)):
+        return None
+
+    consent_hdr = request.headers.get("X-Carevora-Consent-Verified")
+    if consent_hdr is not None and consent_hdr.strip().lower() == "false":
+        return None
+    if bool(cfg.get("require_consent_for_pilot", True)):
+        strict_mode = os.environ.get("CAREVORA_STRICT_CONSENT", "").strip().lower() == "true"
+        if strict_mode and (consent_hdr is None or consent_hdr.strip().lower() != "true"):
+            return None
+
+    header_name = str(cfg.get("pilot_header") or "X-Carevora-Detector-Pilot")
+    pilot_hdr = (request.headers.get(header_name) or "").strip().lower()
+    if pilot_hdr in ("haar", "rollback"):
+        return "haar"
+    if pilot_hdr in ("yunet", "true", "1", "pilot"):
+        return str(cfg.get("pilot_detector") or "yunet").strip().lower()
+
+    if resident_id:
+        allowed = {str(r).strip() for r in (cfg.get("pilot_resident_ids") or []) if str(r).strip()}
+        if resident_id.strip() in allowed:
+            return str(cfg.get("pilot_detector") or "yunet").strip().lower()
+
+    return None
+
+
+def _run_analyze_photo_sync(contents: bytes, detector_override: Optional[str]) -> Dict[str, Any]:
+    with use_face_detector_override(detector_override):
+        return analyze_facial_affect(image_bytes=contents)
+
+
+@app.get("/api/ml/detector-pilot-status")
+def detector_pilot_status():
+    """Read-only status & telemetry endpoint for controlled YuNet pilot monitoring."""
+    cfg = _load_pilot_detector_config()
+    return {
+        "global_default_detector": get_configured_face_detector(),
+        "pilot_config": cfg,
+        "telemetry": get_detector_telemetry(),
+    }
+
+
 @app.post("/api/ml/analyze-photo")
-async def analyze_photo(file: UploadFile = File(...)):
+async def analyze_photo(
+    request: Request,
+    file: UploadFile = File(...),
+    resident_id: Optional[str] = Form(default=None),
+):
     """
     Endpoint to receive a live captured photo from mobile/web camera,
     process it through trained PyTorch FER model, and return facial affect analysis.
     Explicitly reports success, no_face, unavailable, or error states.
     """
     contents = await file.read()
-    res = await run_in_threadpool(analyze_facial_affect, image_bytes=contents)
+    detector_override = _resolve_pilot_face_detector(request, resident_id=resident_id)
+    res = await run_in_threadpool(_run_analyze_photo_sync, contents, detector_override)
     is_success = res.get("status") == "success"
     return {
         "success": is_success,
