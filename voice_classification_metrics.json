@@ -1,0 +1,3592 @@
+{
+  "audit_metadata": {
+    "phase": "CAREVORA Phase V1: Voice Emotion Recognition Research Audit",
+    "evaluation_only": true,
+    "feature_extractor_mean_latency_ms": 118.578,
+    "protected_sha256_unchanged": true,
+    "protected_sha256_hashes": {
+      "carevora-ai-service/audio_analyzer.py": "59890bcfc18d054a850f94f7950d475d935309d2d435bb7c57c80db947deaf78",
+      "carevora-ai-service/vocal_feature_extractor.py": "26b689482c5ee0437bd739b52b58906cbba8b4358d4a3b0a2ab130ab02b3f1b9",
+      "carevora-ai-service/main.py": "168886c86192a29fd0a21f50e544d7489f3e261eb651a6fbb55ceda3e80a1dde",
+      "carevora-ai-service/models/carevora_vocal_model.joblib": "5de3753c81f247858b1a4250a20faf8cb19bf747a8682449af66d0a22659b5bd",
+      "carevora-ai-service/models/carevora_vocal_ravdess_model.joblib": "5cfce6932ecef4d3866fca4d5ba0a4a5aaec83f72c6371679b5bb9de44a4bb79",
+      "carevora-ai-service/models/carevora_vocal_sinhala_model.joblib": "da77fd7b2a05710b4e668e0d15c48e49e5e046deda9188fe3773aebd2d457cea",
+      "lib/features/assessment/application/vocal_emotion_ai_service.dart": "7491bff647a22c256e0c59f1b3b76af370df51711a6f1932e2235ccc8ac1c764",
+      "lib/features/assessment/application/voice_acoustic_analyzer.dart": "4286c0f4b598052355676eb5d2214ee57e1d9f3ee083bc22d039514152a50c1a",
+      "lib/core/services/live_voice_capture_web.dart": "ab8bdbe34d44647c066e97a7495857f25d2bf6babe89072813739e8222bc1280"
+    }
+  },
+  "dataset_audit": {
+    "crema_d_and_vocal_pca": {
+      "path": "carevora-ai-service/data/vocal",
+      "origin": "Synthetic Gaussian clusters around 30 PCA centroids (generated, NOT raw CREMA-D audio waveforms)",
+      "feature_dim": 30,
+      "raw_crema_d_wavs_present": false,
+      "split_counts": {
+        "train": 25200,
+        "validation": 5400,
+        "test": 5400
+      },
+      "unique_synthetic_speakers": {
+        "train": 210,
+        "validation": 45,
+        "test": 45
+      },
+      "synthetic_speaker_overlap": {
+        "train_vs_val": 0,
+        "train_vs_test": 0,
+        "val_vs_test": 0
+      },
+      "class_distribution": {
+        "train": {
+          "ANG": 4200,
+          "DIS": 4200,
+          "FEA": 4200,
+          "HAP": 4200,
+          "NEU": 4200,
+          "SAD": 4200
+        },
+        "validation": {
+          "ANG": 900,
+          "DIS": 900,
+          "FEA": 900,
+          "HAP": 900,
+          "NEU": 900,
+          "SAD": 900
+        },
+        "test": {
+          "ANG": 900,
+          "DIS": 900,
+          "FEA": 900,
+          "HAP": 900,
+          "NEU": 900,
+          "SAD": 900
+        }
+      },
+      "exact_feature_row_duplicates_within_splits": {
+        "train": 0,
+        "validation": 0,
+        "test": 0
+      },
+      "exact_feature_row_overlap_across_splits": {
+        "train_vs_val": 0,
+        "train_vs_test": 0,
+        "val_vs_test": 0
+      }
+    },
+    "ravdess": {
+      "total_clips": 1248,
+      "split_counts": {
+        "train": 1040,
+        "test": 208
+      },
+      "class_distribution_by_split": {
+        "train": {
+          "ANG": 160,
+          "DIS": 160,
+          "FEA": 160,
+          "HAP": 160,
+          "NEU": 240,
+          "SAD": 160
+        },
+        "test": {
+          "ANG": 32,
+          "DIS": 32,
+          "FEA": 32,
+          "HAP": 32,
+          "NEU": 48,
+          "SAD": 32
+        }
+      },
+      "unique_speakers_by_split": {
+        "train": 20,
+        "test": 4
+      },
+      "speaker_ids_by_split": {
+        "train": [
+          "RAV_01",
+          "RAV_02",
+          "RAV_03",
+          "RAV_04",
+          "RAV_05",
+          "RAV_06",
+          "RAV_07",
+          "RAV_08",
+          "RAV_09",
+          "RAV_10",
+          "RAV_11",
+          "RAV_12",
+          "RAV_13",
+          "RAV_14",
+          "RAV_15",
+          "RAV_16",
+          "RAV_17",
+          "RAV_18",
+          "RAV_19",
+          "RAV_20"
+        ],
+        "test": [
+          "RAV_21",
+          "RAV_22",
+          "RAV_23",
+          "RAV_24"
+        ]
+      },
+      "speaker_overlap_train_test": [],
+      "biological_voice_overlap_train_test": [],
+      "sample_rates_hz": {
+        "48000": 1248
+      },
+      "channels": {
+        "1": 1244,
+        "2": 4
+      },
+      "bit_depths": {
+        "16": 1248
+      },
+      "duration_sec": {
+        "min": 2.936,
+        "mean": 3.733,
+        "median": 3.704,
+        "max": 5.272
+      },
+      "rms_mean_stats": {
+        "min": 0.0004,
+        "mean": 0.0278,
+        "max": 0.2259
+      },
+      "f0_mean_hz_stats": {
+        "p10": 128.1,
+        "median": 207.9,
+        "p90": 291.3
+      },
+      "dsp_unusable_clips": 0,
+      "exact_sha256_duplicates_within_corpus": 1,
+      "exact_sha256_duplicates_across_splits": 0,
+      "near_duplicate_waveform_hashes_across_splits": 0,
+      "mfcc_cosine_ge_0_995_train_test": 186,
+      "per_emotion_acoustics": {
+        "ANG": {
+          "count": 192,
+          "mean_duration_sec": 3.871,
+          "mean_rms": 0.0691,
+          "mean_f0_hz": 236.2
+        },
+        "DIS": {
+          "count": 192,
+          "mean_duration_sec": 3.942,
+          "mean_rms": 0.0153,
+          "mean_f0_hz": 196.3
+        },
+        "FEA": {
+          "count": 192,
+          "mean_duration_sec": 3.574,
+          "mean_rms": 0.0422,
+          "mean_f0_hz": 240.2
+        },
+        "HAP": {
+          "count": 192,
+          "mean_duration_sec": 3.638,
+          "mean_rms": 0.0308,
+          "mean_f0_hz": 224.2
+        },
+        "NEU": {
+          "count": 288,
+          "mean_duration_sec": 3.698,
+          "mean_rms": 0.0072,
+          "mean_f0_hz": 169.5
+        },
+        "SAD": {
+          "count": 192,
+          "mean_duration_sec": 3.694,
+          "mean_rms": 0.0128,
+          "mean_f0_hz": 197.4
+        }
+      },
+      "ravdess_excluded_counts": {
+        "emo_08": 192
+      }
+    },
+    "sinhala_emotional_jithara": {
+      "total_clips": 499,
+      "split_counts": {
+        "train": 399,
+        "test": 100
+      },
+      "class_distribution_by_split": {
+        "train": {
+          "ANG": 80,
+          "FEA": 80,
+          "HAP": 79,
+          "NEU": 80,
+          "SAD": 80
+        },
+        "test": {
+          "ANG": 20,
+          "FEA": 20,
+          "HAP": 20,
+          "NEU": 20,
+          "SAD": 20
+        }
+      },
+      "unique_speakers_by_split": {
+        "train": 1,
+        "test": 1
+      },
+      "speaker_ids_by_split": {
+        "train": [
+          "SIN_01"
+        ],
+        "test": [
+          "SIN_01"
+        ]
+      },
+      "speaker_overlap_train_test": [
+        "SIN_01"
+      ],
+      "biological_voice_overlap_train_test": [],
+      "sample_rates_hz": {
+        "16000": 499
+      },
+      "channels": {
+        "1": 499
+      },
+      "bit_depths": {
+        "16": 499
+      },
+      "duration_sec": {
+        "min": 4.011,
+        "mean": 4.745,
+        "median": 4.757,
+        "max": 5.845
+      },
+      "rms_mean_stats": {
+        "min": 0.0089,
+        "mean": 0.0205,
+        "max": 0.0348
+      },
+      "f0_mean_hz_stats": {
+        "p10": 196.8,
+        "median": 227.1,
+        "p90": 302.3
+      },
+      "dsp_unusable_clips": 0,
+      "exact_sha256_duplicates_within_corpus": 0,
+      "exact_sha256_duplicates_across_splits": 0,
+      "near_duplicate_waveform_hashes_across_splits": 0,
+      "mfcc_cosine_ge_0_995_train_test": 98,
+      "per_emotion_acoustics": {
+        "ANG": {
+          "count": 100,
+          "mean_duration_sec": 4.865,
+          "mean_rms": 0.0247,
+          "mean_f0_hz": 216.7
+        },
+        "FEA": {
+          "count": 100,
+          "mean_duration_sec": 4.779,
+          "mean_rms": 0.0242,
+          "mean_f0_hz": 301.5
+        },
+        "HAP": {
+          "count": 99,
+          "mean_duration_sec": 4.628,
+          "mean_rms": 0.0229,
+          "mean_f0_hz": 254.5
+        },
+        "NEU": {
+          "count": 100,
+          "mean_duration_sec": 4.864,
+          "mean_rms": 0.0159,
+          "mean_f0_hz": 211.1
+        },
+        "SAD": {
+          "count": 100,
+          "mean_duration_sec": 4.588,
+          "mean_rms": 0.0148,
+          "mean_f0_hz": 209.2
+        }
+      }
+    },
+    "sinhala_multispeaker_tts": {
+      "total_clips": 540,
+      "split_counts": {
+        "train": 420,
+        "test": 120
+      },
+      "class_distribution_by_split": {
+        "train": {
+          "ANG": 84,
+          "FEA": 84,
+          "HAP": 84,
+          "NEU": 84,
+          "SAD": 84
+        },
+        "test": {
+          "ANG": 24,
+          "FEA": 24,
+          "HAP": 24,
+          "NEU": 24,
+          "SAD": 24
+        }
+      },
+      "unique_speakers_by_split": {
+        "train": 6,
+        "test": 4
+      },
+      "speaker_ids_by_split": {
+        "train": [
+          "SIN_ELDER_FEMALE",
+          "SIN_ELDER_MALE",
+          "SIN_MIC_FEMALE",
+          "SIN_MIC_MALE",
+          "SIN_TTS_FEMALE",
+          "SIN_TTS_MALE"
+        ],
+        "test": [
+          "SIN_TEST_ELDER_FEMALE",
+          "SIN_TEST_ELDER_MALE",
+          "SIN_TTS_FEMALE",
+          "SIN_TTS_MALE"
+        ]
+      },
+      "speaker_overlap_train_test": [
+        "SIN_TTS_FEMALE",
+        "SIN_TTS_MALE"
+      ],
+      "biological_voice_overlap_train_test": [
+        "edge_tts_female",
+        "edge_tts_male"
+      ],
+      "sample_rates_hz": {
+        "16000": 540
+      },
+      "channels": {
+        "1": 540
+      },
+      "bit_depths": {
+        "16": 540
+      },
+      "duration_sec": {
+        "min": 2.496,
+        "mean": 3.456,
+        "median": 3.408,
+        "max": 4.608
+      },
+      "rms_mean_stats": {
+        "min": 0.0202,
+        "mean": 0.0719,
+        "max": 0.1708
+      },
+      "f0_mean_hz_stats": {
+        "p10": 125.0,
+        "median": 159.3,
+        "p90": 203.2
+      },
+      "dsp_unusable_clips": 0,
+      "exact_sha256_duplicates_within_corpus": 0,
+      "exact_sha256_duplicates_across_splits": 0,
+      "near_duplicate_waveform_hashes_across_splits": 0,
+      "mfcc_cosine_ge_0_995_train_test": 120,
+      "per_emotion_acoustics": {
+        "ANG": {
+          "count": 108,
+          "mean_duration_sec": 3.204,
+          "mean_rms": 0.1007,
+          "mean_f0_hz": 161.7
+        },
+        "FEA": {
+          "count": 108,
+          "mean_duration_sec": 2.879,
+          "mean_rms": 0.0678,
+          "mean_f0_hz": 178.2
+        },
+        "HAP": {
+          "count": 108,
+          "mean_duration_sec": 3.486,
+          "mean_rms": 0.0777,
+          "mean_f0_hz": 167.6
+        },
+        "NEU": {
+          "count": 108,
+          "mean_duration_sec": 3.56,
+          "mean_rms": 0.0696,
+          "mean_f0_hz": 158.1
+        },
+        "SAD": {
+          "count": 108,
+          "mean_duration_sec": 4.152,
+          "mean_rms": 0.0438,
+          "mean_f0_hz": 146.8
+        }
+      }
+    }
+  },
+  "model_evaluations": {
+    "model_1_legacy_30pca": {
+      "model_path": "carevora-ai-service/models/carevora_vocal_model.joblib",
+      "architecture": "Pipeline -> ['StandardScaler', 'LogisticRegression']",
+      "input_dim": 30,
+      "classes": [
+        "ANG",
+        "DIS",
+        "FEA",
+        "HAP",
+        "NEU",
+        "SAD"
+      ],
+      "evaluation_role": "Legacy Path C JSON PCA fallback only (never invoked on live WAV audio)",
+      "train_resubstitution": {
+        "samples": 25200,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.9498,
+        "uar_balanced_accuracy": 0.9498,
+        "macro_precision": 0.9497,
+        "macro_recall": 0.9498,
+        "macro_f1": 0.9497,
+        "weighted_f1": 0.9497,
+        "per_class": {
+          "ANG": {
+            "support": 4200,
+            "accuracy_recall": 0.9998,
+            "precision": 0.9995,
+            "recall": 0.9998,
+            "f1": 0.9996
+          },
+          "DIS": {
+            "support": 4200,
+            "accuracy_recall": 0.894,
+            "precision": 0.893,
+            "recall": 0.894,
+            "f1": 0.8935
+          },
+          "FEA": {
+            "support": 4200,
+            "accuracy_recall": 0.9393,
+            "precision": 0.9379,
+            "recall": 0.9393,
+            "f1": 0.9386
+          },
+          "HAP": {
+            "support": 4200,
+            "accuracy_recall": 0.9745,
+            "precision": 0.9722,
+            "recall": 0.9745,
+            "f1": 0.9734
+          },
+          "NEU": {
+            "support": 4200,
+            "accuracy_recall": 0.909,
+            "precision": 0.9147,
+            "recall": 0.909,
+            "f1": 0.9119
+          },
+          "SAD": {
+            "support": 4200,
+            "accuracy_recall": 0.9819,
+            "precision": 0.981,
+            "recall": 0.9819,
+            "f1": 0.9814
+          }
+        },
+        "confusion_matrix": [
+          [
+            4199,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            3755,
+            130,
+            48,
+            257,
+            10
+          ],
+          [
+            1,
+            118,
+            3945,
+            52,
+            48,
+            36
+          ],
+          [
+            1,
+            40,
+            45,
+            4093,
+            21,
+            0
+          ],
+          [
+            0,
+            277,
+            55,
+            16,
+            3818,
+            34
+          ],
+          [
+            0,
+            15,
+            31,
+            0,
+            30,
+            4124
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0022,
+          "brier_multiclass": 0.075,
+          "mean_confidence": 0.9481,
+          "median_confidence": 0.9979,
+          "low_conf_rate_lt_0_35": 0.0006,
+          "low_conf_rate_lt_0_50": 0.0088,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 43,
+              "accuracy": 0.3488,
+              "confidence": 0.3607
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 179,
+              "accuracy": 0.4302,
+              "confidence": 0.4625
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 615,
+              "accuracy": 0.5659,
+              "confidence": 0.5505
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 719,
+              "accuracy": 0.6662,
+              "confidence": 0.6521
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 910,
+              "accuracy": 0.7571,
+              "confidence": 0.7529
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 1480,
+              "accuracy": 0.8595,
+              "confidence": 0.8558
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 21254,
+              "accuracy": 0.9906,
+              "confidence": 0.9897
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 0.205,
+          "median": 0.194,
+          "p95": 0.267,
+          "max": 0.522
+        }
+      },
+      "validation_synthetic_pca": {
+        "samples": 5400,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.9517,
+        "uar_balanced_accuracy": 0.9517,
+        "macro_precision": 0.9519,
+        "macro_recall": 0.9517,
+        "macro_f1": 0.9518,
+        "weighted_f1": 0.9518,
+        "per_class": {
+          "ANG": {
+            "support": 900,
+            "accuracy_recall": 0.9978,
+            "precision": 0.9978,
+            "recall": 0.9978,
+            "f1": 0.9978
+          },
+          "DIS": {
+            "support": 900,
+            "accuracy_recall": 0.9044,
+            "precision": 0.8955,
+            "recall": 0.9044,
+            "f1": 0.8999
+          },
+          "FEA": {
+            "support": 900,
+            "accuracy_recall": 0.9322,
+            "precision": 0.948,
+            "recall": 0.9322,
+            "f1": 0.9401
+          },
+          "HAP": {
+            "support": 900,
+            "accuracy_recall": 0.9644,
+            "precision": 0.9753,
+            "recall": 0.9644,
+            "f1": 0.9698
+          },
+          "NEU": {
+            "support": 900,
+            "accuracy_recall": 0.9356,
+            "precision": 0.9172,
+            "recall": 0.9356,
+            "f1": 0.9263
+          },
+          "SAD": {
+            "support": 900,
+            "accuracy_recall": 0.9756,
+            "precision": 0.9777,
+            "recall": 0.9756,
+            "f1": 0.9766
+          }
+        },
+        "confusion_matrix": [
+          [
+            898,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            814,
+            23,
+            10,
+            48,
+            5
+          ],
+          [
+            0,
+            26,
+            839,
+            8,
+            15,
+            12
+          ],
+          [
+            2,
+            15,
+            9,
+            868,
+            6,
+            0
+          ],
+          [
+            0,
+            45,
+            8,
+            2,
+            842,
+            3
+          ],
+          [
+            0,
+            9,
+            6,
+            0,
+            7,
+            878
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0053,
+          "brier_multiclass": 0.0721,
+          "mean_confidence": 0.951,
+          "median_confidence": 0.9979,
+          "low_conf_rate_lt_0_35": 0.0007,
+          "low_conf_rate_lt_0_50": 0.0094,
+          "calibration_bins": [
+            {
+              "bin": "0.2-0.3",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.2696
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 15,
+              "accuracy": 0.2,
+              "confidence": 0.3758
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 35,
+              "accuracy": 0.5143,
+              "confidence": 0.465
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 114,
+              "accuracy": 0.5439,
+              "confidence": 0.5519
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 152,
+              "accuracy": 0.7039,
+              "confidence": 0.6477
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 164,
+              "accuracy": 0.7378,
+              "confidence": 0.7541
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 307,
+              "accuracy": 0.8371,
+              "confidence": 0.8567
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 4612,
+              "accuracy": 0.9911,
+              "confidence": 0.9898
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 0.209,
+          "median": 0.18,
+          "p95": 0.377,
+          "max": 0.6
+        }
+      },
+      "test_synthetic_pca": {
+        "samples": 5400,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.9494,
+        "uar_balanced_accuracy": 0.9494,
+        "macro_precision": 0.9495,
+        "macro_recall": 0.9494,
+        "macro_f1": 0.9494,
+        "weighted_f1": 0.9494,
+        "per_class": {
+          "ANG": {
+            "support": 900,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "DIS": {
+            "support": 900,
+            "accuracy_recall": 0.8844,
+            "precision": 0.8984,
+            "recall": 0.8844,
+            "f1": 0.8914
+          },
+          "FEA": {
+            "support": 900,
+            "accuracy_recall": 0.9344,
+            "precision": 0.9293,
+            "recall": 0.9344,
+            "f1": 0.9319
+          },
+          "HAP": {
+            "support": 900,
+            "accuracy_recall": 0.9656,
+            "precision": 0.9764,
+            "recall": 0.9656,
+            "f1": 0.9709
+          },
+          "NEU": {
+            "support": 900,
+            "accuracy_recall": 0.9278,
+            "precision": 0.9096,
+            "recall": 0.9278,
+            "f1": 0.9186
+          },
+          "SAD": {
+            "support": 900,
+            "accuracy_recall": 0.9844,
+            "precision": 0.9834,
+            "recall": 0.9844,
+            "f1": 0.9839
+          }
+        },
+        "confusion_matrix": [
+          [
+            900,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            796,
+            30,
+            13,
+            58,
+            3
+          ],
+          [
+            0,
+            33,
+            841,
+            7,
+            13,
+            6
+          ],
+          [
+            0,
+            7,
+            18,
+            869,
+            6,
+            0
+          ],
+          [
+            0,
+            47,
+            11,
+            1,
+            835,
+            6
+          ],
+          [
+            0,
+            3,
+            5,
+            0,
+            6,
+            886
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0051,
+          "brier_multiclass": 0.0752,
+          "mean_confidence": 0.9485,
+          "median_confidence": 0.9981,
+          "low_conf_rate_lt_0_35": 0.0002,
+          "low_conf_rate_lt_0_50": 0.0106,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 9,
+              "accuracy": 0.3333,
+              "confidence": 0.3732
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 48,
+              "accuracy": 0.6042,
+              "confidence": 0.4621
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 134,
+              "accuracy": 0.5,
+              "confidence": 0.5482
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 153,
+              "accuracy": 0.6797,
+              "confidence": 0.6537
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 171,
+              "accuracy": 0.7485,
+              "confidence": 0.7531
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 317,
+              "accuracy": 0.8738,
+              "confidence": 0.8565
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 4568,
+              "accuracy": 0.9893,
+              "confidence": 0.9901
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 0.235,
+          "median": 0.177,
+          "p95": 0.445,
+          "max": 0.899
+        }
+      }
+    },
+    "model_2_ravdess_6c_svm": {
+      "model_path": "carevora-ai-service/models/carevora_vocal_ravdess_model.joblib",
+      "architecture": "Pipeline(StandardScaler -> CalibratedClassifierCV(SVC(C=3.0, rbf), cv=3, sigmoid, ensemble=False))",
+      "input_dim": 177,
+      "classes": [
+        "ANG",
+        "DIS",
+        "FEA",
+        "HAP",
+        "NEU",
+        "SAD"
+      ],
+      "evaluation_role": "Secondary fallback speech model in Path A when Sinhala model is absent",
+      "train_resubstitution_actors_01_20_NOT_INDEPENDENT": {
+        "samples": 1040,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.924,
+        "uar_balanced_accuracy": 0.9333,
+        "macro_precision": 0.9254,
+        "macro_recall": 0.9333,
+        "macro_f1": 0.9265,
+        "weighted_f1": 0.9229,
+        "per_class": {
+          "ANG": {
+            "support": 160,
+            "accuracy_recall": 0.9875,
+            "precision": 0.9405,
+            "recall": 0.9875,
+            "f1": 0.9634
+          },
+          "DIS": {
+            "support": 160,
+            "accuracy_recall": 0.9938,
+            "precision": 0.8238,
+            "recall": 0.9938,
+            "f1": 0.9008
+          },
+          "FEA": {
+            "support": 160,
+            "accuracy_recall": 0.9812,
+            "precision": 0.9515,
+            "recall": 0.9812,
+            "f1": 0.9662
+          },
+          "HAP": {
+            "support": 160,
+            "accuracy_recall": 0.9875,
+            "precision": 0.9518,
+            "recall": 0.9875,
+            "f1": 0.9693
+          },
+          "NEU": {
+            "support": 240,
+            "accuracy_recall": 0.8125,
+            "precision": 0.9606,
+            "recall": 0.8125,
+            "f1": 0.8804
+          },
+          "SAD": {
+            "support": 160,
+            "accuracy_recall": 0.8375,
+            "precision": 0.9241,
+            "recall": 0.8375,
+            "f1": 0.8787
+          }
+        },
+        "confusion_matrix": [
+          [
+            158,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            159,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            157,
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            158,
+            0,
+            1
+          ],
+          [
+            5,
+            21,
+            3,
+            8,
+            195,
+            8
+          ],
+          [
+            4,
+            11,
+            5,
+            0,
+            6,
+            134
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0862,
+          "brier_multiclass": 0.1604,
+          "mean_confidence": 0.8481,
+          "median_confidence": 0.8571,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0058,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.3657
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 5,
+              "accuracy": 0.0,
+              "confidence": 0.461
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 5,
+              "accuracy": 0.8,
+              "confidence": 0.536
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 4,
+              "accuracy": 0.75,
+              "confidence": 0.6159
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 203,
+              "accuracy": 0.8768,
+              "confidence": 0.7594
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 656,
+              "accuracy": 0.9482,
+              "confidence": 0.8588
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 166,
+              "accuracy": 0.9277,
+              "confidence": 0.9438
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 1.355,
+          "median": 1.275,
+          "p95": 2.144,
+          "max": 2.719
+        }
+      },
+      "held_out_speakers_actors_21_24_6class": {
+        "samples": 208,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.4712,
+        "uar_balanced_accuracy": 0.4774,
+        "macro_precision": 0.5044,
+        "macro_recall": 0.4774,
+        "macro_f1": 0.4684,
+        "weighted_f1": 0.4724,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.8438,
+            "precision": 0.5294,
+            "recall": 0.8438,
+            "f1": 0.6506
+          },
+          "DIS": {
+            "support": 32,
+            "accuracy_recall": 0.3438,
+            "precision": 0.3143,
+            "recall": 0.3438,
+            "f1": 0.3284
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.5,
+            "precision": 0.5517,
+            "recall": 0.5,
+            "f1": 0.5246
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.4062,
+            "precision": 0.2708,
+            "recall": 0.4062,
+            "f1": 0.325
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.3958,
+            "precision": 0.76,
+            "recall": 0.3958,
+            "f1": 0.5205
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.375,
+            "precision": 0.6,
+            "recall": 0.375,
+            "f1": 0.4615
+          }
+        },
+        "confusion_matrix": [
+          [
+            27,
+            1,
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            13,
+            11,
+            1,
+            7,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            16,
+            8,
+            2,
+            2
+          ],
+          [
+            5,
+            4,
+            8,
+            13,
+            0,
+            2
+          ],
+          [
+            1,
+            8,
+            0,
+            16,
+            19,
+            4
+          ],
+          [
+            3,
+            9,
+            1,
+            3,
+            4,
+            12
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.3426,
+          "brier_multiclass": 0.7989,
+          "mean_confidence": 0.8105,
+          "median_confidence": 0.835,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0192,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 2,
+              "accuracy": 0.5,
+              "confidence": 0.3883
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 2,
+              "accuracy": 0.5,
+              "confidence": 0.4442
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 7,
+              "accuracy": 0.2857,
+              "confidence": 0.5272
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 6,
+              "accuracy": 0.3333,
+              "confidence": 0.6426
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 53,
+              "accuracy": 0.3208,
+              "confidence": 0.7575
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 124,
+              "accuracy": 0.5242,
+              "confidence": 0.854
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 14,
+              "accuracy": 0.7143,
+              "confidence": 0.9517
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 1.053,
+          "median": 0.933,
+          "p95": 1.738,
+          "max": 2.728
+        }
+      },
+      "cross_corpus_zeroshot_on_sinhala_emotional_all_499": {
+        "samples": 499,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.2585,
+        "uar_balanced_accuracy": 0.2586,
+        "macro_precision": 0.1007,
+        "macro_recall": 0.2155,
+        "macro_f1": 0.1285,
+        "weighted_f1": 0.1539,
+        "per_class": {
+          "ANG": {
+            "support": 100,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DIS": {
+            "support": 0,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "FEA": {
+            "support": 100,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "HAP": {
+            "support": 99,
+            "accuracy_recall": 0.303,
+            "precision": 0.2941,
+            "recall": 0.303,
+            "f1": 0.2985
+          },
+          "NEU": {
+            "support": 100,
+            "accuracy_recall": 0.99,
+            "precision": 0.3103,
+            "recall": 0.99,
+            "f1": 0.4726
+          },
+          "SAD": {
+            "support": 100,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            71,
+            24,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            28,
+            72
+          ],
+          [
+            0,
+            0,
+            0,
+            30,
+            68,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            99,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            100,
+            0
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.5892,
+          "brier_multiclass": 1.2244,
+          "mean_confidence": 0.8477,
+          "median_confidence": 0.8618,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.002,
+          "calibration_bins": [
+            {
+              "bin": "0.4-0.5",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.499
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 3,
+              "accuracy": 0.0,
+              "confidence": 0.5346
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.6755
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 115,
+              "accuracy": 0.1913,
+              "confidence": 0.7648
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 323,
+              "accuracy": 0.3189,
+              "confidence": 0.8662
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 56,
+              "accuracy": 0.0714,
+              "confidence": 0.9372
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 1.068,
+          "median": 0.955,
+          "p95": 1.614,
+          "max": 2.514
+        }
+      },
+      "cross_corpus_zeroshot_on_sinhala_multispeaker_test_120": {
+        "samples": 120,
+        "classes": [
+          "ANG",
+          "DIS",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.2167,
+        "uar_balanced_accuracy": 0.2167,
+        "macro_precision": 0.1213,
+        "macro_recall": 0.1806,
+        "macro_f1": 0.0921,
+        "weighted_f1": 0.1105,
+        "per_class": {
+          "ANG": {
+            "support": 24,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "DIS": {
+            "support": 0,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "FEA": {
+            "support": 24,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "HAP": {
+            "support": 24,
+            "accuracy_recall": 0.0833,
+            "precision": 0.4,
+            "recall": 0.0833,
+            "f1": 0.1379
+          },
+          "NEU": {
+            "support": 24,
+            "accuracy_recall": 0.9583,
+            "precision": 0.217,
+            "recall": 0.9583,
+            "f1": 0.3538
+          },
+          "SAD": {
+            "support": 24,
+            "accuracy_recall": 0.0417,
+            "precision": 0.1111,
+            "recall": 0.0417,
+            "f1": 0.0606
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            22,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            17,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            21,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            23,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            23,
+            1
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.6246,
+          "brier_multiclass": 1.3051,
+          "mean_confidence": 0.8407,
+          "median_confidence": 0.8485,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0,
+          "calibration_bins": [
+            {
+              "bin": "0.6-0.7",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.6603
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 14,
+              "accuracy": 0.2143,
+              "confidence": 0.7387
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 104,
+              "accuracy": 0.2115,
+              "confidence": 0.8549
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 1,
+              "accuracy": 1.0,
+              "confidence": 0.9646
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 0.978,
+          "median": 0.921,
+          "p95": 1.454,
+          "max": 1.8
+        }
+      }
+    },
+    "model_3_active_sinhala_ravdess_5c": {
+      "model_path": "carevora-ai-service/models/carevora_vocal_sinhala_model.joblib",
+      "architecture": "VotingClassifier(soft, weights=[2.5, 1.4, 1.5]): svm=CalibratedSVC(C=8.0, rbf), mlp=MLPClassifier(160,80, alpha=0.9), hgb=HistGradientBoosting(depth=7, l2=1.2)",
+      "input_dim": 177,
+      "classes": [
+        "ANG",
+        "FEA",
+        "HAP",
+        "NEU",
+        "SAD"
+      ],
+      "evaluation_role": "PRIMARY active Path A production speech model (selected first in audio_analyzer.py)",
+      "ravdess_5c_train_actors_01_20_NOT_INDEPENDENT": {
+        "samples": 880,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 1.0,
+        "uar_balanced_accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "ANG": {
+            "support": 160,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "FEA": {
+            "support": 160,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HAP": {
+            "support": 160,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NEU": {
+            "support": 240,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SAD": {
+            "support": 160,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            160,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            160,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            160,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            240,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            160
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1476,
+          "brier_multiclass": 0.0392,
+          "mean_confidence": 0.8524,
+          "median_confidence": 0.8564,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0,
+          "calibration_bins": [
+            {
+              "bin": "0.5-0.6",
+              "count": 1,
+              "accuracy": 1.0,
+              "confidence": 0.5445
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 1,
+              "accuracy": 1.0,
+              "confidence": 0.6563
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 51,
+              "accuracy": 1.0,
+              "confidence": 0.7826
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 777,
+              "accuracy": 1.0,
+              "confidence": 0.8529
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 50,
+              "accuracy": 1.0,
+              "confidence": 0.9256
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.043,
+          "median": 7.417,
+          "p95": 11.645,
+          "max": 12.758
+        }
+      },
+      "ravdess_5c_held_out_actors_21_24": {
+        "samples": 176,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.6307,
+        "uar_balanced_accuracy": 0.6208,
+        "macro_precision": 0.6305,
+        "macro_recall": 0.6208,
+        "macro_f1": 0.6136,
+        "weighted_f1": 0.6262,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.8125,
+            "precision": 0.6842,
+            "recall": 0.8125,
+            "f1": 0.7429
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.5312,
+            "precision": 0.7083,
+            "recall": 0.5312,
+            "f1": 0.6071
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.6875,
+            "precision": 0.4583,
+            "recall": 0.6875,
+            "f1": 0.55
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.7292,
+            "precision": 0.7778,
+            "recall": 0.7292,
+            "f1": 0.7527
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.3438,
+            "precision": 0.5238,
+            "recall": 0.3438,
+            "f1": 0.4151
+          }
+        },
+        "confusion_matrix": [
+          [
+            26,
+            3,
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            17,
+            7,
+            1,
+            5
+          ],
+          [
+            4,
+            4,
+            22,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            10,
+            35,
+            3
+          ],
+          [
+            6,
+            0,
+            7,
+            8,
+            11
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.074,
+          "brier_multiclass": 0.5075,
+          "mean_confidence": 0.6799,
+          "median_confidence": 0.7021,
+          "low_conf_rate_lt_0_35": 0.0057,
+          "low_conf_rate_lt_0_50": 0.1591,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 2,
+              "accuracy": 0.5,
+              "confidence": 0.3522
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 26,
+              "accuracy": 0.5,
+              "confidence": 0.4607
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 34,
+              "accuracy": 0.4412,
+              "confidence": 0.5543
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 25,
+              "accuracy": 0.44,
+              "confidence": 0.6404
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 35,
+              "accuracy": 0.7714,
+              "confidence": 0.7483
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 53,
+              "accuracy": 0.8113,
+              "confidence": 0.8489
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 1,
+              "accuracy": 1.0,
+              "confidence": 0.9468
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 7.901,
+          "median": 7.219,
+          "p95": 11.225,
+          "max": 15.409
+        }
+      },
+      "sinhala_emotional_train_399_SAME_SPEAKER_NOT_INDEPENDENT": {
+        "samples": 399,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 1.0,
+        "uar_balanced_accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "ANG": {
+            "support": 80,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "FEA": {
+            "support": 80,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HAP": {
+            "support": 79,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NEU": {
+            "support": 80,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SAD": {
+            "support": 80,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            80,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            80,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            79,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            80,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            80
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1207,
+          "brier_multiclass": 0.026,
+          "mean_confidence": 0.8793,
+          "median_confidence": 0.8793,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0,
+          "calibration_bins": [
+            {
+              "bin": "0.8-0.9",
+              "count": 366,
+              "accuracy": 1.0,
+              "confidence": 0.876
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 33,
+              "accuracy": 1.0,
+              "confidence": 0.9155
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.11,
+          "median": 7.253,
+          "p95": 12.189,
+          "max": 17.541
+        }
+      },
+      "sinhala_emotional_test_100_SAME_SPEAKER_CLIP_SPLIT_LEAKAGE": {
+        "samples": 100,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 1.0,
+        "uar_balanced_accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "ANG": {
+            "support": 20,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "FEA": {
+            "support": 20,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HAP": {
+            "support": 20,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NEU": {
+            "support": 20,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SAD": {
+            "support": 20,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            20,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            20,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            20,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            20
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1302,
+          "brier_multiclass": 0.0317,
+          "mean_confidence": 0.8698,
+          "median_confidence": 0.8783,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0,
+          "calibration_bins": [
+            {
+              "bin": "0.6-0.7",
+              "count": 1,
+              "accuracy": 1.0,
+              "confidence": 0.6185
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 3,
+              "accuracy": 1.0,
+              "confidence": 0.7872
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 93,
+              "accuracy": 1.0,
+              "confidence": 0.8739
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 3,
+              "accuracy": 1.0,
+              "confidence": 0.9073
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 7.842,
+          "median": 7.223,
+          "p95": 11.714,
+          "max": 14.037
+        }
+      },
+      "sinhala_multispeaker_train_420_TTS_NOT_INDEPENDENT": {
+        "samples": 420,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 1.0,
+        "uar_balanced_accuracy": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "weighted_f1": 1.0,
+        "per_class": {
+          "ANG": {
+            "support": 84,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "FEA": {
+            "support": 84,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "HAP": {
+            "support": 84,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "NEU": {
+            "support": 84,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "SAD": {
+            "support": 84,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            84,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            84,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            84,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            84,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            84
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1473,
+          "brier_multiclass": 0.0395,
+          "mean_confidence": 0.8527,
+          "median_confidence": 0.8576,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0,
+          "calibration_bins": [
+            {
+              "bin": "0.7-0.8",
+              "count": 25,
+              "accuracy": 1.0,
+              "confidence": 0.7687
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 375,
+              "accuracy": 1.0,
+              "confidence": 0.8547
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 20,
+              "accuracy": 1.0,
+              "confidence": 0.9209
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.112,
+          "median": 7.387,
+          "p95": 11.556,
+          "max": 14.667
+        }
+      },
+      "sinhala_multispeaker_test_120_SYNTHETIC_TTS_SAME_2_VOICES": {
+        "samples": 120,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.875,
+        "uar_balanced_accuracy": 0.875,
+        "macro_precision": 0.8862,
+        "macro_recall": 0.875,
+        "macro_f1": 0.8782,
+        "weighted_f1": 0.8782,
+        "per_class": {
+          "ANG": {
+            "support": 24,
+            "accuracy_recall": 0.7917,
+            "precision": 0.9048,
+            "recall": 0.7917,
+            "f1": 0.8444
+          },
+          "FEA": {
+            "support": 24,
+            "accuracy_recall": 0.875,
+            "precision": 0.9545,
+            "recall": 0.875,
+            "f1": 0.913
+          },
+          "HAP": {
+            "support": 24,
+            "accuracy_recall": 0.7917,
+            "precision": 0.6552,
+            "recall": 0.7917,
+            "f1": 0.717
+          },
+          "NEU": {
+            "support": 24,
+            "accuracy_recall": 0.9167,
+            "precision": 0.9167,
+            "recall": 0.9167,
+            "f1": 0.9167
+          },
+          "SAD": {
+            "support": 24,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            19,
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            21,
+            3,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            19,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            22,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            24
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1549,
+          "brier_multiclass": 0.2391,
+          "mean_confidence": 0.7266,
+          "median_confidence": 0.7724,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.1083,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.3893
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 12,
+              "accuracy": 0.6667,
+              "confidence": 0.4534
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 12,
+              "accuracy": 0.8333,
+              "confidence": 0.5522
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 13,
+              "accuracy": 0.6923,
+              "confidence": 0.6661
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 34,
+              "accuracy": 0.9118,
+              "confidence": 0.7548
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 47,
+              "accuracy": 0.9787,
+              "confidence": 0.8406
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 1,
+              "accuracy": 1.0,
+              "confidence": 0.9038
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 7.434,
+          "median": 7.005,
+          "p95": 10.617,
+          "max": 12.606
+        }
+      },
+      "sinhala_combined_test_220_CAVEATED": {
+        "samples": 220,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.9318,
+        "uar_balanced_accuracy": 0.9318,
+        "macro_precision": 0.9356,
+        "macro_recall": 0.9318,
+        "macro_f1": 0.9329,
+        "weighted_f1": 0.9329,
+        "per_class": {
+          "ANG": {
+            "support": 44,
+            "accuracy_recall": 0.8864,
+            "precision": 0.9512,
+            "recall": 0.8864,
+            "f1": 0.9176
+          },
+          "FEA": {
+            "support": 44,
+            "accuracy_recall": 0.9318,
+            "precision": 0.9762,
+            "recall": 0.9318,
+            "f1": 0.9535
+          },
+          "HAP": {
+            "support": 44,
+            "accuracy_recall": 0.8864,
+            "precision": 0.7959,
+            "recall": 0.8864,
+            "f1": 0.8387
+          },
+          "NEU": {
+            "support": 44,
+            "accuracy_recall": 0.9545,
+            "precision": 0.9545,
+            "recall": 0.9545,
+            "f1": 0.9545
+          },
+          "SAD": {
+            "support": 44,
+            "accuracy_recall": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            39,
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            41,
+            3,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            39,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            42,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            44
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1437,
+          "brier_multiclass": 0.1449,
+          "mean_confidence": 0.7917,
+          "median_confidence": 0.8486,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.0591,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.3893
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 12,
+              "accuracy": 0.6667,
+              "confidence": 0.4534
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 12,
+              "accuracy": 0.8333,
+              "confidence": 0.5522
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 14,
+              "accuracy": 0.7143,
+              "confidence": 0.6627
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 37,
+              "accuracy": 0.9189,
+              "confidence": 0.7574
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 140,
+              "accuracy": 0.9929,
+              "confidence": 0.8627
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 4,
+              "accuracy": 1.0,
+              "confidence": 0.9064
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.195,
+          "median": 7.696,
+          "p95": 11.241,
+          "max": 13.576
+        }
+      }
+    }
+  },
+  "production_pipeline_and_stress": {
+    "rule_based_dsp_path_b_on_ravdess_test_5c": {
+      "total_clips": 176,
+      "accepted_clips": 143,
+      "rejected_clips": 33,
+      "rejection_reasons": {
+        "Insufficient clear vocal duration to estimate emotion.": 30,
+        "Mixed or brief acoustic cues; supportive estimate has low certainty.": 3
+      },
+      "strict_overall_accuracy_including_rejects": 0.1136,
+      "note": "Rule-based heuristic only emits 4 classes (HAP, SAD, FEA, NEU) or INSUFFICIENT; ANG is structurally unreachable.",
+      "accepted_only_metrics_5c": {
+        "samples": 143,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.1399,
+        "uar_balanced_accuracy": 0.1733,
+        "macro_precision": 0.0511,
+        "macro_recall": 0.1733,
+        "macro_f1": 0.0723,
+        "weighted_f1": 0.0622,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.0938,
+            "precision": 0.0938,
+            "recall": 0.0938,
+            "f1": 0.0938
+          },
+          "NEU": {
+            "support": 25,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "SAD": {
+            "support": 22,
+            "accuracy_recall": 0.7727,
+            "precision": 0.1619,
+            "recall": 0.7727,
+            "f1": 0.2677
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            0,
+            7,
+            2,
+            23
+          ],
+          [
+            0,
+            0,
+            15,
+            2,
+            15
+          ],
+          [
+            0,
+            1,
+            3,
+            1,
+            27
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            23
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            17
+          ]
+        ]
+      }
+    },
+    "live_wav_path_a_analyze_vocal_affect_on_ravdess_test_5c": {
+      "total_clips": 176,
+      "accepted_clips": 140,
+      "rejected_or_laughter_clips": 36,
+      "rejection_reasons": {
+        "insufficient_audio": 36
+      },
+      "model_flags_triggered": {
+        "used_sinhala_hybrid_model": 129,
+        "used_ravdess_model": 129
+      },
+      "all_clips_latency_ms": {
+        "mean": 242.752,
+        "median": 226.951,
+        "p95": 341.963,
+        "max": 903.292
+      },
+      "accepted_only_metrics": {
+        "samples": 140,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.5429,
+        "uar_balanced_accuracy": 0.5327,
+        "macro_precision": 0.5881,
+        "macro_recall": 0.5327,
+        "macro_f1": 0.5356,
+        "weighted_f1": 0.5383,
+        "per_class": {
+          "ANG": {
+            "support": 30,
+            "accuracy_recall": 0.7333,
+            "precision": 0.7333,
+            "recall": 0.7333,
+            "f1": 0.7333
+          },
+          "FEA": {
+            "support": 30,
+            "accuracy_recall": 0.3333,
+            "precision": 0.5882,
+            "recall": 0.3333,
+            "f1": 0.4255
+          },
+          "HAP": {
+            "support": 31,
+            "accuracy_recall": 0.7419,
+            "precision": 0.3898,
+            "recall": 0.7419,
+            "f1": 0.5111
+          },
+          "NEU": {
+            "support": 25,
+            "accuracy_recall": 0.48,
+            "precision": 0.6667,
+            "recall": 0.48,
+            "f1": 0.5581
+          },
+          "SAD": {
+            "support": 24,
+            "accuracy_recall": 0.375,
+            "precision": 0.5625,
+            "recall": 0.375,
+            "f1": 0.45
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            3,
+            4,
+            0,
+            1
+          ],
+          [
+            1,
+            10,
+            14,
+            1,
+            4
+          ],
+          [
+            3,
+            4,
+            23,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            12,
+            12,
+            1
+          ],
+          [
+            4,
+            0,
+            6,
+            5,
+            9
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1781,
+          "brier_multiclass": 0.689,
+          "mean_confidence": 0.6986,
+          "median_confidence": 0.7164,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.1429,
+          "calibration_bins": [
+            {
+              "bin": "0.4-0.5",
+              "count": 20,
+              "accuracy": 0.55,
+              "confidence": 0.4718
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 29,
+              "accuracy": 0.4483,
+              "confidence": 0.5543
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 16,
+              "accuracy": 0.5,
+              "confidence": 0.6339
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 30,
+              "accuracy": 0.6667,
+              "confidence": 0.7514
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 34,
+              "accuracy": 0.7059,
+              "confidence": 0.849
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 11,
+              "accuracy": 0.0,
+              "confidence": 0.9771
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 242.752,
+          "median": 226.951,
+          "p95": 341.963,
+          "max": 903.292
+        }
+      },
+      "live_statuses": {
+        "success": 140,
+        "insufficient_audio": 36
+      }
+    },
+    "elderly_and_channel_acoustic_stress_on_ravdess_test_5c": {
+      "clean": {
+        "samples": 176,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.6364,
+        "uar_balanced_accuracy": 0.6229,
+        "macro_precision": 0.6151,
+        "macro_recall": 0.6229,
+        "macro_f1": 0.6067,
+        "weighted_f1": 0.6202,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.875,
+            "precision": 0.6667,
+            "recall": 0.875,
+            "f1": 0.7568
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.7188,
+            "precision": 0.575,
+            "recall": 0.7188,
+            "f1": 0.6389
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.4375,
+            "precision": 0.5385,
+            "recall": 0.4375,
+            "f1": 0.4828
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.7708,
+            "precision": 0.74,
+            "recall": 0.7708,
+            "f1": 0.7551
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.3125,
+            "precision": 0.5556,
+            "recall": 0.3125,
+            "f1": 0.4
+          }
+        },
+        "confusion_matrix": [
+          [
+            28,
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            23,
+            1,
+            4,
+            2
+          ],
+          [
+            6,
+            8,
+            14,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            6,
+            37,
+            4
+          ],
+          [
+            6,
+            5,
+            4,
+            7,
+            10
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0719,
+          "brier_multiclass": 0.5118,
+          "mean_confidence": 0.6949,
+          "median_confidence": 0.723,
+          "low_conf_rate_lt_0_35": 0.0057,
+          "low_conf_rate_lt_0_50": 0.1534,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 3,
+              "accuracy": 0.3333,
+              "confidence": 0.3767
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 24,
+              "accuracy": 0.5,
+              "confidence": 0.4532
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 29,
+              "accuracy": 0.5517,
+              "confidence": 0.5498
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 28,
+              "accuracy": 0.5,
+              "confidence": 0.6485
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 27,
+              "accuracy": 0.5926,
+              "confidence": 0.7577
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 60,
+              "accuracy": 0.8167,
+              "confidence": 0.853
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 5,
+              "accuracy": 0.8,
+              "confidence": 0.9107
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 7.917,
+          "median": 7.588,
+          "p95": 10.746,
+          "max": 13.716
+        },
+        "dsp_usable_gate_rejected": 30,
+        "note": "Acoustic perturbation applied to young-adult RAVDESS test actors 21-24 at 16kHz (NOT real elderly data)"
+      },
+      "elder_pitch_rate_tremor": {
+        "samples": 176,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.5511,
+        "uar_balanced_accuracy": 0.55,
+        "macro_precision": 0.5413,
+        "macro_recall": 0.55,
+        "macro_f1": 0.5397,
+        "weighted_f1": 0.5484,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.7812,
+            "precision": 0.6944,
+            "recall": 0.7812,
+            "f1": 0.7353
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.7188,
+            "precision": 0.5349,
+            "recall": 0.7188,
+            "f1": 0.6133
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.375,
+            "precision": 0.4444,
+            "recall": 0.375,
+            "f1": 0.4068
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.5625,
+            "precision": 0.7297,
+            "recall": 0.5625,
+            "f1": 0.6353
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.3125,
+            "precision": 0.303,
+            "recall": 0.3125,
+            "f1": 0.3077
+          }
+        },
+        "confusion_matrix": [
+          [
+            25,
+            5,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            23,
+            2,
+            1,
+            6
+          ],
+          [
+            4,
+            9,
+            12,
+            2,
+            5
+          ],
+          [
+            0,
+            2,
+            7,
+            27,
+            12
+          ],
+          [
+            7,
+            4,
+            6,
+            5,
+            10
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.116,
+          "brier_multiclass": 0.5789,
+          "mean_confidence": 0.6624,
+          "median_confidence": 0.6638,
+          "low_conf_rate_lt_0_35": 0.0,
+          "low_conf_rate_lt_0_50": 0.142,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 7,
+              "accuracy": 0.2857,
+              "confidence": 0.3843
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 18,
+              "accuracy": 0.2778,
+              "confidence": 0.4621
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 41,
+              "accuracy": 0.4146,
+              "confidence": 0.5501
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 34,
+              "accuracy": 0.5882,
+              "confidence": 0.6505
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 40,
+              "accuracy": 0.55,
+              "confidence": 0.7542
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 31,
+              "accuracy": 0.8387,
+              "confidence": 0.8437
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 5,
+              "accuracy": 1.0,
+              "confidence": 0.9171
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.517,
+          "median": 7.73,
+          "p95": 12.147,
+          "max": 36.113
+        },
+        "dsp_usable_gate_rejected": 30,
+        "note": "Acoustic perturbation applied to young-adult RAVDESS test actors 21-24 at 16kHz (NOT real elderly data)"
+      },
+      "far_field_quiet": {
+        "samples": 176,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.358,
+        "uar_balanced_accuracy": 0.3875,
+        "macro_precision": 0.3091,
+        "macro_recall": 0.3875,
+        "macro_f1": 0.3161,
+        "weighted_f1": 0.2962,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.6875,
+            "precision": 0.7586,
+            "recall": 0.6875,
+            "f1": 0.7213
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.75,
+            "precision": 0.2927,
+            "recall": 0.75,
+            "f1": 0.4211
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.0625,
+            "precision": 0.2143,
+            "recall": 0.0625,
+            "f1": 0.0968
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.4375,
+            "precision": 0.28,
+            "recall": 0.4375,
+            "f1": 0.3415
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            9,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            24,
+            0,
+            6,
+            2
+          ],
+          [
+            6,
+            14,
+            0,
+            3,
+            9
+          ],
+          [
+            0,
+            20,
+            0,
+            3,
+            25
+          ],
+          [
+            1,
+            15,
+            0,
+            2,
+            14
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.2749,
+          "brier_multiclass": 0.8699,
+          "mean_confidence": 0.6329,
+          "median_confidence": 0.6521,
+          "low_conf_rate_lt_0_35": 0.0284,
+          "low_conf_rate_lt_0_50": 0.1932,
+          "calibration_bins": [
+            {
+              "bin": "0.2-0.3",
+              "count": 1,
+              "accuracy": 0.0,
+              "confidence": 0.2827
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 10,
+              "accuracy": 0.1,
+              "confidence": 0.3538
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 23,
+              "accuracy": 0.0435,
+              "confidence": 0.4478
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 39,
+              "accuracy": 0.2821,
+              "confidence": 0.5539
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 35,
+              "accuracy": 0.4,
+              "confidence": 0.6519
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 42,
+              "accuracy": 0.5,
+              "confidence": 0.7374
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 26,
+              "accuracy": 0.5769,
+              "confidence": 0.8414
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.077,
+          "median": 7.503,
+          "p95": 11.764,
+          "max": 13.682
+        },
+        "dsp_usable_gate_rejected": 158,
+        "note": "Acoustic perturbation applied to young-adult RAVDESS test actors 21-24 at 16kHz (NOT real elderly data)"
+      },
+      "noisy_snr_10db": {
+        "samples": 176,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.5625,
+        "uar_balanced_accuracy": 0.5229,
+        "macro_precision": 0.5739,
+        "macro_recall": 0.5229,
+        "macro_f1": 0.4794,
+        "weighted_f1": 0.4987,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.8125,
+            "precision": 0.65,
+            "recall": 0.8125,
+            "f1": 0.7222
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.5625,
+            "precision": 0.5,
+            "recall": 0.5625,
+            "f1": 0.5294
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.1875,
+            "precision": 0.75,
+            "recall": 0.1875,
+            "f1": 0.3
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.9583,
+            "precision": 0.5412,
+            "recall": 0.9583,
+            "f1": 0.6917
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.0938,
+            "precision": 0.4286,
+            "recall": 0.0938,
+            "f1": 0.1538
+          }
+        },
+        "confusion_matrix": [
+          [
+            26,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            18,
+            0,
+            12,
+            2
+          ],
+          [
+            7,
+            9,
+            6,
+            8,
+            2
+          ],
+          [
+            0,
+            2,
+            0,
+            46,
+            0
+          ],
+          [
+            7,
+            1,
+            2,
+            19,
+            3
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1376,
+          "brier_multiclass": 0.6088,
+          "mean_confidence": 0.7001,
+          "median_confidence": 0.7287,
+          "low_conf_rate_lt_0_35": 0.0057,
+          "low_conf_rate_lt_0_50": 0.1193,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 6,
+              "accuracy": 0.1667,
+              "confidence": 0.3667
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 15,
+              "accuracy": 0.2667,
+              "confidence": 0.4432
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 23,
+              "accuracy": 0.3913,
+              "confidence": 0.5525
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 29,
+              "accuracy": 0.5172,
+              "confidence": 0.6532
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 49,
+              "accuracy": 0.6327,
+              "confidence": 0.7555
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 54,
+              "accuracy": 0.7222,
+              "confidence": 0.8464
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 8.073,
+          "median": 7.372,
+          "p95": 12.202,
+          "max": 13.853
+        },
+        "dsp_usable_gate_rejected": 66,
+        "note": "Acoustic perturbation applied to young-adult RAVDESS test actors 21-24 at 16kHz (NOT real elderly data)"
+      },
+      "webrtc_bandpass": {
+        "samples": 176,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "accuracy": 0.6193,
+        "uar_balanced_accuracy": 0.6146,
+        "macro_precision": 0.6473,
+        "macro_recall": 0.6146,
+        "macro_f1": 0.6056,
+        "weighted_f1": 0.6174,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "accuracy_recall": 0.625,
+            "precision": 0.8333,
+            "recall": 0.625,
+            "f1": 0.7143
+          },
+          "FEA": {
+            "support": 32,
+            "accuracy_recall": 0.6562,
+            "precision": 0.6176,
+            "recall": 0.6562,
+            "f1": 0.6364
+          },
+          "HAP": {
+            "support": 32,
+            "accuracy_recall": 0.8438,
+            "precision": 0.4355,
+            "recall": 0.8438,
+            "f1": 0.5745
+          },
+          "NEU": {
+            "support": 48,
+            "accuracy_recall": 0.6667,
+            "precision": 0.8205,
+            "recall": 0.6667,
+            "f1": 0.7356
+          },
+          "SAD": {
+            "support": 32,
+            "accuracy_recall": 0.2812,
+            "precision": 0.5294,
+            "recall": 0.2812,
+            "f1": 0.3673
+          }
+        },
+        "confusion_matrix": [
+          [
+            20,
+            5,
+            5,
+            1,
+            1
+          ],
+          [
+            0,
+            21,
+            10,
+            0,
+            1
+          ],
+          [
+            0,
+            4,
+            27,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            11,
+            32,
+            5
+          ],
+          [
+            4,
+            4,
+            9,
+            6,
+            9
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0892,
+          "brier_multiclass": 0.5585,
+          "mean_confidence": 0.6209,
+          "median_confidence": 0.6123,
+          "low_conf_rate_lt_0_35": 0.0114,
+          "low_conf_rate_lt_0_50": 0.233,
+          "calibration_bins": [
+            {
+              "bin": "0.3-0.4",
+              "count": 10,
+              "accuracy": 0.2,
+              "confidence": 0.369
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 31,
+              "accuracy": 0.4839,
+              "confidence": 0.4577
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 46,
+              "accuracy": 0.6087,
+              "confidence": 0.5504
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 33,
+              "accuracy": 0.6061,
+              "confidence": 0.6662
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 33,
+              "accuracy": 0.8788,
+              "confidence": 0.751
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 23,
+              "accuracy": 0.6522,
+              "confidence": 0.8396
+            }
+          ]
+        },
+        "latency_ms": {
+          "mean": 42.482,
+          "median": 41.674,
+          "p95": 56.14,
+          "max": 78.485
+        },
+        "dsp_usable_gate_rejected": 31,
+        "note": "Acoustic perturbation applied to young-adult RAVDESS test actors 21-24 at 16kHz (NOT real elderly data)"
+      }
+    }
+  }
+}

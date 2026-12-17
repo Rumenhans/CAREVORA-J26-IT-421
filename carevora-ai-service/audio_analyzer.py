@@ -3,8 +3,20 @@ import math
 import os
 import re
 import wave
+import contextlib
+import contextvars
+import threading
 import joblib
 import numpy as np
+from typing import Optional
+
+from voice_pipeline_v3_1 import (
+    check_audio_quality_gate_v2,
+    classify_from_acoustic_features_v3_1,
+    extract_adaptive_summary_v2,
+    safe_float as _v31_safe_float,
+    should_bypass_ml_for_laughter_v2,
+)
 
 # Set thread constraints to prevent Windows OpenBLAS memory allocation error
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -44,6 +56,131 @@ SINHALA_HYBRID_MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "c
 _VOCAL_MODEL_DATA = None
 _RAVDESS_MODEL_DATA = None
 _SINHALA_HYBRID_MODEL_DATA = None
+
+DEFAULT_VOICE_PIPELINE = "legacy"
+_VALID_VOICE_PIPELINES = ("legacy", "v3_1_p2")
+
+_voice_pipeline_override_ctx: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    "_carevora_voice_pipeline_override",
+    default=None,
+)
+_voice_quarantine_sinhala_ctx: contextvars.ContextVar[Optional[bool]] = contextvars.ContextVar(
+    "_carevora_voice_quarantine_sinhala",
+    default=None,
+)
+_voice_flags_ctx: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar(
+    "_carevora_voice_flags_override",
+    default=None,
+)
+
+_voice_telemetry_lock = threading.Lock()
+_voice_telemetry = {
+    "legacy_calls": 0,
+    "v3_1_calls": 0,
+    "v3_1_accepted": 0,
+    "v3_1_rejected_gate": 0,
+    "v3_1_rejected_low_confidence": 0,
+    "v3_1_laughter_bypass_prevented": 0,
+    "v3_1_sinhala_quarantined": 0,
+    "v3_1_ravdess_used": 0,
+    "v3_1_sinhala_used": 0,
+    "enroll_v3_1_calls": 0,
+    "enroll_v3_1_success": 0,
+    "enroll_v3_1_rejected": 0,
+}
+
+
+def _record_voice_telemetry(key: str) -> None:
+    with _voice_telemetry_lock:
+        _voice_telemetry[key] = _voice_telemetry.get(key, 0) + 1
+
+
+def reset_voice_telemetry() -> None:
+    with _voice_telemetry_lock:
+        for k in list(_voice_telemetry.keys()):
+            _voice_telemetry[k] = 0
+
+
+def get_voice_telemetry() -> dict:
+    with _voice_telemetry_lock:
+        return dict(_voice_telemetry)
+
+
+@contextlib.contextmanager
+def use_voice_pipeline_override(
+    pipeline: Optional[str] = None,
+    quarantine_sinhala: Optional[bool] = None,
+    use_adaptive_vad: Optional[bool] = None,
+    use_laughter_fix: Optional[bool] = None,
+    use_flatness_fix: Optional[bool] = None,
+):
+    """
+    Request-scoped ContextVar override for controlled V3.1 pilot traffic & ablations.
+    Concurrent requests execute in isolated contexts without cross-request leakage.
+    """
+    normalized = pipeline.strip().lower() if isinstance(pipeline, str) else None
+    if normalized not in _VALID_VOICE_PIPELINES:
+        normalized = None
+
+    flags_dict = None
+    if any(x is not None for x in (use_adaptive_vad, use_laughter_fix, use_flatness_fix)):
+        flags_dict = {
+            "use_adaptive_vad": use_adaptive_vad,
+            "use_laughter_fix": use_laughter_fix,
+            "use_flatness_fix": use_flatness_fix,
+        }
+
+    t1 = _voice_pipeline_override_ctx.set(normalized)
+    t2 = _voice_quarantine_sinhala_ctx.set(quarantine_sinhala)
+    t3 = _voice_flags_ctx.set(flags_dict)
+    try:
+        yield
+    finally:
+        _voice_flags_ctx.reset(t3)
+        _voice_quarantine_sinhala_ctx.reset(t2)
+        _voice_pipeline_override_ctx.reset(t1)
+
+
+def get_configured_voice_pipeline() -> str:
+    ctx_val = _voice_pipeline_override_ctx.get()
+    if ctx_val in _VALID_VOICE_PIPELINES:
+        return ctx_val
+
+    env_val = os.environ.get("CAREVORA_VOICE_PIPELINE", "").strip().lower()
+    if env_val in _VALID_VOICE_PIPELINES:
+        return env_val
+
+    if os.environ.get("CAREVORA_ENABLE_VOICE_P2", "").strip().lower() == "true":
+        return "v3_1_p2"
+
+    return DEFAULT_VOICE_PIPELINE
+
+
+def get_voice_quarantine_sinhala(pipeline: Optional[str] = None) -> bool:
+    pipe = pipeline or get_configured_voice_pipeline()
+    if pipe != "v3_1_p2":
+        ctx_q = _voice_quarantine_sinhala_ctx.get()
+        return bool(ctx_q) if ctx_q is not None else False
+    ctx_q = _voice_quarantine_sinhala_ctx.get()
+    if ctx_q is not None:
+        return bool(ctx_q)
+    env_q = os.environ.get("CAREVORA_VOICE_QUARANTINE_SINHALA", "").strip().lower()
+    if env_q in ("false", "0", "no"):
+        return False
+    return True
+
+
+def _resolve_v31_feature_flags() -> dict:
+    pipe = get_configured_voice_pipeline()
+    base = (pipe == "v3_1_p2")
+    ctx_flags = _voice_flags_ctx.get() or {}
+    return {
+        "pipeline": pipe,
+        "use_adaptive_vad": base if ctx_flags.get("use_adaptive_vad") is None else bool(ctx_flags["use_adaptive_vad"]),
+        "use_laughter_fix": base if ctx_flags.get("use_laughter_fix") is None else bool(ctx_flags["use_laughter_fix"]),
+        "use_flatness_fix": base if ctx_flags.get("use_flatness_fix") is None else bool(ctx_flags["use_flatness_fix"]),
+        "quarantine_sinhala": get_voice_quarantine_sinhala(pipe),
+    }
 
 
 def _load_vocal_model():
@@ -646,9 +783,16 @@ def classify_from_acoustic_features(feats: dict) -> dict:
 def enroll_speaker_voice(audio_bytes: bytes) -> dict:
     """
     Creates an emotion-tolerant speaker voiceprint baseline from ~3s of clear elder speech.
-    Requires usable vocal audio (>= 0.45s voiced speech); refuses silence/background noise.
+    Requires usable vocal audio (>= 0.40s/0.45s voiced speech); refuses silence/background noise.
     """
+    flags = _resolve_v31_feature_flags()
+    is_v31 = (flags["pipeline"] == "v3_1_p2") or flags["use_adaptive_vad"]
+    if is_v31:
+        _record_voice_telemetry("enroll_v3_1_calls")
+
     if audio_bytes is None or len(audio_bytes) <= 64:
+        if is_v31:
+            _record_voice_telemetry("enroll_v3_1_rejected")
         return {
             "success": False,
             "enrolled": False,
@@ -658,9 +802,19 @@ def enroll_speaker_voice(audio_bytes: bytes) -> dict:
 
     try:
         samples, sample_rate, _ = _decode_audio_bytes(audio_bytes)
-        extracted_feats = extract_acoustic_summary_from_waveform(samples, sample_rate)
-        voiced_dur = float(extracted_feats.get("voiced_duration_sec", 0.0) or 0.0)
-        if not extracted_feats.get("usable_audio", False) or voiced_dur < 0.45:
+        if flags["use_adaptive_vad"]:
+            extracted_feats = extract_adaptive_summary_v2(samples, sample_rate)
+            gate_ok, _ = check_audio_quality_gate_v2(extracted_feats)
+            voiced_dur = _v31_safe_float(extracted_feats, "voiced_duration_sec", 0.0)
+            usable_ok = gate_ok and voiced_dur >= 0.40
+        else:
+            extracted_feats = extract_acoustic_summary_from_waveform(samples, sample_rate)
+            voiced_dur = float(extracted_feats.get("voiced_duration_sec", 0.0) or 0.0)
+            usable_ok = bool(extracted_feats.get("usable_audio", False)) and voiced_dur >= 0.45
+
+        if not usable_ok:
+            if is_v31:
+                _record_voice_telemetry("enroll_v3_1_rejected")
             return {
                 "success": False,
                 "enrolled": False,
@@ -670,6 +824,8 @@ def enroll_speaker_voice(audio_bytes: bytes) -> dict:
 
         feat_res = extract_ravdess_features_from_waveform(samples, sample_rate)
         if feat_res is None:
+            if is_v31:
+                _record_voice_telemetry("enroll_v3_1_rejected")
             return {
                 "success": False,
                 "enrolled": False,
@@ -679,6 +835,8 @@ def enroll_speaker_voice(audio_bytes: bytes) -> dict:
         feat_vec, _ = feat_res
         profile = extract_speaker_embedding_from_feature_vector(feat_vec, extracted_feats)
         if profile is None:
+            if is_v31:
+                _record_voice_telemetry("enroll_v3_1_rejected")
             return {
                 "success": False,
                 "enrolled": False,
@@ -686,6 +844,8 @@ def enroll_speaker_voice(audio_bytes: bytes) -> dict:
                 "message": "Could not compute stable MFCC + pitch profile from enrollment audio.",
             }
 
+        if is_v31:
+            _record_voice_telemetry("enroll_v3_1_success")
         return {
             "success": True,
             "enrolled": True,
@@ -694,6 +854,8 @@ def enroll_speaker_voice(audio_bytes: bytes) -> dict:
             "message": "Elder voice baseline enrolled cleanly.",
         }
     except Exception as e:
+        if is_v31:
+            _record_voice_telemetry("enroll_v3_1_rejected")
         return {
             "success": False,
             "enrolled": False,
@@ -802,10 +964,28 @@ def analyze_vocal_affect(
     measured acoustic DSP features, preserving backward compatibility for legacy
     PCA-vector or explicit preset-cue inputs without fabricating Calm on empty speech.
     """
+    flags = _resolve_v31_feature_flags()
+    is_v31_mode = (flags["pipeline"] == "v3_1_p2") or any([
+        flags["use_adaptive_vad"],
+        flags["use_laughter_fix"],
+        flags["use_flatness_fix"],
+        flags["quarantine_sinhala"],
+    ])
+    if is_v31_mode:
+        _record_voice_telemetry("v3_1_calls")
+    else:
+        _record_voice_telemetry("legacy_calls")
+
     model_data = _load_vocal_model()
     sinhala_data = _load_sinhala_hybrid_model()
     ravdess_data = _load_ravdess_model()
-    active_speech_model_data = sinhala_data if (sinhala_data is not None and "model" in sinhala_data) else ravdess_data
+    quarantine_sinhala = bool(flags["quarantine_sinhala"])
+    if quarantine_sinhala:
+        if is_v31_mode:
+            _record_voice_telemetry("v3_1_sinhala_quarantined")
+        active_speech_model_data = ravdess_data
+    else:
+        active_speech_model_data = sinhala_data if (sinhala_data is not None and "model" in sinhala_data) else ravdess_data
     has_real_audio = audio_bytes is not None and len(audio_bytes) > 64
 
     # Track explicitly which analysis path ran (Sinhala+RAVDESS ML, RAVDESS ML, DSP prosody, or legacy 30-PCA)
@@ -829,29 +1009,47 @@ def analyze_vocal_affect(
     if has_real_audio:
         try:
             samples, sample_rate, encoding_kind = _decode_audio_bytes(audio_bytes)
-            extracted_feats = extract_acoustic_summary_from_waveform(samples, sample_rate)
-            cls_res = classify_from_acoustic_features(extracted_feats)
+            if flags["use_adaptive_vad"]:
+                extracted_feats = extract_adaptive_summary_v2(samples, sample_rate)
+                gate_ok, gate_reason = check_audio_quality_gate_v2(extracted_feats)
+            else:
+                extracted_feats = extract_acoustic_summary_from_waveform(samples, sample_rate)
+                gate_ok = bool(extracted_feats.get("usable_audio", False))
+                gate_reason = "ok" if gate_ok else "legacy_usable_audio_false"
+
+            if flags["use_flatness_fix"]:
+                cls_res = classify_from_acoustic_features_v3_1(extracted_feats, classify_from_acoustic_features)
+            else:
+                cls_res = classify_from_acoustic_features(extracted_feats)
             used_real_dsp = True
 
             has_enrolled_speaker = speaker_profile is not None
 
-            # Use trained bilingual Sinhala+RAVDESS real-audio ML classifier when signal passes VAD/noise gate,
-            # is real vocal acoustics (not pure narrowband synthetic oscillator tests), and isn't
-            # a non-verbal staccato laughter burst (absent from read-speech corpora).
+            if flags["use_laughter_fix"]:
+                bypass_for_laughter, _laugh_reason = should_bypass_ml_for_laughter_v2(extracted_feats, cls_res)
+                if bool(cls_res.get("is_laughing_pattern", False)) and not bypass_for_laughter:
+                    _record_voice_telemetry("v3_1_laughter_bypass_prevented")
+            else:
+                bypass_for_laughter = bool(cls_res.get("is_laughing_pattern", False))
+
+            if flags["use_flatness_fix"]:
+                zcr_std_val = _v31_safe_float(extracted_feats, "zcr_std", 0.0)
+                flat_val = _v31_safe_float(extracted_feats, "spectral_flatness_mean", 0.0)
+            else:
+                zcr_std_val = float(extracted_feats.get("zcr_std", 0.0))
+                flat_val = float(extracted_feats.get("spectral_flatness_mean", 0.0))
+
             can_run_speech_ml = (
                 active_speech_model_data is not None
                 and "model" in active_speech_model_data
-                and extracted_feats.get("usable_audio", False)
-                and (
-                    float(extracted_feats.get("zcr_std", 0.0)) >= 0.008
-                    or float(extracted_feats.get("spectral_flatness_mean", 0.0)) >= 0.004
-                )
-                and not cls_res.get("is_laughing_pattern", False)
+                and gate_ok
+                and (zcr_std_val >= 0.008 or flat_val >= 0.004)
+                and not bypass_for_laughter
             )
             speech_res = extract_ravdess_features_from_waveform(samples, sample_rate) if can_run_speech_ml else None
 
             # Optional Elder Speaker Enrollment Verification Gate
-            if has_enrolled_speaker and extracted_feats.get("usable_audio", False):
+            if has_enrolled_speaker and gate_ok:
                 speaker_feat_res = speech_res if speech_res is not None else extract_ravdess_features_from_waveform(samples, sample_rate)
                 if speaker_feat_res is not None:
                     speaker_verification = verify_speaker_against_profile(
@@ -881,6 +1079,9 @@ def analyze_vocal_affect(
                                 "used_sinhala_hybrid_model": False,
                                 "used_ravdess_model": False,
                                 "used_synthetic_pca_model": False,
+                                "pipeline_version": "v3_1_p2" if is_v31_mode else "legacy",
+                                "sinhala_model_quarantined": bool(quarantine_sinhala),
+                                "active_speech_model": "none",
                                 "model_name": "Carevora Elder Speaker Guard",
                             },
                             "contributing_insight": speaker_verification.get(
@@ -903,29 +1104,51 @@ def analyze_vocal_affect(
                 margin = top_prob - float(probs[second_idx])
                 best_cls = str(classes[best_idx])
 
-                used_ravdess_ml = True
                 used_sinhala_hybrid_ml = (active_speech_model_data is sinhala_data)
-                snr_cur = float(extracted_feats.get("snr_ratio", 0.0) or 0.0)
-                rms_cur = float(extracted_feats.get("rms_mean", 0.0) or 0.0)
-                bursts_cur = int(extracted_feats.get("burst_count", 0) or 0)
-                low_evidence_ambient = (
-                    (top_prob < 0.42 and (snr_cur < 5.0 or bursts_cur < 1 or margin < 0.08))
-                    or (snr_cur < 4.5 or rms_cur < 0.0085)
-                )
-                if (top_prob < 0.28 and margin < 0.04 and float(extracted_feats.get("voiced_duration_sec", 0.0)) < 0.8) or low_evidence_ambient:
-                    detected_profile = "INSUFFICIENT"
-                    label = "Listening for clear voice..."
-                    acoustic_score = 0.0
-                    confidence = 0.0
-                    is_reliable = False
-                    status = "insufficient_audio"
-                    status_note = "Ambient room sound or uncertain tone; please speak clearly near the microphone."
+                if is_v31_mode:
+                    used_ravdess_ml = (not used_sinhala_hybrid_ml) and (active_speech_model_data is ravdess_data)
+                    _record_voice_telemetry("v3_1_sinhala_used" if used_sinhala_hybrid_ml else "v3_1_ravdess_used")
                 else:
+                    # Preserve legacy telemetry contract when V3.1 feature flags are disabled
+                    used_ravdess_ml = True
+
+                snr_cur = _v31_safe_float(extracted_feats, "snr_ratio", 0.0)
+                rms_cur = _v31_safe_float(extracted_feats, "rms_mean", 0.0)
+                bursts_cur = int(extracted_feats.get("burst_count") or 0)
+                voiced_cur = _v31_safe_float(extracted_feats, "voiced_duration_sec", 0.0)
+
+                if flags["use_adaptive_vad"]:
+                    low_evidence_ambient = (
+                        (top_prob < 0.34 and margin < 0.06 and snr_cur < 4.5)
+                        or snr_cur < 3.2
+                        or bursts_cur < 1
+                    )
+                    is_uncertain_ml = (top_prob < 0.28 and margin < 0.04 and voiced_cur < 0.8)
+                else:
+                    low_evidence_ambient = (
+                        (top_prob < 0.42 and (snr_cur < 5.0 or bursts_cur < 1 or margin < 0.08))
+                        or (snr_cur < 4.5 or rms_cur < 0.0085)
+                    )
+                    is_uncertain_ml = (top_prob < 0.28 and margin < 0.04 and voiced_cur < 0.8)
+
+                if is_uncertain_ml or low_evidence_ambient:
+                    if is_v31_mode:
+                        _record_voice_telemetry("v3_1_rejected_low_confidence")
+                    detected_profile = "INSUFFICIENT"
+                    label = "Low Confidence / Unclear Audio" if is_v31_mode else "Listening for clear voice..."
+                    acoustic_score = 0.0
+                    confidence = round(top_prob, 2) if is_v31_mode else 0.0
+                    is_reliable = False
+                    status = "low_confidence" if (is_v31_mode and is_uncertain_ml and gate_ok) else "insufficient_audio"
+                    status_note = "Ambient room sound or uncertain vocal confidence; refusing to fabricate emotion."
+                else:
+                    if is_v31_mode:
+                        _record_voice_telemetry("v3_1_accepted")
                     detected_profile = best_cls
                     base_label = ACOUSTIC_PROFILES.get(best_cls, {"label": best_cls})["label"]
                     label = (
                         f"{base_label} (Quiet / Low Energy)"
-                        if (best_cls == "SAD" and float(extracted_feats.get("rms_mean", 0.0)) < 0.016)
+                        if (best_cls == "SAD" and rms_cur < 0.016)
                         else base_label
                     )
                     weighted_valence = sum(
@@ -943,14 +1166,29 @@ def analyze_vocal_affect(
                         else f"Predicted by CAREVORA RAVDESS Speech Classifier ({active_speech_model_data.get('selected_algorithm', 'SVM_RBF_Calibrated')})."
                     )
             else:
-                detected_profile = cls_res["profile"]
-                label = cls_res["label"]
-                acoustic_score = cls_res["score"]
-                confidence = cls_res["confidence"]
-                is_reliable = cls_res["is_reliable"]
-                status = cls_res["status"]
-                status_note = cls_res["status_note"]
-                ml_probabilities = cls_res["probabilities"]
+                if is_v31_mode and not gate_ok:
+                    _record_voice_telemetry("v3_1_rejected_gate")
+                    detected_profile = "INSUFFICIENT"
+                    label = "No Speech Detected" if not bool(extracted_feats.get("has_non_zero_signal", True)) else "Insufficient Audio"
+                    acoustic_score = 0.0
+                    confidence = 0.0
+                    is_reliable = False
+                    status = "no_speech" if not bool(extracted_feats.get("has_non_zero_signal", True)) else "insufficient_audio"
+                    status_note = f"Audio rejected by adaptive quality gate ({gate_reason})."
+                    ml_probabilities = {"INSUFFICIENT": 1.0}
+                else:
+                    if is_v31_mode and cls_res.get("is_reliable", False):
+                        _record_voice_telemetry("v3_1_accepted")
+                    elif is_v31_mode:
+                        _record_voice_telemetry("v3_1_rejected_gate")
+                    detected_profile = cls_res["profile"]
+                    label = cls_res["label"]
+                    acoustic_score = cls_res["score"]
+                    confidence = cls_res["confidence"]
+                    is_reliable = cls_res["is_reliable"]
+                    status = cls_res["status"]
+                    status_note = cls_res["status_note"]
+                    ml_probabilities = cls_res["probabilities"]
 
             # Multimodal Bilingual Transcript + Acoustic Soft Fusion when live transcript exists
             transcript_prior = _extract_transcript_emotion_prior(spoken_text)
@@ -1041,7 +1279,11 @@ def analyze_vocal_affect(
                 },
                 "clinical_disclaimer": "No emotion was estimated because speaker identity could not be verified.",
             }
-        cls_res = classify_from_acoustic_features(extracted_feats)
+        cls_res = (
+            classify_from_acoustic_features_v3_1(extracted_feats, classify_from_acoustic_features)
+            if flags["use_flatness_fix"]
+            else classify_from_acoustic_features(extracted_feats)
+        )
         used_real_dsp = True
 
         detected_profile = cls_res["profile"]
@@ -1225,6 +1467,21 @@ def analyze_vocal_affect(
             "used_sinhala_hybrid_model": used_sinhala_hybrid_ml,
             "used_ravdess_model": used_ravdess_ml,
             "used_synthetic_pca_model": bool(not used_real_dsp and model_data is not None and features and len(features) == 30),
+            "pipeline_version": "v3_1_p2" if is_v31_mode else "legacy",
+            "sinhala_model_quarantined": bool(quarantine_sinhala),
+            "active_speech_model": (
+                "sinhala_hybrid"
+                if used_sinhala_hybrid_ml
+                else (
+                    "ravdess"
+                    if used_ravdess_ml
+                    else (
+                        "legacy_pca"
+                        if bool(not used_real_dsp and model_data is not None and features and len(features) == 30)
+                        else ("dsp" if used_real_dsp else "none")
+                    )
+                )
+            ),
             "model_name": (
                 f"Carevora Sinhala+RAVDESS 5-Class Classifier ({active_speech_model_data.get('selected_algorithm', 'Bilingual_SoftVoting_Ensemble')})"
                 if used_sinhala_hybrid_ml
@@ -1236,7 +1493,7 @@ def analyze_vocal_affect(
             ),
             "trained_classes": (
                 active_speech_model_data.get("classes", list(ACOUSTIC_PROFILES.keys()))
-                if used_ravdess_ml and active_speech_model_data
+                if (used_ravdess_ml or used_sinhala_hybrid_ml) and active_speech_model_data
                 else (model_data.get("classes", list(ACOUSTIC_PROFILES.keys())) if model_data else list(ACOUSTIC_PROFILES.keys()))
             ),
             "sinhala_held_out_accuracy": (
@@ -1255,7 +1512,7 @@ def analyze_vocal_affect(
             ),
             "limitation_note": (
                 active_speech_model_data.get("clinical_disclaimer", "")
-                if used_ravdess_ml and active_speech_model_data
+                if (used_ravdess_ml or used_sinhala_hybrid_ml) and active_speech_model_data
                 else (
                     "Existing carevora_vocal_model.joblib was trained on synthetic 30-dim CREMA-D PCA norms, not raw microphone audio. "
                     "Non-speech / heuristic path used; treat as supportive, non-diagnostic evidence."
@@ -1271,7 +1528,7 @@ def analyze_vocal_affect(
             "Supportive observation from real Sinhala + RAVDESS speech acoustics with training-only elderly/mic augmentations; not a clinical diagnosis."
             if used_sinhala_hybrid_ml
             else (
-                "Supportive observation from real RAVDESS-trained speech acoustics (acted adult English corpus); not a diagnostic clinical speech classifier."
+                "Supportive observation from RAVDESS-trained speech acoustics (acted young-adult English corpus; NOT validated for Sinhala elderly speech); not a diagnostic clinical speech classifier."
                 if used_ravdess_ml
                 else "Supportive acoustic observation only (non-diagnostic); not a clinical speech classifier."
             )

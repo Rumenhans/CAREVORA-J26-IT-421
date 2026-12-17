@@ -39,6 +39,9 @@ abstract class LiveVoiceCaptureService {
     void Function(String reason)? onStreamError,
   });
 
+  /// Flushes any pending AudioWorklet FIR/batch samples into the export buffer.
+  Future<void> flush();
+
   void stop();
 
   bool get isRecording;

@@ -1,0 +1,5342 @@
+{
+  "metadata": {
+    "phase": "CAREVORA Phase V2: Voice Pipeline Reliability & Research Benchmark Improvement",
+    "evaluation_only_no_prod_edits": true,
+    "protected_sha256_unchanged": true,
+    "protected_sha256_hashes": {
+      "carevora-ai-service/audio_analyzer.py": "59890bcfc18d054a850f94f7950d475d935309d2d435bb7c57c80db947deaf78",
+      "carevora-ai-service/vocal_feature_extractor.py": "26b689482c5ee0437bd739b52b58906cbba8b4358d4a3b0a2ab130ab02b3f1b9",
+      "carevora-ai-service/main.py": "168886c86192a29fd0a21f50e544d7489f3e261eb651a6fbb55ceda3e80a1dde",
+      "carevora-ai-service/models/carevora_vocal_model.joblib": "5de3753c81f247858b1a4250a20faf8cb19bf747a8682449af66d0a22659b5bd",
+      "carevora-ai-service/models/carevora_vocal_ravdess_model.joblib": "5cfce6932ecef4d3866fca4d5ba0a4a5aaec83f72c6371679b5bb9de44a4bb79",
+      "carevora-ai-service/models/carevora_vocal_sinhala_model.joblib": "da77fd7b2a05710b4e668e0d15c48e49e5e046deda9188fe3773aebd2d457cea",
+      "lib/features/assessment/application/vocal_emotion_ai_service.dart": "7491bff647a22c256e0c59f1b3b76af370df51711a6f1932e2235ccc8ac1c764",
+      "lib/features/assessment/application/voice_acoustic_analyzer.dart": "4286c0f4b598052355676eb5d2214ee57e1d9f3ee083bc22d039514152a50c1a",
+      "lib/core/services/live_voice_capture_web.dart": "ab8bdbe34d44647c066e97a7495857f25d2bf6babe89072813739e8222bc1280",
+      "voice_classification_metrics.json": "dccc3e1a5b047faec07aedfcb6c948bf7271d82c01bb562a50a14f0a4b85da8e"
+    }
+  },
+  "workstream_1_audio_pipeline_experiments": {
+    "safety_gate_checks": {
+      "Q0_prod_raw_rms__L0_prod_override": {
+        "digital_silence": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "white_noise_rms_0_02": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "stationary_hum_60hz": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "short_micro_click_0_15s": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "genuine_synthetic_laughter": {
+          "accepted": 1,
+          "total": 1,
+          "profiles": [
+            "HAP"
+          ]
+        }
+      },
+      "Q1_vad_snr_adaptive__L1_strict_staccato": {
+        "digital_silence": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "white_noise_rms_0_02": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "stationary_hum_60hz": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "short_micro_click_0_15s": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "genuine_synthetic_laughter": {
+          "accepted": 1,
+          "total": 1,
+          "profiles": [
+            "FEA"
+          ]
+        }
+      },
+      "Q2_vad_snr_soft_norm__L2_ml_priority_no_bypass": {
+        "digital_silence": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "white_noise_rms_0_02": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "stationary_hum_60hz": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "short_micro_click_0_15s": {
+          "accepted": 0,
+          "total": 5,
+          "profiles": [
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT",
+            "INSUFFICIENT"
+          ]
+        },
+        "genuine_synthetic_laughter": {
+          "accepted": 1,
+          "total": 1,
+          "profiles": [
+            "HAP"
+          ]
+        }
+      }
+    },
+    "gate_and_laugh_ablation_matrix": {
+      "clean": {
+        "P0_Prod_Replica": {
+          "total_submitted": 176,
+          "accepted_samples": 142,
+          "rejected_samples": 34,
+          "rejection_rate": 0.1932,
+          "all_submitted": {
+            "accuracy": 0.4318,
+            "uar": 0.4479,
+            "macro_f1": 0.4697,
+            "weighted_f1": 0.4617,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4773,
+                "RAV_22": 0.4091,
+                "RAV_23": 0.3864,
+                "RAV_24": 0.4545
+              },
+              "speaker_mean_accuracy": 0.4318,
+              "speaker_std_accuracy": 0.0359,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.3977,
+                0.4659
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4202,
+                0.5147
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5352,
+            "uar": 0.5271,
+            "macro_precision": 0.5821,
+            "macro_recall": 0.5271,
+            "macro_f1": 0.5283,
+            "weighted_f1": 0.5302,
+            "per_class": {
+              "ANG": {
+                "support": 30,
+                "precision": 0.7586,
+                "recall": 0.7333,
+                "f1": 0.7458
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.5625,
+                "recall": 0.3,
+                "f1": 0.3913
+              },
+              "HAP": {
+                "support": 31,
+                "precision": 0.377,
+                "recall": 0.7419,
+                "f1": 0.5
+              },
+              "NEU": {
+                "support": 26,
+                "precision": 0.65,
+                "recall": 0.5,
+                "f1": 0.5652
+              },
+              "SAD": {
+                "support": 25,
+                "precision": 0.5625,
+                "recall": 0.36,
+                "f1": 0.439
+              }
+            },
+            "confusion_matrix": [
+              [
+                22,
+                3,
+                4,
+                0,
+                1
+              ],
+              [
+                1,
+                9,
+                15,
+                1,
+                4
+              ],
+              [
+                2,
+                4,
+                23,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                12,
+                13,
+                1
+              ],
+              [
+                4,
+                0,
+                7,
+                5,
+                9
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1838,
+              "brier_multiclass": 0.6905,
+              "mean_confidence": 0.6969,
+              "low_conf_rate_lt_0_50": 0.1408
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.525,
+                "RAV_22": 0.5806,
+                "RAV_23": 0.4048,
+                "RAV_24": 0.6897
+              },
+              "speaker_mean_accuracy": 0.55,
+              "speaker_std_accuracy": 0.1027,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4395,
+                0.6378
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4462,
+                0.6239
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 6.093,
+            "median": 7.476,
+            "p95": 10.367
+          },
+          "laugh_override_count": 17
+        },
+        "P1_Fix_Laugh_Keep_RMS": {
+          "total_submitted": 176,
+          "accepted_samples": 142,
+          "rejected_samples": 34,
+          "rejection_rate": 0.1932,
+          "all_submitted": {
+            "accuracy": 0.5,
+            "uar": 0.5188,
+            "macro_f1": 0.5451,
+            "weighted_f1": 0.5345,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5682,
+                "RAV_22": 0.5227,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.5
+              },
+              "speaker_mean_accuracy": 0.5,
+              "speaker_std_accuracy": 0.0579,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4375,
+                0.5511
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4646,
+                0.5974
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.6197,
+            "uar": 0.6093,
+            "macro_precision": 0.6322,
+            "macro_recall": 0.6093,
+            "macro_f1": 0.6078,
+            "weighted_f1": 0.6131,
+            "per_class": {
+              "ANG": {
+                "support": 30,
+                "precision": 0.7429,
+                "recall": 0.8667,
+                "f1": 0.8
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.6957,
+                "recall": 0.5333,
+                "f1": 0.6038
+              },
+              "HAP": {
+                "support": 31,
+                "precision": 0.4783,
+                "recall": 0.7097,
+                "f1": 0.5714
+              },
+              "NEU": {
+                "support": 26,
+                "precision": 0.6818,
+                "recall": 0.5769,
+                "f1": 0.625
+              },
+              "SAD": {
+                "support": 25,
+                "precision": 0.5625,
+                "recall": 0.36,
+                "f1": 0.439
+              }
+            },
+            "confusion_matrix": [
+              [
+                26,
+                3,
+                0,
+                0,
+                1
+              ],
+              [
+                2,
+                16,
+                7,
+                1,
+                4
+              ],
+              [
+                3,
+                4,
+                22,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                10,
+                15,
+                1
+              ],
+              [
+                4,
+                0,
+                7,
+                5,
+                9
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0903,
+              "brier_multiclass": 0.5378,
+              "mean_confidence": 0.6807,
+              "low_conf_rate_lt_0_50": 0.1479
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.625,
+                "RAV_22": 0.7419,
+                "RAV_23": 0.4286,
+                "RAV_24": 0.7586
+              },
+              "speaker_mean_accuracy": 0.6385,
+              "speaker_std_accuracy": 0.1317,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4903,
+                0.75
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4881,
+                0.6919
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 6.688,
+            "median": 6.85,
+            "p95": 12.028
+          },
+          "laugh_override_count": 0
+        },
+        "P2_Adaptive_VAD_SNR_NoBypass": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6307,
+            "uar": 0.6208,
+            "macro_f1": 0.6136,
+            "weighted_f1": 0.6262,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.6136,
+                "RAV_22": 0.7955,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.7045
+              },
+              "speaker_mean_accuracy": 0.6307,
+              "speaker_std_accuracy": 0.1432,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.483,
+                0.75
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4928,
+                0.7383
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.6307,
+            "uar": 0.6208,
+            "macro_precision": 0.6305,
+            "macro_recall": 0.6208,
+            "macro_f1": 0.6136,
+            "weighted_f1": 0.6262,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6842,
+                "recall": 0.8125,
+                "f1": 0.7429
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.7083,
+                "recall": 0.5312,
+                "f1": 0.6071
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.4583,
+                "recall": 0.6875,
+                "f1": 0.55
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.7778,
+                "recall": 0.7292,
+                "f1": 0.7527
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.5238,
+                "recall": 0.3438,
+                "f1": 0.4151
+              }
+            },
+            "confusion_matrix": [
+              [
+                26,
+                3,
+                2,
+                0,
+                1
+              ],
+              [
+                2,
+                17,
+                7,
+                1,
+                5
+              ],
+              [
+                4,
+                4,
+                22,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                10,
+                35,
+                3
+              ],
+              [
+                6,
+                0,
+                7,
+                8,
+                11
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0707,
+              "brier_multiclass": 0.5077,
+              "mean_confidence": 0.68,
+              "low_conf_rate_lt_0_50": 0.1591
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.6136,
+                "RAV_22": 0.7955,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.7045
+              },
+              "speaker_mean_accuracy": 0.6307,
+              "speaker_std_accuracy": 0.1432,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.483,
+                0.75
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4928,
+                0.7383
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 7.878,
+            "median": 7.161,
+            "p95": 11.885
+          },
+          "laugh_override_count": 0
+        },
+        "P3_Adaptive_SoftNorm_StrictLaugh": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.608,
+            "uar": 0.6021,
+            "macro_f1": 0.5929,
+            "weighted_f1": 0.6037,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5909,
+                "RAV_22": 0.7727,
+                "RAV_23": 0.3636,
+                "RAV_24": 0.7045
+              },
+              "speaker_mean_accuracy": 0.6079,
+              "speaker_std_accuracy": 0.1553,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4489,
+                0.7386
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4616,
+                0.7306
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.608,
+            "uar": 0.6021,
+            "macro_precision": 0.6106,
+            "macro_recall": 0.6021,
+            "macro_f1": 0.5929,
+            "weighted_f1": 0.6037,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6667,
+                "recall": 0.8125,
+                "f1": 0.7324
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.7083,
+                "recall": 0.5312,
+                "f1": 0.6071
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.44,
+                "recall": 0.6875,
+                "f1": 0.5366
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.7619,
+                "recall": 0.6667,
+                "f1": 0.7111
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.4762,
+                "recall": 0.3125,
+                "f1": 0.3774
+              }
+            },
+            "confusion_matrix": [
+              [
+                26,
+                3,
+                2,
+                0,
+                1
+              ],
+              [
+                2,
+                17,
+                7,
+                1,
+                5
+              ],
+              [
+                4,
+                4,
+                22,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                12,
+                32,
+                4
+              ],
+              [
+                7,
+                0,
+                7,
+                8,
+                10
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0593,
+              "brier_multiclass": 0.5138,
+              "mean_confidence": 0.6506,
+              "low_conf_rate_lt_0_50": 0.1818
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5909,
+                "RAV_22": 0.7727,
+                "RAV_23": 0.3636,
+                "RAV_24": 0.7045
+              },
+              "speaker_mean_accuracy": 0.6079,
+              "speaker_std_accuracy": 0.1553,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4489,
+                0.7386
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4616,
+                0.7306
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 19.872,
+            "median": 24.804,
+            "p95": 35.409
+          },
+          "laugh_override_count": 0
+        }
+      },
+      "elder_pitch_rate_tremor": {
+        "P0_Prod_Replica": {
+          "total_submitted": 176,
+          "accepted_samples": 141,
+          "rejected_samples": 35,
+          "rejection_rate": 0.1989,
+          "all_submitted": {
+            "accuracy": 0.4091,
+            "uar": 0.4292,
+            "macro_f1": 0.4521,
+            "weighted_f1": 0.4389,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4091,
+                "RAV_22": 0.4091,
+                "RAV_23": 0.4318,
+                "RAV_24": 0.3864
+              },
+              "speaker_mean_accuracy": 0.4091,
+              "speaker_std_accuracy": 0.0161,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.392,
+                0.4261
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4209,
+                0.4831
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5106,
+            "uar": 0.5001,
+            "macro_precision": 0.5222,
+            "macro_recall": 0.5001,
+            "macro_f1": 0.5043,
+            "weighted_f1": 0.5108,
+            "per_class": {
+              "ANG": {
+                "support": 31,
+                "precision": 0.6875,
+                "recall": 0.7097,
+                "f1": 0.6984
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.5862,
+                "recall": 0.5667,
+                "f1": 0.5763
+              },
+              "HAP": {
+                "support": 30,
+                "precision": 0.3488,
+                "recall": 0.5,
+                "f1": 0.411
+              },
+              "NEU": {
+                "support": 24,
+                "precision": 0.5882,
+                "recall": 0.4167,
+                "f1": 0.4878
+              },
+              "SAD": {
+                "support": 26,
+                "precision": 0.4,
+                "recall": 0.3077,
+                "f1": 0.3478
+              }
+            },
+            "confusion_matrix": [
+              [
+                22,
+                4,
+                4,
+                1,
+                0
+              ],
+              [
+                0,
+                17,
+                9,
+                2,
+                2
+              ],
+              [
+                5,
+                5,
+                15,
+                1,
+                4
+              ],
+              [
+                0,
+                0,
+                8,
+                10,
+                6
+              ],
+              [
+                5,
+                3,
+                7,
+                3,
+                8
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1724,
+              "brier_multiclass": 0.6691,
+              "mean_confidence": 0.683,
+              "low_conf_rate_lt_0_50": 0.156
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4286,
+                "RAV_22": 0.6,
+                "RAV_23": 0.475,
+                "RAV_24": 0.5862
+              },
+              "speaker_mean_accuracy": 0.5225,
+              "speaker_std_accuracy": 0.0727,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4512,
+                0.5932
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4392,
+                0.5435
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 7.086,
+            "median": 7.216,
+            "p95": 11.22
+          },
+          "laugh_override_count": 11
+        },
+        "P1_Fix_Laugh_Keep_RMS": {
+          "total_submitted": 176,
+          "accepted_samples": 140,
+          "rejected_samples": 36,
+          "rejection_rate": 0.2045,
+          "all_submitted": {
+            "accuracy": 0.4261,
+            "uar": 0.4479,
+            "macro_f1": 0.4702,
+            "weighted_f1": 0.4546,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4091,
+                "RAV_22": 0.4545,
+                "RAV_23": 0.4318,
+                "RAV_24": 0.4091
+              },
+              "speaker_mean_accuracy": 0.4261,
+              "speaker_std_accuracy": 0.0188,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4091,
+                0.4432
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4282,
+                0.5231
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5357,
+            "uar": 0.5235,
+            "macro_precision": 0.5258,
+            "macro_recall": 0.5235,
+            "macro_f1": 0.5223,
+            "weighted_f1": 0.5312,
+            "per_class": {
+              "ANG": {
+                "support": 31,
+                "precision": 0.697,
+                "recall": 0.7419,
+                "f1": 0.7188
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.625,
+                "recall": 0.6667,
+                "f1": 0.6452
+              },
+              "HAP": {
+                "support": 30,
+                "precision": 0.4,
+                "recall": 0.4667,
+                "f1": 0.4308
+              },
+              "NEU": {
+                "support": 23,
+                "precision": 0.5263,
+                "recall": 0.4348,
+                "f1": 0.4762
+              },
+              "SAD": {
+                "support": 26,
+                "precision": 0.381,
+                "recall": 0.3077,
+                "f1": 0.3404
+              }
+            },
+            "confusion_matrix": [
+              [
+                23,
+                4,
+                3,
+                1,
+                0
+              ],
+              [
+                0,
+                20,
+                5,
+                3,
+                2
+              ],
+              [
+                5,
+                5,
+                14,
+                2,
+                4
+              ],
+              [
+                0,
+                0,
+                6,
+                10,
+                7
+              ],
+              [
+                5,
+                3,
+                7,
+                3,
+                8
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1264,
+              "brier_multiclass": 0.6083,
+              "mean_confidence": 0.6621,
+              "low_conf_rate_lt_0_50": 0.1643
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.439,
+                "RAV_22": 0.6667,
+                "RAV_23": 0.475,
+                "RAV_24": 0.6207
+              },
+              "speaker_mean_accuracy": 0.5503,
+              "speaker_std_accuracy": 0.0956,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4568,
+                0.6441
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4456,
+                0.5721
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 29.467,
+            "median": 35.149,
+            "p95": 37.677
+          },
+          "laugh_override_count": 0
+        },
+        "P2_Adaptive_VAD_SNR_NoBypass": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.5284,
+            "uar": 0.5354,
+            "macro_f1": 0.5321,
+            "weighted_f1": 0.5338,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.6364,
+                "RAV_23": 0.4545,
+                "RAV_24": 0.5909
+              },
+              "speaker_mean_accuracy": 0.5284,
+              "speaker_std_accuracy": 0.0871,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4432,
+                0.6136
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.433,
+                0.624
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5284,
+            "uar": 0.5354,
+            "macro_precision": 0.5414,
+            "macro_recall": 0.5354,
+            "macro_f1": 0.5321,
+            "weighted_f1": 0.5338,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6765,
+                "recall": 0.7188,
+                "f1": 0.697
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.625,
+                "recall": 0.625,
+                "f1": 0.625
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.4103,
+                "recall": 0.5,
+                "f1": 0.4507
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.6875,
+                "recall": 0.4583,
+                "f1": 0.55
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.3077,
+                "recall": 0.375,
+                "f1": 0.338
+              }
+            },
+            "confusion_matrix": [
+              [
+                23,
+                4,
+                3,
+                1,
+                1
+              ],
+              [
+                0,
+                20,
+                7,
+                3,
+                2
+              ],
+              [
+                5,
+                5,
+                16,
+                2,
+                4
+              ],
+              [
+                0,
+                0,
+                6,
+                22,
+                20
+              ],
+              [
+                6,
+                3,
+                7,
+                4,
+                12
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1321,
+              "brier_multiclass": 0.6105,
+              "mean_confidence": 0.643,
+              "low_conf_rate_lt_0_50": 0.2045
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.6364,
+                "RAV_23": 0.4545,
+                "RAV_24": 0.5909
+              },
+              "speaker_mean_accuracy": 0.5284,
+              "speaker_std_accuracy": 0.0871,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4432,
+                0.6136
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.433,
+                0.624
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 35.37,
+            "median": 35.006,
+            "p95": 36.937
+          },
+          "laugh_override_count": 0
+        },
+        "P3_Adaptive_SoftNorm_StrictLaugh": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.5,
+            "uar": 0.5146,
+            "macro_f1": 0.5061,
+            "weighted_f1": 0.5013,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.5227,
+                "RAV_23": 0.4545,
+                "RAV_24": 0.5909
+              },
+              "speaker_mean_accuracy": 0.5,
+              "speaker_std_accuracy": 0.0622,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4432,
+                0.5568
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.433,
+                0.563
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5,
+            "uar": 0.5146,
+            "macro_precision": 0.5184,
+            "macro_recall": 0.5146,
+            "macro_f1": 0.5061,
+            "weighted_f1": 0.5013,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6765,
+                "recall": 0.7188,
+                "f1": 0.697
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.6061,
+                "recall": 0.625,
+                "f1": 0.6154
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.3721,
+                "recall": 0.5,
+                "f1": 0.4267
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.6296,
+                "recall": 0.3542,
+                "f1": 0.4533
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.3077,
+                "recall": 0.375,
+                "f1": 0.338
+              }
+            },
+            "confusion_matrix": [
+              [
+                23,
+                4,
+                3,
+                1,
+                1
+              ],
+              [
+                0,
+                20,
+                7,
+                3,
+                2
+              ],
+              [
+                5,
+                5,
+                16,
+                2,
+                4
+              ],
+              [
+                0,
+                1,
+                10,
+                17,
+                20
+              ],
+              [
+                6,
+                3,
+                7,
+                4,
+                12
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1407,
+              "brier_multiclass": 0.6236,
+              "mean_confidence": 0.6158,
+              "low_conf_rate_lt_0_50": 0.2614
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.5227,
+                "RAV_23": 0.4545,
+                "RAV_24": 0.5909
+              },
+              "speaker_mean_accuracy": 0.5,
+              "speaker_std_accuracy": 0.0622,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4432,
+                0.5568
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.433,
+                0.563
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 89.764,
+            "median": 121.635,
+            "p95": 147.019
+          },
+          "laugh_override_count": 0
+        }
+      },
+      "far_field_quiet": {
+        "P0_Prod_Replica": {
+          "total_submitted": 176,
+          "accepted_samples": 17,
+          "rejected_samples": 159,
+          "rejection_rate": 0.9034,
+          "all_submitted": {
+            "accuracy": 0.0739,
+            "uar": 0.0813,
+            "macro_f1": 0.1259,
+            "weighted_f1": 0.1144,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.1136,
+                "RAV_22": 0.0455,
+                "RAV_23": 0.0455,
+                "RAV_24": 0.0909
+              },
+              "speaker_mean_accuracy": 0.0739,
+              "speaker_std_accuracy": 0.0295,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.0455,
+                0.1023
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.08,
+                0.1655
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.7647,
+            "uar": 0.7262,
+            "macro_precision": 0.4,
+            "macro_recall": 0.2905,
+            "macro_f1": 0.336,
+            "weighted_f1": 0.8659,
+            "per_class": {
+              "ANG": {
+                "support": 14,
+                "precision": 1.0,
+                "recall": 0.7857,
+                "f1": 0.88
+              },
+              "FEA": {
+                "support": 3,
+                "precision": 1.0,
+                "recall": 0.6667,
+                "f1": 0.8
+              },
+              "HAP": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "NEU": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "SAD": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                11,
+                0,
+                3,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.3671,
+              "brier_multiclass": 0.3827,
+              "mean_confidence": 0.8001,
+              "low_conf_rate_lt_0_50": 0.0588
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.625,
+                "RAV_22": 1.0,
+                "RAV_23": 1.0,
+                "RAV_24": 0.8
+              },
+              "speaker_mean_accuracy": 0.8562,
+              "speaker_std_accuracy": 0.1565,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.6538,
+                1.0
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3953,
+                0.9
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 3.508,
+            "median": 0.001,
+            "p95": 35.513
+          },
+          "laugh_override_count": 3
+        },
+        "P1_Fix_Laugh_Keep_RMS": {
+          "total_submitted": 176,
+          "accepted_samples": 17,
+          "rejected_samples": 159,
+          "rejection_rate": 0.9034,
+          "all_submitted": {
+            "accuracy": 0.0909,
+            "uar": 0.1,
+            "macro_f1": 0.1453,
+            "weighted_f1": 0.1321,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.1818,
+                "RAV_22": 0.0455,
+                "RAV_23": 0.0455,
+                "RAV_24": 0.0909
+              },
+              "speaker_mean_accuracy": 0.0909,
+              "speaker_std_accuracy": 0.0556,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.0455,
+                0.1477
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.08,
+                0.1983
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.9412,
+            "uar": 0.8333,
+            "macro_precision": 0.4,
+            "macro_recall": 0.3333,
+            "macro_f1": 0.36,
+            "weighted_f1": 0.9647,
+            "per_class": {
+              "ANG": {
+                "support": 14,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0
+              },
+              "FEA": {
+                "support": 3,
+                "precision": 1.0,
+                "recall": 0.6667,
+                "f1": 0.8
+              },
+              "HAP": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "NEU": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "SAD": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                14,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.2379,
+              "brier_multiclass": 0.1161,
+              "mean_confidence": 0.7592,
+              "low_conf_rate_lt_0_50": 0.0588
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 1.0,
+                "RAV_22": 1.0,
+                "RAV_23": 1.0,
+                "RAV_24": 0.8
+              },
+              "speaker_mean_accuracy": 0.95,
+              "speaker_std_accuracy": 0.0866,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.8235,
+                1.0
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.5,
+                0.9
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 3.842,
+            "median": 0.001,
+            "p95": 35.722
+          },
+          "laugh_override_count": 0
+        },
+        "P2_Adaptive_VAD_SNR_NoBypass": {
+          "total_submitted": 176,
+          "accepted_samples": 59,
+          "rejected_samples": 117,
+          "rejection_rate": 0.6648,
+          "all_submitted": {
+            "accuracy": 0.2159,
+            "uar": 0.2375,
+            "macro_f1": 0.2703,
+            "weighted_f1": 0.2457,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.2727,
+                "RAV_22": 0.1818,
+                "RAV_23": 0.1364,
+                "RAV_24": 0.2727
+              },
+              "speaker_mean_accuracy": 0.2159,
+              "speaker_std_accuracy": 0.059,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.1591,
+                0.2727
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2236,
+                0.3051
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.6441,
+            "uar": 0.4408,
+            "macro_precision": 0.4083,
+            "macro_recall": 0.3526,
+            "macro_f1": 0.3433,
+            "weighted_f1": 0.6268,
+            "per_class": {
+              "ANG": {
+                "support": 28,
+                "precision": 0.8148,
+                "recall": 0.7857,
+                "f1": 0.8
+              },
+              "FEA": {
+                "support": 17,
+                "precision": 0.56,
+                "recall": 0.8235,
+                "f1": 0.6667
+              },
+              "HAP": {
+                "support": 13,
+                "precision": 0.6667,
+                "recall": 0.1538,
+                "f1": 0.25
+              },
+              "NEU": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "SAD": {
+                "support": 1,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                22,
+                5,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                2,
+                1
+              ],
+              [
+                4,
+                6,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0808,
+              "brier_multiclass": 0.4807,
+              "mean_confidence": 0.668,
+              "low_conf_rate_lt_0_50": 0.2373
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.7059,
+                "RAV_22": 0.7273,
+                "RAV_23": 0.4,
+                "RAV_24": 0.75
+              },
+              "speaker_mean_accuracy": 0.6458,
+              "speaker_std_accuracy": 0.1428,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4839,
+                0.7407
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3489,
+                0.4882
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 11.785,
+            "median": 0.006,
+            "p95": 36.782
+          },
+          "laugh_override_count": 0
+        },
+        "P3_Adaptive_SoftNorm_StrictLaugh": {
+          "total_submitted": 176,
+          "accepted_samples": 59,
+          "rejected_samples": 117,
+          "rejection_rate": 0.6648,
+          "all_submitted": {
+            "accuracy": 0.2102,
+            "uar": 0.2313,
+            "macro_f1": 0.2642,
+            "weighted_f1": 0.2402,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.2727,
+                "RAV_22": 0.1818,
+                "RAV_23": 0.1136,
+                "RAV_24": 0.2727
+              },
+              "speaker_mean_accuracy": 0.2102,
+              "speaker_std_accuracy": 0.067,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.1477,
+                0.2727
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2065,
+                0.3039
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.6271,
+            "uar": 0.4318,
+            "macro_precision": 0.4026,
+            "macro_recall": 0.3455,
+            "macro_f1": 0.3358,
+            "weighted_f1": 0.6118,
+            "per_class": {
+              "ANG": {
+                "support": 28,
+                "precision": 0.8077,
+                "recall": 0.75,
+                "f1": 0.7778
+              },
+              "FEA": {
+                "support": 17,
+                "precision": 0.5385,
+                "recall": 0.8235,
+                "f1": 0.6512
+              },
+              "HAP": {
+                "support": 13,
+                "precision": 0.6667,
+                "recall": 0.1538,
+                "f1": 0.25
+              },
+              "NEU": {
+                "support": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              },
+              "SAD": {
+                "support": 1,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                21,
+                6,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                14,
+                0,
+                2,
+                1
+              ],
+              [
+                4,
+                6,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1646,
+              "brier_multiclass": 0.4701,
+              "mean_confidence": 0.6135,
+              "low_conf_rate_lt_0_50": 0.3559
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.7059,
+                "RAV_22": 0.7273,
+                "RAV_23": 0.3333,
+                "RAV_24": 0.75
+              },
+              "speaker_mean_accuracy": 0.6291,
+              "speaker_std_accuracy": 0.1715,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4355,
+                0.7407
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3205,
+                0.4882
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 31.755,
+            "median": 0.004,
+            "p95": 120.395
+          },
+          "laugh_override_count": 0
+        }
+      },
+      "noisy_snr_10db": {
+        "P0_Prod_Replica": {
+          "total_submitted": 176,
+          "accepted_samples": 107,
+          "rejected_samples": 69,
+          "rejection_rate": 0.392,
+          "all_submitted": {
+            "accuracy": 0.3068,
+            "uar": 0.3208,
+            "macro_f1": 0.3578,
+            "weighted_f1": 0.3458,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.25,
+                "RAV_22": 0.2955,
+                "RAV_23": 0.3409,
+                "RAV_24": 0.3409
+              },
+              "speaker_mean_accuracy": 0.3068,
+              "speaker_std_accuracy": 0.0377,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.2727,
+                0.3409
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.303,
+                0.3977
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5047,
+            "uar": 0.4845,
+            "macro_precision": 0.4855,
+            "macro_recall": 0.4845,
+            "macro_f1": 0.4565,
+            "weighted_f1": 0.4933,
+            "per_class": {
+              "ANG": {
+                "support": 31,
+                "precision": 0.6571,
+                "recall": 0.7419,
+                "f1": 0.697
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.5417,
+                "recall": 0.4333,
+                "f1": 0.4815
+              },
+              "HAP": {
+                "support": 25,
+                "precision": 0.381,
+                "recall": 0.32,
+                "f1": 0.3478
+              },
+              "NEU": {
+                "support": 11,
+                "precision": 0.3478,
+                "recall": 0.7273,
+                "f1": 0.4706
+              },
+              "SAD": {
+                "support": 10,
+                "precision": 0.5,
+                "recall": 0.2,
+                "f1": 0.2857
+              }
+            },
+            "confusion_matrix": [
+              [
+                23,
+                5,
+                3,
+                0,
+                0
+              ],
+              [
+                0,
+                13,
+                5,
+                10,
+                2
+              ],
+              [
+                8,
+                6,
+                8,
+                3,
+                0
+              ],
+              [
+                0,
+                0,
+                3,
+                8,
+                0
+              ],
+              [
+                4,
+                0,
+                2,
+                2,
+                2
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.224,
+              "brier_multiclass": 0.7188,
+              "mean_confidence": 0.7084,
+              "low_conf_rate_lt_0_50": 0.0935
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.3548,
+                "RAV_22": 0.619,
+                "RAV_23": 0.5172,
+                "RAV_24": 0.5769
+              },
+              "speaker_mean_accuracy": 0.517,
+              "speaker_std_accuracy": 0.1004,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4034,
+                0.5957
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3517,
+                0.5768
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 18.47,
+            "median": 31.879,
+            "p95": 38.693
+          },
+          "laugh_override_count": 16
+        },
+        "P1_Fix_Laugh_Keep_RMS": {
+          "total_submitted": 176,
+          "accepted_samples": 107,
+          "rejected_samples": 69,
+          "rejection_rate": 0.392,
+          "all_submitted": {
+            "accuracy": 0.3409,
+            "uar": 0.3542,
+            "macro_f1": 0.3781,
+            "weighted_f1": 0.3683,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.3636,
+                "RAV_22": 0.3409,
+                "RAV_23": 0.2955,
+                "RAV_24": 0.3636
+              },
+              "speaker_mean_accuracy": 0.3409,
+              "speaker_std_accuracy": 0.0278,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.3125,
+                0.3636
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3405,
+                0.4143
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5607,
+            "uar": 0.5416,
+            "macro_precision": 0.5407,
+            "macro_recall": 0.5416,
+            "macro_f1": 0.4819,
+            "weighted_f1": 0.5214,
+            "per_class": {
+              "ANG": {
+                "support": 31,
+                "precision": 0.6667,
+                "recall": 0.8387,
+                "f1": 0.7429
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.5806,
+                "recall": 0.6,
+                "f1": 0.5902
+              },
+              "HAP": {
+                "support": 25,
+                "precision": 0.5714,
+                "recall": 0.16,
+                "f1": 0.25
+              },
+              "NEU": {
+                "support": 11,
+                "precision": 0.3846,
+                "recall": 0.9091,
+                "f1": 0.5405
+              },
+              "SAD": {
+                "support": 10,
+                "precision": 0.5,
+                "recall": 0.2,
+                "f1": 0.2857
+              }
+            },
+            "confusion_matrix": [
+              [
+                26,
+                5,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                18,
+                0,
+                10,
+                2
+              ],
+              [
+                9,
+                8,
+                4,
+                4,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                10,
+                0
+              ],
+              [
+                4,
+                0,
+                2,
+                2,
+                2
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1641,
+              "brier_multiclass": 0.616,
+              "mean_confidence": 0.6876,
+              "low_conf_rate_lt_0_50": 0.1028
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5161,
+                "RAV_22": 0.7143,
+                "RAV_23": 0.4483,
+                "RAV_24": 0.6154
+              },
+              "speaker_mean_accuracy": 0.5735,
+              "speaker_std_accuracy": 0.1007,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4833,
+                0.6596
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.4177,
+                0.5779
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 22.064,
+            "median": 34.633,
+            "p95": 36.257
+          },
+          "laugh_override_count": 0
+        },
+        "P2_Adaptive_VAD_SNR_NoBypass": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.5625,
+            "uar": 0.5229,
+            "macro_f1": 0.4784,
+            "weighted_f1": 0.4978,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5682,
+                "RAV_22": 0.6136,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.6591
+              },
+              "speaker_mean_accuracy": 0.5625,
+              "speaker_std_accuracy": 0.0942,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4602,
+                0.6364
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3926,
+                0.5682
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5625,
+            "uar": 0.5229,
+            "macro_precision": 0.5713,
+            "macro_recall": 0.5229,
+            "macro_f1": 0.4784,
+            "weighted_f1": 0.4978,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6341,
+                "recall": 0.8125,
+                "f1": 0.7123
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.5143,
+                "recall": 0.5625,
+                "f1": 0.5373
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.6667,
+                "recall": 0.1875,
+                "f1": 0.2927
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.5412,
+                "recall": 0.9583,
+                "f1": 0.6917
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.5,
+                "recall": 0.0938,
+                "f1": 0.1579
+              }
+            },
+            "confusion_matrix": [
+              [
+                26,
+                6,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                18,
+                0,
+                11,
+                3
+              ],
+              [
+                9,
+                9,
+                6,
+                8,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                46,
+                0
+              ],
+              [
+                6,
+                1,
+                2,
+                20,
+                3
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1447,
+              "brier_multiclass": 0.5894,
+              "mean_confidence": 0.7049,
+              "low_conf_rate_lt_0_50": 0.0966
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5682,
+                "RAV_22": 0.6136,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.6591
+              },
+              "speaker_mean_accuracy": 0.5625,
+              "speaker_std_accuracy": 0.0942,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4602,
+                0.6364
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.3926,
+                0.5682
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 35.064,
+            "median": 35.093,
+            "p95": 37.375
+          },
+          "laugh_override_count": 0
+        },
+        "P3_Adaptive_SoftNorm_StrictLaugh": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.5625,
+            "uar": 0.5229,
+            "macro_f1": 0.4775,
+            "weighted_f1": 0.4975,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5682,
+                "RAV_22": 0.6136,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.6591
+              },
+              "speaker_mean_accuracy": 0.5625,
+              "speaker_std_accuracy": 0.0942,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4602,
+                0.6364
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.392,
+                0.5661
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5625,
+            "uar": 0.5229,
+            "macro_precision": 0.5695,
+            "macro_recall": 0.5229,
+            "macro_f1": 0.4775,
+            "weighted_f1": 0.4975,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.619,
+                "recall": 0.8125,
+                "f1": 0.7027
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.5143,
+                "recall": 0.5625,
+                "f1": 0.5373
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.6667,
+                "recall": 0.1875,
+                "f1": 0.2927
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.5476,
+                "recall": 0.9583,
+                "f1": 0.697
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.5,
+                "recall": 0.0938,
+                "f1": 0.1579
+              }
+            },
+            "confusion_matrix": [
+              [
+                26,
+                6,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                18,
+                0,
+                11,
+                3
+              ],
+              [
+                9,
+                9,
+                6,
+                8,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                46,
+                0
+              ],
+              [
+                7,
+                1,
+                2,
+                19,
+                3
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1301,
+              "brier_multiclass": 0.5817,
+              "mean_confidence": 0.6806,
+              "low_conf_rate_lt_0_50": 0.1193
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.5682,
+                "RAV_22": 0.6136,
+                "RAV_23": 0.4091,
+                "RAV_24": 0.6591
+              },
+              "speaker_mean_accuracy": 0.5625,
+              "speaker_std_accuracy": 0.0942,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.4602,
+                0.6364
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.392,
+                0.5661
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 73.633,
+            "median": 37.816,
+            "p95": 135.874
+          },
+          "laugh_override_count": 0
+        }
+      },
+      "webrtc_bandpass": {
+        "P0_Prod_Replica": {
+          "total_submitted": 176,
+          "accepted_samples": 140,
+          "rejected_samples": 36,
+          "rejection_rate": 0.2045,
+          "all_submitted": {
+            "accuracy": 0.3807,
+            "uar": 0.4,
+            "macro_f1": 0.4168,
+            "weighted_f1": 0.4066,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.3636,
+                "RAV_22": 0.4545,
+                "RAV_23": 0.2045,
+                "RAV_24": 0.5
+              },
+              "speaker_mean_accuracy": 0.3806,
+              "speaker_std_accuracy": 0.1129,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.267,
+                0.4773
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2191,
+                0.5469
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.4786,
+            "uar": 0.4633,
+            "macro_precision": 0.6646,
+            "macro_recall": 0.4633,
+            "macro_f1": 0.4827,
+            "weighted_f1": 0.4832,
+            "per_class": {
+              "ANG": {
+                "support": 30,
+                "precision": 0.9286,
+                "recall": 0.4333,
+                "f1": 0.5909
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.6429,
+                "recall": 0.3,
+                "f1": 0.4091
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.3182,
+                "recall": 0.875,
+                "f1": 0.4667
+              },
+              "NEU": {
+                "support": 24,
+                "precision": 0.8182,
+                "recall": 0.375,
+                "f1": 0.5143
+              },
+              "SAD": {
+                "support": 24,
+                "precision": 0.6154,
+                "recall": 0.3333,
+                "f1": 0.4324
+              }
+            },
+            "confusion_matrix": [
+              [
+                13,
+                2,
+                13,
+                0,
+                2
+              ],
+              [
+                0,
+                9,
+                20,
+                0,
+                1
+              ],
+              [
+                0,
+                3,
+                28,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                14,
+                9,
+                1
+              ],
+              [
+                1,
+                0,
+                13,
+                2,
+                8
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.2399,
+              "brier_multiclass": 0.7395,
+              "mean_confidence": 0.6795,
+              "low_conf_rate_lt_0_50": 0.1714
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.3902,
+                "RAV_22": 0.6667,
+                "RAV_23": 0.225,
+                "RAV_24": 0.7586
+              },
+              "speaker_mean_accuracy": 0.5101,
+              "speaker_std_accuracy": 0.2133,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.3086,
+                0.7119
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2312,
+                0.6331
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 25.317,
+            "median": 34.944,
+            "p95": 40.165
+          },
+          "laugh_override_count": 21
+        },
+        "P1_Fix_Laugh_Keep_RMS": {
+          "total_submitted": 176,
+          "accepted_samples": 140,
+          "rejected_samples": 36,
+          "rejection_rate": 0.2045,
+          "all_submitted": {
+            "accuracy": 0.4261,
+            "uar": 0.4479,
+            "macro_f1": 0.47,
+            "weighted_f1": 0.4575,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.5227,
+                "RAV_23": 0.2045,
+                "RAV_24": 0.5455
+              },
+              "speaker_mean_accuracy": 0.4261,
+              "speaker_std_accuracy": 0.1348,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.2841,
+                0.5341
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2662,
+                0.6072
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5357,
+            "uar": 0.5183,
+            "macro_precision": 0.6808,
+            "macro_recall": 0.5183,
+            "macro_f1": 0.5394,
+            "weighted_f1": 0.5428,
+            "per_class": {
+              "ANG": {
+                "support": 30,
+                "precision": 0.8947,
+                "recall": 0.5667,
+                "f1": 0.6939
+              },
+              "FEA": {
+                "support": 30,
+                "precision": 0.7059,
+                "recall": 0.4,
+                "f1": 0.5106
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.3544,
+                "recall": 0.875,
+                "f1": 0.5045
+              },
+              "NEU": {
+                "support": 24,
+                "precision": 0.8333,
+                "recall": 0.4167,
+                "f1": 0.5556
+              },
+              "SAD": {
+                "support": 24,
+                "precision": 0.6154,
+                "recall": 0.3333,
+                "f1": 0.4324
+              }
+            },
+            "confusion_matrix": [
+              [
+                17,
+                2,
+                9,
+                0,
+                2
+              ],
+              [
+                1,
+                12,
+                16,
+                0,
+                1
+              ],
+              [
+                0,
+                3,
+                28,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                13,
+                10,
+                1
+              ],
+              [
+                1,
+                0,
+                13,
+                2,
+                8
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1493,
+              "brier_multiclass": 0.6318,
+              "mean_confidence": 0.6365,
+              "low_conf_rate_lt_0_50": 0.1929
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4634,
+                "RAV_22": 0.7667,
+                "RAV_23": 0.225,
+                "RAV_24": 0.8276
+              },
+              "speaker_mean_accuracy": 0.5707,
+              "speaker_std_accuracy": 0.2426,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.3333,
+                0.7966
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2817,
+                0.7026
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 29.557,
+            "median": 34.94,
+            "p95": 40.229
+          },
+          "laugh_override_count": 0
+        },
+        "P2_Adaptive_VAD_SNR_NoBypass": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.5511,
+            "uar": 0.5479,
+            "macro_f1": 0.5534,
+            "weighted_f1": 0.5683,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4545,
+                "RAV_22": 0.75,
+                "RAV_23": 0.2045,
+                "RAV_24": 0.7955
+              },
+              "speaker_mean_accuracy": 0.5511,
+              "speaker_std_accuracy": 0.2391,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.3295,
+                0.7727
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.266,
+                0.7801
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5511,
+            "uar": 0.5479,
+            "macro_precision": 0.6605,
+            "macro_recall": 0.5479,
+            "macro_f1": 0.5534,
+            "weighted_f1": 0.5683,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.8095,
+                "recall": 0.5312,
+                "f1": 0.6415
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.6842,
+                "recall": 0.4062,
+                "f1": 0.5098
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.3256,
+                "recall": 0.875,
+                "f1": 0.4746
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.9333,
+                "recall": 0.5833,
+                "f1": 0.7179
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.55,
+                "recall": 0.3438,
+                "f1": 0.4231
+              }
+            },
+            "confusion_matrix": [
+              [
+                17,
+                3,
+                10,
+                0,
+                2
+              ],
+              [
+                1,
+                13,
+                16,
+                0,
+                2
+              ],
+              [
+                0,
+                3,
+                28,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                16,
+                28,
+                4
+              ],
+              [
+                3,
+                0,
+                16,
+                2,
+                11
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1153,
+              "brier_multiclass": 0.5991,
+              "mean_confidence": 0.6269,
+              "low_conf_rate_lt_0_50": 0.2273
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4545,
+                "RAV_22": 0.75,
+                "RAV_23": 0.2045,
+                "RAV_24": 0.7955
+              },
+              "speaker_mean_accuracy": 0.5511,
+              "speaker_std_accuracy": 0.2391,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.3295,
+                0.7727
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.266,
+                0.7801
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 35.947,
+            "median": 35.578,
+            "p95": 42.911
+          },
+          "laugh_override_count": 0
+        },
+        "P3_Adaptive_SoftNorm_StrictLaugh": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejected_samples": 0,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.5114,
+            "uar": 0.5188,
+            "macro_f1": 0.5203,
+            "weighted_f1": 0.5268,
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.6364,
+                "RAV_23": 0.1818,
+                "RAV_24": 0.7955
+              },
+              "speaker_mean_accuracy": 0.5114,
+              "speaker_std_accuracy": 0.2298,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.2955,
+                0.7159
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2481,
+                0.7289
+              ]
+            }
+          },
+          "accepted_only": {
+            "accuracy": 0.5114,
+            "uar": 0.5188,
+            "macro_precision": 0.6403,
+            "macro_recall": 0.5188,
+            "macro_f1": 0.5203,
+            "weighted_f1": 0.5268,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.7727,
+                "recall": 0.5312,
+                "f1": 0.6296
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.6842,
+                "recall": 0.4062,
+                "f1": 0.5098
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.3077,
+                "recall": 0.875,
+                "f1": 0.4553
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.913,
+                "recall": 0.4375,
+                "f1": 0.5915
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.5238,
+                "recall": 0.3438,
+                "f1": 0.4151
+              }
+            },
+            "confusion_matrix": [
+              [
+                17,
+                3,
+                10,
+                0,
+                2
+              ],
+              [
+                1,
+                13,
+                16,
+                0,
+                2
+              ],
+              [
+                0,
+                3,
+                28,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                21,
+                21,
+                5
+              ],
+              [
+                3,
+                0,
+                16,
+                2,
+                11
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.094,
+              "brier_multiclass": 0.6309,
+              "mean_confidence": 0.5932,
+              "low_conf_rate_lt_0_50": 0.2784
+            },
+            "speaker_ci": {
+              "speaker_count": 4,
+              "per_speaker_accuracy": {
+                "RAV_21": 0.4318,
+                "RAV_22": 0.6364,
+                "RAV_23": 0.1818,
+                "RAV_24": 0.7955
+              },
+              "speaker_mean_accuracy": 0.5114,
+              "speaker_std_accuracy": 0.2298,
+              "cluster_bootstrap_95ci_accuracy": [
+                0.2955,
+                0.7159
+              ],
+              "cluster_bootstrap_95ci_macro_f1": [
+                0.2481,
+                0.7289
+              ]
+            }
+          },
+          "latency_ms": {
+            "mean": 86.875,
+            "median": 111.644,
+            "p95": 144.18
+          },
+          "laugh_override_count": 0
+        }
+      }
+    },
+    "resampling_aliasing_tone_test": {
+      "legacy_box_average_scriptprocessor": {
+        "inband_to_alias_sfdr_db": 6.09,
+        "waveform_rmse_vs_clean_inband": 0.08819,
+        "latency_ms_per_1s_audio": 284.433
+      },
+      "worklet_hamming_fir_63tap": {
+        "inband_to_alias_sfdr_db": 57.06,
+        "waveform_rmse_vs_clean_inband": 0.00091,
+        "latency_ms_per_1s_audio": 4.631
+      },
+      "scipy_polyphase_reference": {
+        "inband_to_alias_sfdr_db": 61.98,
+        "waveform_rmse_vs_clean_inband": 0.001,
+        "latency_ms_per_1s_audio": 2.455
+      }
+    },
+    "resampling_ravdess_eval": {
+      "legacy_box_average_scriptprocessor": {
+        "accuracy": 0.625,
+        "macro_f1": 0.6061,
+        "prediction_agreement_vs_polyphase": 0.875,
+        "feature_177_rmse_vs_polyphase": 5.5047,
+        "resample_mean_ms_per_clip": 1115.997
+      },
+      "worklet_hamming_fir_63tap": {
+        "accuracy": 0.608,
+        "macro_f1": 0.5971,
+        "prediction_agreement_vs_polyphase": 0.9148,
+        "feature_177_rmse_vs_polyphase": 2.3097,
+        "resample_mean_ms_per_clip": 17.871
+      },
+      "scipy_polyphase_reference": {
+        "accuracy": 0.6307,
+        "macro_f1": 0.6136,
+        "prediction_agreement_vs_polyphase": 1.0,
+        "feature_177_rmse_vs_polyphase": 0.0,
+        "resample_mean_ms_per_clip": 9.324
+      }
+    }
+  },
+  "workstream_2_dataset_protocol": {
+    "protocol_name": "CAREVORA Phase V2 Speaker-Disjoint & Provenance-Separated Evaluation Protocol",
+    "epistemic_disclosure": "All 24 speakers in on-disk RAVDESS were exposed in Phase V1 (Actors 01-20 in training CV; Actors 21-24 in historical V1 test inspection). Consequently, NO zero-exposure internal locked multi-speaker human test set exists locally. Actors 01-16 (train) / 17-20 (dev) / 21-24 (quarantined V2 comparison) isolate NEW V2 tuning from Actors 21-24, while future external validation MUST use untouched human speakers (full CREMA-D + IRB elderly Sinhala/English).",
+    "quarantined_and_excluded_corpora": {
+      "data_vocal_30pca": {
+        "samples": 36000,
+        "status": "EXCLUDED_SYNTHETIC_GAUSSIAN_PCA",
+        "reason": "Generated Gaussian PCA vectors around centroids; 0 real audio waveforms."
+      },
+      "data_sinhala_emotional_jithara": {
+        "samples": 499,
+        "speakers": 1,
+        "status": "EXCLUDED_FROM_CROSS_SPEAKER_EVAL_SINGLE_SPEAKER_LEAKAGE",
+        "reason": "100% same-speaker (SIN_01) across random 80/20 clip split; V1 100.0% score is invalid."
+      },
+      "data_sinhala_multispeaker_tts": {
+        "samples": 540,
+        "underlying_tts_voices": [
+          "si-LK-SameeraNeural",
+          "si-LK-ThiliniNeural"
+        ],
+        "status": "SEPARATED_SYNTHETIC_EDGE_TTS_ONLY",
+        "reason": "100% Edge Neural TTS with fixed emotion SSML prosody + DSP gain/AM tremor; 2 TTS voices shared across splits."
+      }
+    },
+    "v2_ravdess_real_human_splits": {
+      "v2_train": {
+        "clips_5c": 704,
+        "clips_6c": 832,
+        "speaker_count": 16,
+        "male_speakers": 8,
+        "female_speakers": 8,
+        "speaker_ids": [
+          "RAV_01",
+          "RAV_02",
+          "RAV_03",
+          "RAV_04",
+          "RAV_05",
+          "RAV_06",
+          "RAV_07",
+          "RAV_08",
+          "RAV_09",
+          "RAV_10",
+          "RAV_11",
+          "RAV_12",
+          "RAV_13",
+          "RAV_14",
+          "RAV_15",
+          "RAV_16"
+        ],
+        "class_counts_5c": {
+          "ANG": 128,
+          "FEA": 128,
+          "HAP": 128,
+          "NEU": 192,
+          "SAD": 128
+        },
+        "v1_exposure_status": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      "v2_dev": {
+        "clips_5c": 176,
+        "clips_6c": 208,
+        "speaker_count": 4,
+        "male_speakers": 2,
+        "female_speakers": 2,
+        "speaker_ids": [
+          "RAV_17",
+          "RAV_18",
+          "RAV_19",
+          "RAV_20"
+        ],
+        "class_counts_5c": {
+          "ANG": 32,
+          "FEA": 32,
+          "HAP": 32,
+          "NEU": 48,
+          "SAD": 32
+        },
+        "v1_exposure_status": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      "v2_quarantined_eval": {
+        "clips_5c": 176,
+        "clips_6c": 208,
+        "speaker_count": 4,
+        "male_speakers": 2,
+        "female_speakers": 2,
+        "speaker_ids": [
+          "RAV_21",
+          "RAV_22",
+          "RAV_23",
+          "RAV_24"
+        ],
+        "class_counts_5c": {
+          "ANG": 32,
+          "FEA": 32,
+          "HAP": 32,
+          "NEU": 48,
+          "SAD": 32
+        },
+        "v1_exposure_status": "DEVELOPMENT_EXPOSED_IN_V1_SELECTION"
+      }
+    },
+    "external_cached_exploratory_sample": {
+      "corpus": "crema_d_cached_sample",
+      "clips_total": 10,
+      "clips_5c": 8,
+      "unique_speakers": [
+        "CREMA_1077",
+        "CREMA_1078"
+      ],
+      "v1_exposure_status": "UNEXPOSED_EXTERNAL_REAL_HUMAN",
+      "statistical_power_note": "Strictly underpowered exploratory check (n=2 speakers, 10 clips); NOT statistically generalizable."
+    },
+    "future_external_locked_test_requirements": {
+      "english_public_target": "CREMA-D full 91 speakers (7,442 clips), held-out speaker stratum including older-adult actors >=55 yrs",
+      "sinhala_elderly_target": "Consented multi-speaker Sinhala elderly & adult recordings (>=25 independent speakers, blinded double annotation)"
+    }
+  },
+  "workstream_3_and_4_model_benchmarks": {
+    "feasibility_assessment": {
+      "Existing_M3_Baseline": {
+        "weights_available_locally": true,
+        "license": "Project internal (scikit-learn)",
+        "trainable_on_cpu_fast": true,
+        "cpu_single_clip_latency_ms": "~126 ms (118.6 FE + 7.9 clf)",
+        "justification": "Active baseline; requires zero GPU and preserves exact comparison anchor."
+      },
+      "Wav2Vec2_Base_SUPERB_ER": {
+        "weights_available_locally": true,
+        "cache_size_mb": 378,
+        "parameters_m": 94.4,
+        "license": "Apache-2.0 / FAIR (superb/wav2vec2-base-superb-er)",
+        "fine_tuning_justified_here": false,
+        "frozen_probe_and_fusion_justified": true,
+        "cpu_single_clip_latency_ms": "~965 ms (measured)",
+        "justification": "Pretrained IEMOCAP 4C ER weights cached locally. Full end-to-end transformer fine-tuning on only 704 English clips (16 speakers) on CPU risks overfitting & lacks GPU; frozen embedding probe + zero-shot 4C is rigorously reproducible."
+      },
+      "Wav2Vec2_XLSR_53": {
+        "weights_available_locally": false,
+        "parameters_m": 317.0,
+        "license": "Apache-2.0 / CC-BY-4.0 (facebook/wav2vec2-large-xlsr-53)",
+        "fine_tuning_justified_here": false,
+        "justification": "BLOCKED locally: ~1.26 GB weights not cached offline + no real multi-speaker Sinhala training speech on disk (training XLSR-300M on single-speaker/TTS Sinhala would memorize speaker/TTS artifacts; CPU latency >2.5s/clip)."
+      },
+      "WavLM_Base_Plus": {
+        "weights_available_locally": false,
+        "parameters_m": 94.7,
+        "license": "Microsoft Attribution / Research-only terms (varies by checkpoint)",
+        "fine_tuning_justified_here": false,
+        "justification": "BLOCKED locally: weights not cached offline + license restrictions + requires GPU fine-tuning on diverse human speech."
+      },
+      "HuBERT_Base": {
+        "weights_available_locally": false,
+        "parameters_m": 94.7,
+        "license": "MIT (facebook/hubert-base-ls960)",
+        "fine_tuning_justified_here": false,
+        "justification": "BLOCKED locally: weights not cached offline in sandbox."
+      },
+      "Prosodic_Spectral_Fusion_V2": {
+        "weights_available_locally": true,
+        "license": "Project internal (NumPy/SciPy/scikit-learn)",
+        "trainable_on_cpu_fast": true,
+        "cpu_single_clip_latency_ms": "~125 ms",
+        "justification": "Fast CPU-compatible baseline trained strictly on real speaker-disjoint RAVDESS 01-16 with elder/channel augmentations."
+      }
+    },
+    "M3_Prod_Baseline_Raw_5C": {
+      "note": "Frozen production weights (trained on Actors 01-20 + Sinhala + Edge-TTS; Actors 17-20 in its train set!).",
+      "v2_quarantined_eval_actors_21_24": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6307,
+          "uar": 0.6208,
+          "macro_f1": 0.6136,
+          "weighted_f1": 0.6262,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6136,
+              "RAV_22": 0.7955,
+              "RAV_23": 0.4091,
+              "RAV_24": 0.7045
+            },
+            "speaker_mean_accuracy": 0.6307,
+            "speaker_std_accuracy": 0.1432,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.483,
+              0.75
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4928,
+              0.7383
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6307,
+          "uar": 0.6208,
+          "macro_precision": 0.6305,
+          "macro_recall": 0.6208,
+          "macro_f1": 0.6136,
+          "weighted_f1": 0.6262,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.6842,
+              "recall": 0.8125,
+              "f1": 0.7429
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.7083,
+              "recall": 0.5312,
+              "f1": 0.6071
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.4583,
+              "recall": 0.6875,
+              "f1": 0.55
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.7778,
+              "recall": 0.7292,
+              "f1": 0.7527
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5238,
+              "recall": 0.3438,
+              "f1": 0.4151
+            }
+          },
+          "confusion_matrix": [
+            [
+              26,
+              3,
+              2,
+              0,
+              1
+            ],
+            [
+              2,
+              17,
+              7,
+              1,
+              5
+            ],
+            [
+              4,
+              4,
+              22,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              10,
+              35,
+              3
+            ],
+            [
+              6,
+              0,
+              7,
+              8,
+              11
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.074,
+            "brier_multiclass": 0.5075,
+            "mean_confidence": 0.6799,
+            "low_conf_rate_lt_0_50": 0.1591
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6136,
+              "RAV_22": 0.7955,
+              "RAV_23": 0.4091,
+              "RAV_24": 0.7045
+            },
+            "speaker_mean_accuracy": 0.6307,
+            "speaker_std_accuracy": 0.1432,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.483,
+              0.75
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4928,
+              0.7383
+            ]
+          }
+        }
+      },
+      "crema_d_unexposed_exploratory_n8": {
+        "samples": 8,
+        "accuracy": 0.375,
+        "macro_f1": 0.3
+      }
+    },
+    "Exp_1_M3_Arch_Clean_Human_Only": {
+      "checkpoint": "carevora-ai-service/experimental_voice_pipeline/checkpoints/exp1_m3_clean_human_actors01_16.joblib",
+      "v2_dev_actors_17_20": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6705,
+          "uar": 0.6417,
+          "macro_f1": 0.6271,
+          "weighted_f1": 0.6455,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.5227,
+              "RAV_18": 0.7273,
+              "RAV_19": 0.7273,
+              "RAV_20": 0.7045
+            },
+            "speaker_mean_accuracy": 0.6704,
+            "speaker_std_accuracy": 0.0858,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5739,
+              0.7273
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4922,
+              0.6868
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6705,
+          "uar": 0.6417,
+          "macro_precision": 0.6823,
+          "macro_recall": 0.6417,
+          "macro_f1": 0.6271,
+          "weighted_f1": 0.6455,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.7568,
+              "recall": 0.875,
+              "f1": 0.8116
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.4783,
+              "recall": 0.6875,
+              "f1": 0.5641
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.875,
+              "recall": 0.4375,
+              "f1": 0.5833
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.7302,
+              "recall": 0.9583,
+              "f1": 0.8288
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5714,
+              "recall": 0.25,
+              "f1": 0.3478
+            }
+          },
+          "confusion_matrix": [
+            [
+              28,
+              0,
+              1,
+              3,
+              0
+            ],
+            [
+              4,
+              22,
+              1,
+              0,
+              5
+            ],
+            [
+              4,
+              12,
+              14,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              0,
+              46,
+              0
+            ],
+            [
+              1,
+              10,
+              0,
+              13,
+              8
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0589,
+            "brier_multiclass": 0.4752,
+            "mean_confidence": 0.6586,
+            "low_conf_rate_lt_0_50": 0.1591
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.5227,
+              "RAV_18": 0.7273,
+              "RAV_19": 0.7273,
+              "RAV_20": 0.7045
+            },
+            "speaker_mean_accuracy": 0.6704,
+            "speaker_std_accuracy": 0.0858,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5739,
+              0.7273
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4922,
+              0.6868
+            ]
+          }
+        }
+      },
+      "v2_quarantined_eval_actors_21_24": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.5795,
+          "uar": 0.5687,
+          "macro_f1": 0.5689,
+          "weighted_f1": 0.5778,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.5682,
+              "RAV_22": 0.7045,
+              "RAV_23": 0.4318,
+              "RAV_24": 0.6136
+            },
+            "speaker_mean_accuracy": 0.5795,
+            "speaker_std_accuracy": 0.0984,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.4773,
+              0.6591
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4981,
+              0.6406
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.5795,
+          "uar": 0.5687,
+          "macro_precision": 0.5876,
+          "macro_recall": 0.5687,
+          "macro_f1": 0.5689,
+          "weighted_f1": 0.5778,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.7273,
+              "recall": 0.75,
+              "f1": 0.7385
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.6071,
+              "recall": 0.5312,
+              "f1": 0.5667
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.3778,
+              "recall": 0.5312,
+              "f1": 0.4416
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.6471,
+              "recall": 0.6875,
+              "f1": 0.6667
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5789,
+              "recall": 0.3438,
+              "f1": 0.4314
+            }
+          },
+          "confusion_matrix": [
+            [
+              24,
+              3,
+              5,
+              0,
+              0
+            ],
+            [
+              3,
+              17,
+              8,
+              3,
+              1
+            ],
+            [
+              3,
+              8,
+              17,
+              2,
+              2
+            ],
+            [
+              0,
+              0,
+              10,
+              33,
+              5
+            ],
+            [
+              3,
+              0,
+              5,
+              13,
+              11
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0812,
+            "brier_multiclass": 0.5408,
+            "mean_confidence": 0.6288,
+            "low_conf_rate_lt_0_50": 0.2045
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.5682,
+              "RAV_22": 0.7045,
+              "RAV_23": 0.4318,
+              "RAV_24": 0.6136
+            },
+            "speaker_mean_accuracy": 0.5795,
+            "speaker_std_accuracy": 0.0984,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.4773,
+              0.6591
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4981,
+              0.6406
+            ]
+          }
+        },
+        "latency_ms": {
+          "mean": 6.8,
+          "median": 6.688,
+          "p95": 7.478
+        }
+      },
+      "speaker_groupkfold_5fold_oof_actors_01_20": {
+        "total_submitted": 880,
+        "accepted_samples": 880,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6432,
+          "uar": 0.63,
+          "macro_f1": 0.6259,
+          "weighted_f1": 0.6373,
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.6591,
+              "RAV_02": 0.8864,
+              "RAV_03": 0.7045,
+              "RAV_04": 0.6136,
+              "RAV_05": 0.6136,
+              "RAV_06": 0.5682,
+              "RAV_07": 0.7045,
+              "RAV_08": 0.75,
+              "RAV_09": 0.6136,
+              "RAV_10": 0.4318,
+              "RAV_11": 0.6364,
+              "RAV_12": 0.7273,
+              "RAV_13": 0.4773,
+              "RAV_14": 0.5682,
+              "RAV_15": 0.7045,
+              "RAV_16": 0.6136,
+              "RAV_17": 0.5909,
+              "RAV_18": 0.6364,
+              "RAV_19": 0.6591,
+              "RAV_20": 0.7045
+            },
+            "speaker_mean_accuracy": 0.6432,
+            "speaker_std_accuracy": 0.0956,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6045,
+              0.6875
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5882,
+              0.6685
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6432,
+          "uar": 0.63,
+          "macro_precision": 0.6262,
+          "macro_recall": 0.63,
+          "macro_f1": 0.6259,
+          "weighted_f1": 0.6373,
+          "per_class": {
+            "ANG": {
+              "support": 160,
+              "precision": 0.7273,
+              "recall": 0.8,
+              "f1": 0.7619
+            },
+            "FEA": {
+              "support": 160,
+              "precision": 0.5899,
+              "recall": 0.6562,
+              "f1": 0.6213
+            },
+            "HAP": {
+              "support": 160,
+              "precision": 0.6103,
+              "recall": 0.5188,
+              "f1": 0.5608
+            },
+            "NEU": {
+              "support": 240,
+              "precision": 0.7294,
+              "recall": 0.775,
+              "f1": 0.7515
+            },
+            "SAD": {
+              "support": 160,
+              "precision": 0.4741,
+              "recall": 0.4,
+              "f1": 0.4339
+            }
+          },
+          "confusion_matrix": [
+            [
+              128,
+              11,
+              8,
+              5,
+              8
+            ],
+            [
+              9,
+              105,
+              21,
+              5,
+              20
+            ],
+            [
+              27,
+              27,
+              83,
+              12,
+              11
+            ],
+            [
+              6,
+              4,
+              12,
+              186,
+              32
+            ],
+            [
+              6,
+              31,
+              12,
+              47,
+              64
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0362,
+            "brier_multiclass": 0.4834,
+            "mean_confidence": 0.6408,
+            "low_conf_rate_lt_0_50": 0.208
+          },
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.6591,
+              "RAV_02": 0.8864,
+              "RAV_03": 0.7045,
+              "RAV_04": 0.6136,
+              "RAV_05": 0.6136,
+              "RAV_06": 0.5682,
+              "RAV_07": 0.7045,
+              "RAV_08": 0.75,
+              "RAV_09": 0.6136,
+              "RAV_10": 0.4318,
+              "RAV_11": 0.6364,
+              "RAV_12": 0.7273,
+              "RAV_13": 0.4773,
+              "RAV_14": 0.5682,
+              "RAV_15": 0.7045,
+              "RAV_16": 0.6136,
+              "RAV_17": 0.5909,
+              "RAV_18": 0.6364,
+              "RAV_19": 0.6591,
+              "RAV_20": 0.7045
+            },
+            "speaker_mean_accuracy": 0.6432,
+            "speaker_std_accuracy": 0.0956,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6045,
+              0.6875
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5882,
+              0.6685
+            ]
+          }
+        }
+      },
+      "crema_d_unexposed_exploratory_n8": {
+        "samples": 8,
+        "accuracy": 0.25,
+        "macro_f1": 0.1143,
+        "note": "Underpowered sanity check on 2 unexposed CREMA-D speakers (n=8 5C clips) only."
+      }
+    },
+    "Exp_2_Prosodic_Spectral_Fusion_V2": {
+      "checkpoint": "carevora-ai-service/experimental_voice_pipeline/checkpoints/exp2_prosodic_fusion_v2_actors01_16.joblib",
+      "v2_dev_actors_17_20": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6591,
+          "uar": 0.6292,
+          "macro_f1": 0.6217,
+          "weighted_f1": 0.6419,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.5227,
+              "RAV_18": 0.6364,
+              "RAV_19": 0.75,
+              "RAV_20": 0.7273
+            },
+            "speaker_mean_accuracy": 0.6591,
+            "speaker_std_accuracy": 0.0895,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5739,
+              0.7386
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4975,
+              0.7079
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6591,
+          "uar": 0.6292,
+          "macro_precision": 0.6673,
+          "macro_recall": 0.6292,
+          "macro_f1": 0.6217,
+          "weighted_f1": 0.6419,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.7143,
+              "recall": 0.7812,
+              "f1": 0.7463
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.4565,
+              "recall": 0.6562,
+              "f1": 0.5385
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.8235,
+              "recall": 0.4375,
+              "f1": 0.5714
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.7541,
+              "recall": 0.9583,
+              "f1": 0.844
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5882,
+              "recall": 0.3125,
+              "f1": 0.4082
+            }
+          },
+          "confusion_matrix": [
+            [
+              25,
+              3,
+              2,
+              2,
+              0
+            ],
+            [
+              5,
+              21,
+              1,
+              0,
+              5
+            ],
+            [
+              4,
+              12,
+              14,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              0,
+              46,
+              0
+            ],
+            [
+              1,
+              8,
+              0,
+              13,
+              10
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0556,
+            "brier_multiclass": 0.4815,
+            "mean_confidence": 0.631,
+            "low_conf_rate_lt_0_50": 0.2273
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.5227,
+              "RAV_18": 0.6364,
+              "RAV_19": 0.75,
+              "RAV_20": 0.7273
+            },
+            "speaker_mean_accuracy": 0.6591,
+            "speaker_std_accuracy": 0.0895,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5739,
+              0.7386
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4975,
+              0.7079
+            ]
+          }
+        }
+      },
+      "v2_quarantined_eval_actors_21_24": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.5966,
+          "uar": 0.5854,
+          "macro_f1": 0.5778,
+          "weighted_f1": 0.5859,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6136,
+              "RAV_22": 0.7273,
+              "RAV_23": 0.4318,
+              "RAV_24": 0.6136
+            },
+            "speaker_mean_accuracy": 0.5966,
+            "speaker_std_accuracy": 0.1059,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.4773,
+              0.6705
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4912,
+              0.6563
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.5966,
+          "uar": 0.5854,
+          "macro_precision": 0.5862,
+          "macro_recall": 0.5854,
+          "macro_f1": 0.5778,
+          "weighted_f1": 0.5859,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.7297,
+              "recall": 0.8438,
+              "f1": 0.7826
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.5714,
+              "recall": 0.5,
+              "f1": 0.5333
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.4737,
+              "recall": 0.5625,
+              "f1": 0.5143
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.6296,
+              "recall": 0.7083,
+              "f1": 0.6667
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5263,
+              "recall": 0.3125,
+              "f1": 0.3922
+            }
+          },
+          "confusion_matrix": [
+            [
+              27,
+              4,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              16,
+              7,
+              4,
+              2
+            ],
+            [
+              4,
+              7,
+              18,
+              2,
+              1
+            ],
+            [
+              0,
+              0,
+              9,
+              34,
+              5
+            ],
+            [
+              3,
+              1,
+              4,
+              14,
+              10
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0431,
+            "brier_multiclass": 0.51,
+            "mean_confidence": 0.6042,
+            "low_conf_rate_lt_0_50": 0.2557
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6136,
+              "RAV_22": 0.7273,
+              "RAV_23": 0.4318,
+              "RAV_24": 0.6136
+            },
+            "speaker_mean_accuracy": 0.5966,
+            "speaker_std_accuracy": 0.1059,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.4773,
+              0.6705
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.4912,
+              0.6563
+            ]
+          }
+        },
+        "latency_ms": {
+          "mean": 5.519,
+          "median": 5.428,
+          "p95": 6.239
+        }
+      },
+      "speaker_groupkfold_5fold_oof_actors_01_20": {
+        "total_submitted": 880,
+        "accepted_samples": 880,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6318,
+          "uar": 0.6154,
+          "macro_f1": 0.6118,
+          "weighted_f1": 0.6244,
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.6591,
+              "RAV_02": 0.8182,
+              "RAV_03": 0.6591,
+              "RAV_04": 0.6818,
+              "RAV_05": 0.5909,
+              "RAV_06": 0.4773,
+              "RAV_07": 0.7273,
+              "RAV_08": 0.7273,
+              "RAV_09": 0.5455,
+              "RAV_10": 0.4545,
+              "RAV_11": 0.6136,
+              "RAV_12": 0.7273,
+              "RAV_13": 0.5227,
+              "RAV_14": 0.6136,
+              "RAV_15": 0.6818,
+              "RAV_16": 0.6136,
+              "RAV_17": 0.5682,
+              "RAV_18": 0.6136,
+              "RAV_19": 0.6591,
+              "RAV_20": 0.6818
+            },
+            "speaker_mean_accuracy": 0.6318,
+            "speaker_std_accuracy": 0.0876,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5955,
+              0.6716
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.573,
+              0.6497
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6318,
+          "uar": 0.6154,
+          "macro_precision": 0.6142,
+          "macro_recall": 0.6154,
+          "macro_f1": 0.6118,
+          "weighted_f1": 0.6244,
+          "per_class": {
+            "ANG": {
+              "support": 160,
+              "precision": 0.7209,
+              "recall": 0.775,
+              "f1": 0.747
+            },
+            "FEA": {
+              "support": 160,
+              "precision": 0.573,
+              "recall": 0.6375,
+              "f1": 0.6036
+            },
+            "HAP": {
+              "support": 160,
+              "precision": 0.6202,
+              "recall": 0.5,
+              "f1": 0.5536
+            },
+            "NEU": {
+              "support": 240,
+              "precision": 0.71,
+              "recall": 0.7958,
+              "f1": 0.7505
+            },
+            "SAD": {
+              "support": 160,
+              "precision": 0.447,
+              "recall": 0.3688,
+              "f1": 0.4041
+            }
+          },
+          "confusion_matrix": [
+            [
+              124,
+              13,
+              12,
+              4,
+              7
+            ],
+            [
+              9,
+              102,
+              18,
+              6,
+              25
+            ],
+            [
+              27,
+              28,
+              80,
+              14,
+              11
+            ],
+            [
+              6,
+              3,
+              10,
+              191,
+              30
+            ],
+            [
+              6,
+              32,
+              9,
+              54,
+              59
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0393,
+            "brier_multiclass": 0.4936,
+            "mean_confidence": 0.6082,
+            "low_conf_rate_lt_0_50": 0.2545
+          },
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.6591,
+              "RAV_02": 0.8182,
+              "RAV_03": 0.6591,
+              "RAV_04": 0.6818,
+              "RAV_05": 0.5909,
+              "RAV_06": 0.4773,
+              "RAV_07": 0.7273,
+              "RAV_08": 0.7273,
+              "RAV_09": 0.5455,
+              "RAV_10": 0.4545,
+              "RAV_11": 0.6136,
+              "RAV_12": 0.7273,
+              "RAV_13": 0.5227,
+              "RAV_14": 0.6136,
+              "RAV_15": 0.6818,
+              "RAV_16": 0.6136,
+              "RAV_17": 0.5682,
+              "RAV_18": 0.6136,
+              "RAV_19": 0.6591,
+              "RAV_20": 0.6818
+            },
+            "speaker_mean_accuracy": 0.6318,
+            "speaker_std_accuracy": 0.0876,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5955,
+              0.6716
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.573,
+              0.6497
+            ]
+          }
+        }
+      },
+      "crema_d_unexposed_exploratory_n8": {
+        "samples": 8,
+        "accuracy": 0.25,
+        "macro_f1": 0.1333,
+        "note": "Underpowered sanity check on 2 unexposed CREMA-D speakers (n=8 5C clips) only."
+      }
+    },
+    "Exp_3_ZeroShot_Wav2Vec2_vs_M3_4Class_n144": {
+      "shared_classes": [
+        "ANG",
+        "HAP",
+        "NEU",
+        "SAD"
+      ],
+      "wav2vec2_base_superb_er_zeroshot": {
+        "total_submitted": 144,
+        "accepted_samples": 144,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.4167,
+          "uar": 0.401,
+          "macro_f1": 0.318,
+          "weighted_f1": 0.341,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.3333,
+              "RAV_22": 0.3889,
+              "RAV_23": 0.5,
+              "RAV_24": 0.4444
+            },
+            "speaker_mean_accuracy": 0.4166,
+            "speaker_std_accuracy": 0.0621,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.3611,
+              0.4722
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.2733,
+              0.3503
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.4167,
+          "uar": 0.401,
+          "macro_precision": 0.3875,
+          "macro_recall": 0.401,
+          "macro_f1": 0.318,
+          "weighted_f1": 0.341,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.4493,
+              "recall": 0.9688,
+              "f1": 0.6139
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.0909,
+              "recall": 0.0625,
+              "f1": 0.0741
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.5098,
+              "recall": 0.5417,
+              "f1": 0.5253
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5,
+              "recall": 0.0312,
+              "f1": 0.0588
+            }
+          },
+          "confusion_matrix": [
+            [
+              31,
+              0,
+              1,
+              0
+            ],
+            [
+              23,
+              2,
+              7,
+              0
+            ],
+            [
+              10,
+              11,
+              26,
+              1
+            ],
+            [
+              5,
+              9,
+              17,
+              1
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.3535,
+            "brier_multiclass": 0.8882,
+            "mean_confidence": 0.7702,
+            "low_conf_rate_lt_0_50": 0.1111
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.3333,
+              "RAV_22": 0.3889,
+              "RAV_23": 0.5,
+              "RAV_24": 0.4444
+            },
+            "speaker_mean_accuracy": 0.4166,
+            "speaker_std_accuracy": 0.0621,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.3611,
+              0.4722
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.2733,
+              0.3503
+            ]
+          }
+        }
+      },
+      "m3_baseline_restricted_to_4c": {
+        "total_submitted": 144,
+        "accepted_samples": 144,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6667,
+          "uar": 0.6589,
+          "macro_f1": 0.6439,
+          "weighted_f1": 0.6569,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6944,
+              "RAV_22": 0.8611,
+              "RAV_23": 0.4444,
+              "RAV_24": 0.6667
+            },
+            "speaker_mean_accuracy": 0.6666,
+            "speaker_std_accuracy": 0.1483,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5069,
+              0.7778
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5134,
+              0.7478
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6667,
+          "uar": 0.6589,
+          "macro_precision": 0.6644,
+          "macro_recall": 0.6589,
+          "macro_f1": 0.6439,
+          "weighted_f1": 0.6569,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.6923,
+              "recall": 0.8438,
+              "f1": 0.7606
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.5227,
+              "recall": 0.7188,
+              "f1": 0.6053
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.7955,
+              "recall": 0.7292,
+              "f1": 0.7609
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.6471,
+              "recall": 0.3438,
+              "f1": 0.449
+            }
+          },
+          "confusion_matrix": [
+            [
+              27,
+              4,
+              0,
+              1
+            ],
+            [
+              6,
+              23,
+              1,
+              2
+            ],
+            [
+              0,
+              10,
+              35,
+              3
+            ],
+            [
+              6,
+              7,
+              8,
+              11
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0715,
+            "brier_multiclass": 0.4386,
+            "mean_confidence": 0.7245,
+            "low_conf_rate_lt_0_50": 0.0694
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6944,
+              "RAV_22": 0.8611,
+              "RAV_23": 0.4444,
+              "RAV_24": 0.6667
+            },
+            "speaker_mean_accuracy": 0.6666,
+            "speaker_std_accuracy": 0.1483,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5069,
+              0.7778
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5134,
+              0.7478
+            ]
+          }
+        }
+      }
+    },
+    "Exp_4_Wav2Vec2_Frozen_Probe_5C": {
+      "checkpoint": "carevora-ai-service/experimental_voice_pipeline/checkpoints/exp4_w2v_probe_5c_actors01_16.joblib",
+      "v2_dev_actors_17_20": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6648,
+          "uar": 0.6417,
+          "macro_f1": 0.6284,
+          "weighted_f1": 0.6424,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.5682,
+              "RAV_18": 0.6818,
+              "RAV_19": 0.7727,
+              "RAV_20": 0.6364
+            },
+            "speaker_mean_accuracy": 0.6648,
+            "speaker_std_accuracy": 0.0743,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5966,
+              0.7386
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5227,
+              0.7253
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6648,
+          "uar": 0.6417,
+          "macro_precision": 0.6504,
+          "macro_recall": 0.6417,
+          "macro_f1": 0.6284,
+          "weighted_f1": 0.6424,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.8846,
+              "recall": 0.7188,
+              "f1": 0.7931
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.6585,
+              "recall": 0.8438,
+              "f1": 0.7397
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.5152,
+              "recall": 0.5312,
+              "f1": 0.5231
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.6935,
+              "recall": 0.8958,
+              "f1": 0.7818
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5,
+              "recall": 0.2188,
+              "f1": 0.3043
+            }
+          },
+          "confusion_matrix": [
+            [
+              23,
+              1,
+              4,
+              3,
+              1
+            ],
+            [
+              1,
+              27,
+              2,
+              0,
+              2
+            ],
+            [
+              2,
+              8,
+              17,
+              3,
+              2
+            ],
+            [
+              0,
+              2,
+              1,
+              43,
+              2
+            ],
+            [
+              0,
+              3,
+              9,
+              13,
+              7
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.1144,
+            "brier_multiclass": 0.4765,
+            "mean_confidence": 0.5689,
+            "low_conf_rate_lt_0_50": 0.3125
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.5682,
+              "RAV_18": 0.6818,
+              "RAV_19": 0.7727,
+              "RAV_20": 0.6364
+            },
+            "speaker_mean_accuracy": 0.6648,
+            "speaker_std_accuracy": 0.0743,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5966,
+              0.7386
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5227,
+              0.7253
+            ]
+          }
+        }
+      },
+      "v2_quarantined_eval_actors_21_24": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.7102,
+          "uar": 0.7,
+          "macro_f1": 0.6989,
+          "weighted_f1": 0.7063,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.7727,
+              "RAV_22": 0.7273,
+              "RAV_23": 0.5909,
+              "RAV_24": 0.75
+            },
+            "speaker_mean_accuracy": 0.7102,
+            "speaker_std_accuracy": 0.0707,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6307,
+              0.7614
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.6144,
+              0.7596
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.7102,
+          "uar": 0.7,
+          "macro_precision": 0.7237,
+          "macro_recall": 0.7,
+          "macro_f1": 0.6989,
+          "weighted_f1": 0.7063,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.6977,
+              "recall": 0.9375,
+              "f1": 0.8
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.8095,
+              "recall": 0.5312,
+              "f1": 0.6415
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.5278,
+              "recall": 0.5938,
+              "f1": 0.5588
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.75,
+              "recall": 0.8125,
+              "f1": 0.78
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.8333,
+              "recall": 0.625,
+              "f1": 0.7143
+            }
+          },
+          "confusion_matrix": [
+            [
+              30,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              5,
+              17,
+              8,
+              0,
+              2
+            ],
+            [
+              7,
+              1,
+              19,
+              5,
+              0
+            ],
+            [
+              1,
+              1,
+              5,
+              39,
+              2
+            ],
+            [
+              0,
+              1,
+              3,
+              8,
+              20
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.1777,
+            "brier_multiclass": 0.4451,
+            "mean_confidence": 0.5391,
+            "low_conf_rate_lt_0_50": 0.4318
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.7727,
+              "RAV_22": 0.7273,
+              "RAV_23": 0.5909,
+              "RAV_24": 0.75
+            },
+            "speaker_mean_accuracy": 0.7102,
+            "speaker_std_accuracy": 0.0707,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6307,
+              0.7614
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.6144,
+              0.7596
+            ]
+          }
+        },
+        "latency_ms": {
+          "mean": 1.156,
+          "median": 1.122,
+          "p95": 1.388
+        }
+      },
+      "speaker_groupkfold_5fold_oof_actors_01_20": {
+        "total_submitted": 880,
+        "accepted_samples": 880,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6375,
+          "uar": 0.6196,
+          "macro_f1": 0.6102,
+          "weighted_f1": 0.6202,
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.5909,
+              "RAV_02": 0.7045,
+              "RAV_03": 0.5227,
+              "RAV_04": 0.6591,
+              "RAV_05": 0.7273,
+              "RAV_06": 0.7045,
+              "RAV_07": 0.7273,
+              "RAV_08": 0.6818,
+              "RAV_09": 0.5682,
+              "RAV_10": 0.3636,
+              "RAV_11": 0.6818,
+              "RAV_12": 0.6136,
+              "RAV_13": 0.4545,
+              "RAV_14": 0.6364,
+              "RAV_15": 0.8864,
+              "RAV_16": 0.5455,
+              "RAV_17": 0.5909,
+              "RAV_18": 0.7045,
+              "RAV_19": 0.7045,
+              "RAV_20": 0.6818
+            },
+            "speaker_mean_accuracy": 0.6375,
+            "speaker_std_accuracy": 0.1101,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5886,
+              0.6864
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.563,
+              0.6608
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6375,
+          "uar": 0.6196,
+          "macro_precision": 0.6215,
+          "macro_recall": 0.6196,
+          "macro_f1": 0.6102,
+          "weighted_f1": 0.6202,
+          "per_class": {
+            "ANG": {
+              "support": 160,
+              "precision": 0.7016,
+              "recall": 0.8375,
+              "f1": 0.7635
+            },
+            "FEA": {
+              "support": 160,
+              "precision": 0.6545,
+              "recall": 0.675,
+              "f1": 0.6646
+            },
+            "HAP": {
+              "support": 160,
+              "precision": 0.5906,
+              "recall": 0.4688,
+              "f1": 0.5226
+            },
+            "NEU": {
+              "support": 240,
+              "precision": 0.6447,
+              "recall": 0.8167,
+              "f1": 0.7206
+            },
+            "SAD": {
+              "support": 160,
+              "precision": 0.5161,
+              "recall": 0.3,
+              "f1": 0.3794
+            }
+          },
+          "confusion_matrix": [
+            [
+              134,
+              11,
+              4,
+              8,
+              3
+            ],
+            [
+              15,
+              108,
+              14,
+              10,
+              13
+            ],
+            [
+              21,
+              19,
+              75,
+              29,
+              16
+            ],
+            [
+              13,
+              3,
+              15,
+              196,
+              13
+            ],
+            [
+              8,
+              24,
+              19,
+              61,
+              48
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.0641,
+            "brier_multiclass": 0.4909,
+            "mean_confidence": 0.5839,
+            "low_conf_rate_lt_0_50": 0.2852
+          },
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.5909,
+              "RAV_02": 0.7045,
+              "RAV_03": 0.5227,
+              "RAV_04": 0.6591,
+              "RAV_05": 0.7273,
+              "RAV_06": 0.7045,
+              "RAV_07": 0.7273,
+              "RAV_08": 0.6818,
+              "RAV_09": 0.5682,
+              "RAV_10": 0.3636,
+              "RAV_11": 0.6818,
+              "RAV_12": 0.6136,
+              "RAV_13": 0.4545,
+              "RAV_14": 0.6364,
+              "RAV_15": 0.8864,
+              "RAV_16": 0.5455,
+              "RAV_17": 0.5909,
+              "RAV_18": 0.7045,
+              "RAV_19": 0.7045,
+              "RAV_20": 0.6818
+            },
+            "speaker_mean_accuracy": 0.6375,
+            "speaker_std_accuracy": 0.1101,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.5886,
+              0.6864
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.563,
+              0.6608
+            ]
+          }
+        }
+      },
+      "crema_d_unexposed_exploratory_n8": {
+        "samples": 8,
+        "accuracy": 0.25,
+        "macro_f1": 0.1467,
+        "note": "Underpowered sanity check on 2 unexposed CREMA-D speakers (n=8 5C clips) only."
+      }
+    },
+    "Exp_5_Wav2Vec2_Plus_Prosody_Fusion_5C": {
+      "checkpoint": "carevora-ai-service/experimental_voice_pipeline/checkpoints/exp5_w2v_prosody_fusion_5c_actors01_16.joblib",
+      "v2_dev_actors_17_20": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6761,
+          "uar": 0.6458,
+          "macro_f1": 0.627,
+          "weighted_f1": 0.6443,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.6136,
+              "RAV_18": 0.7045,
+              "RAV_19": 0.7273,
+              "RAV_20": 0.6591
+            },
+            "speaker_mean_accuracy": 0.6761,
+            "speaker_std_accuracy": 0.0437,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6364,
+              0.7159
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5576,
+              0.678
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6761,
+          "uar": 0.6458,
+          "macro_precision": 0.6633,
+          "macro_recall": 0.6458,
+          "macro_f1": 0.627,
+          "weighted_f1": 0.6443,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.871,
+              "recall": 0.8438,
+              "f1": 0.8571
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.5556,
+              "recall": 0.7812,
+              "f1": 0.6494
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.65,
+              "recall": 0.4062,
+              "f1": 0.5
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.7015,
+              "recall": 0.9792,
+              "f1": 0.8174
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.5385,
+              "recall": 0.2188,
+              "f1": 0.3111
+            }
+          },
+          "confusion_matrix": [
+            [
+              27,
+              0,
+              1,
+              4,
+              0
+            ],
+            [
+              2,
+              25,
+              1,
+              1,
+              3
+            ],
+            [
+              1,
+              12,
+              13,
+              3,
+              3
+            ],
+            [
+              0,
+              1,
+              0,
+              47,
+              0
+            ],
+            [
+              1,
+              7,
+              5,
+              12,
+              7
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.1603,
+            "brier_multiclass": 0.4741,
+            "mean_confidence": 0.5417,
+            "low_conf_rate_lt_0_50": 0.3636
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_17": 0.6136,
+              "RAV_18": 0.7045,
+              "RAV_19": 0.7273,
+              "RAV_20": 0.6591
+            },
+            "speaker_mean_accuracy": 0.6761,
+            "speaker_std_accuracy": 0.0437,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6364,
+              0.7159
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5576,
+              0.678
+            ]
+          }
+        }
+      },
+      "v2_quarantined_eval_actors_21_24": {
+        "total_submitted": 176,
+        "accepted_samples": 176,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.7159,
+          "uar": 0.7,
+          "macro_f1": 0.6991,
+          "weighted_f1": 0.709,
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6818,
+              "RAV_22": 0.7727,
+              "RAV_23": 0.5682,
+              "RAV_24": 0.8409
+            },
+            "speaker_mean_accuracy": 0.7159,
+            "speaker_std_accuracy": 0.1023,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6193,
+              0.8068
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.6013,
+              0.7971
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.7159,
+          "uar": 0.7,
+          "macro_precision": 0.722,
+          "macro_recall": 0.7,
+          "macro_f1": 0.6991,
+          "weighted_f1": 0.709,
+          "per_class": {
+            "ANG": {
+              "support": 32,
+              "precision": 0.75,
+              "recall": 0.9375,
+              "f1": 0.8333
+            },
+            "FEA": {
+              "support": 32,
+              "precision": 0.7308,
+              "recall": 0.5938,
+              "f1": 0.6552
+            },
+            "HAP": {
+              "support": 32,
+              "precision": 0.5294,
+              "recall": 0.5625,
+              "f1": 0.5455
+            },
+            "NEU": {
+              "support": 48,
+              "precision": 0.75,
+              "recall": 0.875,
+              "f1": 0.8077
+            },
+            "SAD": {
+              "support": 32,
+              "precision": 0.85,
+              "recall": 0.5312,
+              "f1": 0.6538
+            }
+          },
+          "confusion_matrix": [
+            [
+              30,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              19,
+              7,
+              0,
+              3
+            ],
+            [
+              6,
+              5,
+              18,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              42,
+              0
+            ],
+            [
+              1,
+              0,
+              3,
+              11,
+              17
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.1878,
+            "brier_multiclass": 0.4469,
+            "mean_confidence": 0.531,
+            "low_conf_rate_lt_0_50": 0.4375
+          },
+          "speaker_ci": {
+            "speaker_count": 4,
+            "per_speaker_accuracy": {
+              "RAV_21": 0.6818,
+              "RAV_22": 0.7727,
+              "RAV_23": 0.5682,
+              "RAV_24": 0.8409
+            },
+            "speaker_mean_accuracy": 0.7159,
+            "speaker_std_accuracy": 0.1023,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6193,
+              0.8068
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.6013,
+              0.7971
+            ]
+          }
+        },
+        "latency_ms": {
+          "mean": 15.425,
+          "median": 14.98,
+          "p95": 18.596
+        }
+      },
+      "speaker_groupkfold_5fold_oof_actors_01_20": {
+        "total_submitted": 880,
+        "accepted_samples": 880,
+        "rejected_samples": 0,
+        "rejection_rate": 0.0,
+        "all_submitted": {
+          "accuracy": 0.6648,
+          "uar": 0.6429,
+          "macro_f1": 0.6329,
+          "weighted_f1": 0.6436,
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.6591,
+              "RAV_02": 0.8182,
+              "RAV_03": 0.6364,
+              "RAV_04": 0.7727,
+              "RAV_05": 0.7045,
+              "RAV_06": 0.7045,
+              "RAV_07": 0.7045,
+              "RAV_08": 0.6591,
+              "RAV_09": 0.5227,
+              "RAV_10": 0.4318,
+              "RAV_11": 0.6818,
+              "RAV_12": 0.6818,
+              "RAV_13": 0.4773,
+              "RAV_14": 0.6591,
+              "RAV_15": 0.7955,
+              "RAV_16": 0.7273,
+              "RAV_17": 0.5909,
+              "RAV_18": 0.5909,
+              "RAV_19": 0.7955,
+              "RAV_20": 0.6818
+            },
+            "speaker_mean_accuracy": 0.6648,
+            "speaker_std_accuracy": 0.1001,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6227,
+              0.7068
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5938,
+              0.677
+            ]
+          }
+        },
+        "accepted_only": {
+          "accuracy": 0.6648,
+          "uar": 0.6429,
+          "macro_precision": 0.6573,
+          "macro_recall": 0.6429,
+          "macro_f1": 0.6329,
+          "weighted_f1": 0.6436,
+          "per_class": {
+            "ANG": {
+              "support": 160,
+              "precision": 0.7811,
+              "recall": 0.825,
+              "f1": 0.8024
+            },
+            "FEA": {
+              "support": 160,
+              "precision": 0.6575,
+              "recall": 0.7438,
+              "f1": 0.6979
+            },
+            "HAP": {
+              "support": 160,
+              "precision": 0.5878,
+              "recall": 0.4813,
+              "f1": 0.5292
+            },
+            "NEU": {
+              "support": 240,
+              "precision": 0.6523,
+              "recall": 0.8833,
+              "f1": 0.7504
+            },
+            "SAD": {
+              "support": 160,
+              "precision": 0.6081,
+              "recall": 0.2812,
+              "f1": 0.3846
+            }
+          },
+          "confusion_matrix": [
+            [
+              132,
+              11,
+              7,
+              8,
+              2
+            ],
+            [
+              8,
+              119,
+              16,
+              6,
+              11
+            ],
+            [
+              18,
+              31,
+              77,
+              25,
+              9
+            ],
+            [
+              5,
+              1,
+              15,
+              212,
+              7
+            ],
+            [
+              6,
+              19,
+              16,
+              74,
+              45
+            ]
+          ],
+          "calibration": {
+            "ece_10bin": 0.1273,
+            "brier_multiclass": 0.481,
+            "mean_confidence": 0.5374,
+            "low_conf_rate_lt_0_50": 0.4091
+          },
+          "speaker_ci": {
+            "speaker_count": 20,
+            "per_speaker_accuracy": {
+              "RAV_01": 0.6591,
+              "RAV_02": 0.8182,
+              "RAV_03": 0.6364,
+              "RAV_04": 0.7727,
+              "RAV_05": 0.7045,
+              "RAV_06": 0.7045,
+              "RAV_07": 0.7045,
+              "RAV_08": 0.6591,
+              "RAV_09": 0.5227,
+              "RAV_10": 0.4318,
+              "RAV_11": 0.6818,
+              "RAV_12": 0.6818,
+              "RAV_13": 0.4773,
+              "RAV_14": 0.6591,
+              "RAV_15": 0.7955,
+              "RAV_16": 0.7273,
+              "RAV_17": 0.5909,
+              "RAV_18": 0.5909,
+              "RAV_19": 0.7955,
+              "RAV_20": 0.6818
+            },
+            "speaker_mean_accuracy": 0.6648,
+            "speaker_std_accuracy": 0.1001,
+            "cluster_bootstrap_95ci_accuracy": [
+              0.6227,
+              0.7068
+            ],
+            "cluster_bootstrap_95ci_macro_f1": [
+              0.5938,
+              0.677
+            ]
+          }
+        }
+      },
+      "crema_d_unexposed_exploratory_n8": {
+        "samples": 8,
+        "accuracy": 0.375,
+        "macro_f1": 0.2667,
+        "note": "Underpowered sanity check on 2 unexposed CREMA-D speakers (n=8 5C clips) only."
+      }
+    }
+  }
+}

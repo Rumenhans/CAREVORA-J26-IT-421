@@ -43,8 +43,8 @@ public class AiServiceAutoLauncher {
 
     private static final Logger log = LoggerFactory.getLogger(AiServiceAutoLauncher.class);
     private static final int DEFAULT_PORT = 8000;
-    private static final long PROBE_TIMEOUT_SECONDS = 15L;
-    private static final int STARTUP_WAIT_SECONDS = 30;
+    private static final long PROBE_TIMEOUT_SECONDS = 45L;
+    private static final int STARTUP_WAIT_SECONDS = 60;
 
     private final String aiServiceBaseUrl;
     private final String configuredWorkingDir;
@@ -189,7 +189,9 @@ public class AiServiceAutoLauncher {
                     if (line.contains("Application startup complete")
                             || line.contains("Uvicorn running")
                             || line.contains("ERROR")
-                            || line.contains("Traceback")) {
+                            || line.contains("Traceback")
+                            || line.contains("Exception")
+                            || line.contains("Error")) {
                         log.info("[AI-Service] {}", line);
                     } else {
                         log.debug("[AI-Service] {}", line);

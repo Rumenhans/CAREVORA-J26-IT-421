@@ -1,0 +1,258 @@
+{
+  "workstream_a_m3": {
+    "onnx_status": {
+      "onnx_installed": false,
+      "onnxruntime_installed": false,
+      "onnxscript_installed": false,
+      "onnx_export_attempted": "blocked_missing_dependency",
+      "onnx_export_error": "OnnxExporterError: Module onnx is not installed!"
+    },
+    "hidden_state_parity": {
+      "fp32_vs_eager_int8_max_diff": 3.32823,
+      "fp32_vs_eager_int8_mean_diff": 0.0622,
+      "eager_int8_vs_preserialized_max_diff": 0.0,
+      "eager_int8_vs_preserialized_mean_diff": 0.0
+    },
+    "probability_and_prediction_parity_actors21_24": {
+      "fp32_6l_vs_eager_int8_6l": {
+        "max_abs_logprob_diff": 1.303055,
+        "mean_abs_logprob_diff": 0.131263,
+        "max_abs_prob_diff": 0.275041,
+        "mean_abs_prob_diff": 0.020042,
+        "mean_kl_divergence": 0.016019,
+        "prediction_agreement_pct": 93.18
+      },
+      "eager_int8_6l_vs_preserialized_int8_6l": {
+        "max_abs_logprob_diff": 0.0,
+        "mean_abs_logprob_diff": 0.0,
+        "max_abs_prob_diff": 0.0,
+        "mean_abs_prob_diff": 0.0,
+        "mean_kl_divergence": 0.0,
+        "prediction_agreement_pct": 100.0
+      }
+    },
+    "predictive_metrics_actors21_24_fixed_eval": {
+      "M3_PyTorch_FP32_6L": {
+        "accuracy": 0.8068,
+        "macro_f1": 0.8078,
+        "uar": 0.8104,
+        "ece_10bin": 0.1214,
+        "brier": 0.2874,
+        "nll_logloss": 0.5269
+      },
+      "M3_PyTorch_Eager_INT8_6L": {
+        "accuracy": 0.8125,
+        "macro_f1": 0.8136,
+        "uar": 0.8146,
+        "ece_10bin": 0.0954,
+        "brier": 0.2742,
+        "nll_logloss": 0.5075
+      },
+      "M3_PreSerialized_INT8_6L": {
+        "accuracy": 0.8125,
+        "macro_f1": 0.8136,
+        "uar": 0.8146,
+        "ece_10bin": 0.0954,
+        "brier": 0.2742,
+        "nll_logloss": 0.5075
+      }
+    },
+    "dynamic_length_and_padding": {
+      "1.2s": {
+        "input_samples": 19200,
+        "output_frames": 59,
+        "finite": true
+      },
+      "2.5s": {
+        "input_samples": 40000,
+        "output_frames": 124,
+        "finite": true
+      },
+      "4.0s": {
+        "input_samples": 64000,
+        "output_frames": 199,
+        "finite": true
+      },
+      "padding_max_abs_diff_with_attention_mask": 2.51809
+    }
+  },
+  "workstream_b_m1": {
+    "schema_verification": {
+      "top_level_classes": [
+        "ANG",
+        "FEA",
+        "HAP",
+        "NEU",
+        "SAD"
+      ],
+      "dis_absent": true,
+      "sub_estimator_classes": {
+        "svm_198": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "lr_198": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "hgb_prosody": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    },
+    "feature_equivalence_1056_clips": {
+      "median_extractor_ms": 14.73,
+      "min_feature_pearson_r": 0.877666,
+      "mean_feature_pearson_r": 0.998712,
+      "dims_with_r_ge_0_999": 192
+    },
+    "groupkfold_24_metrics": {
+      "accuracy": 0.6487,
+      "macro_f1": 0.6406,
+      "uar": 0.6438,
+      "ece_10bin": 0.0406,
+      "brier": 0.4793,
+      "nll_logloss": 0.9031
+    }
+  },
+  "workstream_c_cremad": {
+    "full_cremad_status": "BLOCKED_MISSING_FULL_DATASET",
+    "expected_full_cremad": {
+      "clips": 7442,
+      "actors": 91,
+      "license": "ODbL v1.0"
+    },
+    "local_cache_audit": {
+      "total_clips_found": 10,
+      "clips_5c": 8,
+      "unique_speakers": [
+        "CREMA_1077",
+        "CREMA_1078"
+      ],
+      "emotion_counts": {
+        "DIS": 2,
+        "FEA": 2,
+        "HAP": 2,
+        "NEU": 2,
+        "SAD": 1,
+        "ANG": 1
+      },
+      "sample_rates_hz": [
+        16000
+      ],
+      "duration_sec_min_mean_max": [
+        1.869,
+        2.446,
+        2.97
+      ],
+      "corrupt_files": 0,
+      "duplicate_files": 0
+    },
+    "exploratory_n8_only_disclaimer": "Strictly underpowered (n=8, 2 actors). NOT valid full CREMA-D validation.",
+    "exploratory_n8_results": {
+      "M1_Fast_5C": {
+        "acc": 0.625
+      },
+      "M3_INT8_6L": {
+        "acc": 0.5
+      }
+    }
+  },
+  "resource_benchmarks": {
+    "M1_V3_3_Baseline": {
+      "model": "M1_V3_3_Baseline",
+      "cold_init_ms": 52.02,
+      "warmup_ms": [
+        51.8,
+        50.82,
+        47.0
+      ],
+      "median_ms": 61.34,
+      "p95_ms": 76.97,
+      "mean_ms": 62.97,
+      "rss_start_mb": 184.22,
+      "rss_after_load_mb": 187.31,
+      "steady_state_rss_mb": 192.49,
+      "peak_rss_mb": 205.04,
+      "serialized_disk_mb": 1.98
+    },
+    "M1_V3_4_FusedFast": {
+      "model": "M1_V3_4_FusedFast",
+      "cold_init_ms": 74.61,
+      "warmup_ms": [
+        37.68,
+        40.25,
+        36.95
+      ],
+      "median_ms": 39.31,
+      "p95_ms": 43.63,
+      "mean_ms": 39.77,
+      "rss_start_mb": 183.45,
+      "rss_after_load_mb": 186.55,
+      "steady_state_rss_mb": 188.68,
+      "peak_rss_mb": 206.21,
+      "serialized_disk_mb": 1.98
+    },
+    "M3_PyTorch_FP32_6L": {
+      "model": "M3_PyTorch_FP32_6L",
+      "cold_init_ms": 386.17,
+      "warmup_ms": [
+        406.49,
+        410.36,
+        371.51
+      ],
+      "median_ms": 421.63,
+      "p95_ms": 519.63,
+      "mean_ms": 433.52,
+      "rss_start_mb": 183.84,
+      "rss_after_load_mb": 500.88,
+      "steady_state_rss_mb": 790.29,
+      "peak_rss_mb": 880.73,
+      "serialized_disk_mb": 364.33
+    },
+    "M3_PyTorch_Eager_INT8_6L": {
+      "model": "M3_PyTorch_Eager_INT8_6L",
+      "cold_init_ms": 1103.44,
+      "warmup_ms": [
+        371.22,
+        351.38,
+        312.43
+      ],
+      "median_ms": 342.25,
+      "p95_ms": 382.0,
+      "mean_ms": 342.19,
+      "rss_start_mb": 183.98,
+      "rss_after_load_mb": 923.76,
+      "steady_state_rss_mb": 1064.15,
+      "peak_rss_mb": 1142.39,
+      "serialized_disk_mb": 364.33
+    },
+    "M3_PreSerialized_INT8_6L": {
+      "model": "M3_PreSerialized_INT8_6L",
+      "cold_init_ms": 1873.54,
+      "warmup_ms": [
+        358.63,
+        350.71,
+        339.04
+      ],
+      "median_ms": 328.84,
+      "p95_ms": 370.34,
+      "mean_ms": 333.97,
+      "rss_start_mb": 183.76,
+      "rss_after_load_mb": 684.08,
+      "steady_state_rss_mb": 829.17,
+      "peak_rss_mb": 943.37,
+      "serialized_disk_mb": 78.72
+    }
+  }
+}

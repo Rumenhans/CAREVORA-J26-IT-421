@@ -322,8 +322,45 @@ void main() {
       );
 
       expect(result.isReliable, isFalse);
+      expect(result.isFromBackend, isFalse);
+      expect(result.isServiceOffline, isTrue);
+      expect(result.status, 'service_offline');
       expect(result.acousticProfile, 'INSUFFICIENT');
       expect(result.statusNote, contains('Could not verify the enrolled elder voice'));
+    });
+
+    test('online AI server returning HTTP 200 insufficient_audio is marked isFromBackend and not offline', () async {
+      final mockClient = MockClient((_) async {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'analysis': {
+              'acoustic_profile': 'INSUFFICIENT',
+              'profile_label': 'Insufficient Audio',
+              'vocal_wellness_score': 0.0,
+              'confidence': 0.0,
+              'is_reliable': false,
+              'status': 'insufficient_audio',
+              'probabilities': {'INSUFFICIENT': 1.0},
+              'contributing_insight': 'Listening for clear speech.',
+            },
+          }),
+          200,
+        );
+      });
+      final service = VocalEmotionAiService(client: mockClient, baseUrl: 'http://localhost:8000');
+      final wavBytes = VoiceAcousticAnalyzer.encodePcm16ToWavBytes(List<int>.filled(1600, 120));
+
+      final result = await service.evaluateRecordedAudio(
+        wavBytes: wavBytes,
+        speakerProfile: {'embedding': List<double>.filled(14, 0.25)},
+      );
+
+      expect(result.isFromBackend, isTrue);
+      expect(result.isServiceOffline, isFalse);
+      expect(result.isModelInference, isFalse);
+      expect(result.isReliable, isFalse);
+      expect(result.status, 'insufficient_audio');
     });
 
     test('enrollVoiceBaseline & speaker_profile isolate background voices', () async {
@@ -431,6 +468,54 @@ void main() {
       // Weighted average: (30*0.9 + 32*0.85 + 42*0.8 + 86*0.75) / (0.9+0.85+0.8+0.75) = 46.1
       expect(summary.vocalWellnessScore, closeTo(46.1, 0.2));
       expect(summary.statusNote, contains('Session average (4 spoken segments)'));
+    });
+
+    test('Trusted Spring Boot proxy routes audio + enrollment with Bearer token and blocks 403 fallback', () async {
+      final capturedPaths = <String>[];
+      final capturedAuth = <String?>[];
+      final mockClient = MockClient((req) async {
+        capturedPaths.add(req.url.path);
+        capturedAuth.add(req.headers['Authorization']);
+        if (req.url.path.contains('/api/ai/enroll-voice')) {
+          return http.Response(
+            jsonEncode({
+              'enrolled': true,
+              'status': 'enrolled',
+              'speaker_profile': {'embedding': [0.1, 0.2]},
+              'message': 'Enrolled via trusted proxy',
+            }),
+            200,
+          );
+        }
+        return http.Response(jsonEncode({'detail': 'VOCAL consent revoked'}), 403);
+      });
+
+      final proxySvc = VocalEmotionAiService(
+        client: mockClient,
+        baseUrl: 'http://127.0.0.1:8000',
+        forceUseTrustedProxy: true,
+      );
+      final wavBytes = VoiceAcousticAnalyzer.encodePcm16ToWavBytes(List<int>.filled(1600, 1200));
+
+      final enrollRes = await proxySvc.enrollVoiceBaseline(
+        wavBytes,
+        residentId: 7,
+        authToken: 'jwt-caregiver-token',
+      );
+      expect(enrollRes.enrolled, isTrue);
+      expect(capturedPaths.last, '/api/ai/enroll-voice');
+      expect(capturedAuth.last, 'Bearer jwt-caregiver-token');
+
+      final analyzeRes = await proxySvc.evaluateRecordedAudio(
+        wavBytes: wavBytes,
+        acousticFeatures: {'usable_audio': true, 'voiced_duration_sec': 2.0, 'rms_mean': 0.08, 'harmonicity_mean': 0.8},
+        residentId: 7,
+        authToken: 'jwt-caregiver-token',
+      );
+      expect(capturedPaths.last, '/api/ai/analyze-audio');
+      expect(analyzeRes.isReliable, isFalse);
+      expect(analyzeRes.status, 'consent_denied');
+      expect(analyzeRes.acousticProfile, 'INSUFFICIENT');
     });
   });
 }

@@ -1,0 +1,118 @@
+{
+  "protocol_name": "CAREVORA Phase V2 Speaker-Disjoint & Provenance-Separated Evaluation Protocol",
+  "epistemic_disclosure": "All 24 speakers in on-disk RAVDESS were exposed in Phase V1 (Actors 01-20 in training CV; Actors 21-24 in historical V1 test inspection). Consequently, NO zero-exposure internal locked multi-speaker human test set exists locally. Actors 01-16 (train) / 17-20 (dev) / 21-24 (quarantined V2 comparison) isolate NEW V2 tuning from Actors 21-24, while future external validation MUST use untouched human speakers (full CREMA-D + IRB elderly Sinhala/English).",
+  "quarantined_and_excluded_corpora": {
+    "data_vocal_30pca": {
+      "samples": 36000,
+      "status": "EXCLUDED_SYNTHETIC_GAUSSIAN_PCA",
+      "reason": "Generated Gaussian PCA vectors around centroids; 0 real audio waveforms."
+    },
+    "data_sinhala_emotional_jithara": {
+      "samples": 499,
+      "speakers": 1,
+      "status": "EXCLUDED_FROM_CROSS_SPEAKER_EVAL_SINGLE_SPEAKER_LEAKAGE",
+      "reason": "100% same-speaker (SIN_01) across random 80/20 clip split; V1 100.0% score is invalid."
+    },
+    "data_sinhala_multispeaker_tts": {
+      "samples": 540,
+      "underlying_tts_voices": [
+        "si-LK-SameeraNeural",
+        "si-LK-ThiliniNeural"
+      ],
+      "status": "SEPARATED_SYNTHETIC_EDGE_TTS_ONLY",
+      "reason": "100% Edge Neural TTS with fixed emotion SSML prosody + DSP gain/AM tremor; 2 TTS voices shared across splits."
+    }
+  },
+  "v2_ravdess_real_human_splits": {
+    "v2_train": {
+      "clips_5c": 704,
+      "clips_6c": 832,
+      "speaker_count": 16,
+      "male_speakers": 8,
+      "female_speakers": 8,
+      "speaker_ids": [
+        "RAV_01",
+        "RAV_02",
+        "RAV_03",
+        "RAV_04",
+        "RAV_05",
+        "RAV_06",
+        "RAV_07",
+        "RAV_08",
+        "RAV_09",
+        "RAV_10",
+        "RAV_11",
+        "RAV_12",
+        "RAV_13",
+        "RAV_14",
+        "RAV_15",
+        "RAV_16"
+      ],
+      "class_counts_5c": {
+        "ANG": 128,
+        "FEA": 128,
+        "HAP": 128,
+        "NEU": 192,
+        "SAD": 128
+      },
+      "v1_exposure_status": "V1_MODEL_2_AND_3_TRAIN_CV"
+    },
+    "v2_dev": {
+      "clips_5c": 176,
+      "clips_6c": 208,
+      "speaker_count": 4,
+      "male_speakers": 2,
+      "female_speakers": 2,
+      "speaker_ids": [
+        "RAV_17",
+        "RAV_18",
+        "RAV_19",
+        "RAV_20"
+      ],
+      "class_counts_5c": {
+        "ANG": 32,
+        "FEA": 32,
+        "HAP": 32,
+        "NEU": 48,
+        "SAD": 32
+      },
+      "v1_exposure_status": "V1_MODEL_2_AND_3_TRAIN_CV"
+    },
+    "v2_quarantined_eval": {
+      "clips_5c": 176,
+      "clips_6c": 208,
+      "speaker_count": 4,
+      "male_speakers": 2,
+      "female_speakers": 2,
+      "speaker_ids": [
+        "RAV_21",
+        "RAV_22",
+        "RAV_23",
+        "RAV_24"
+      ],
+      "class_counts_5c": {
+        "ANG": 32,
+        "FEA": 32,
+        "HAP": 32,
+        "NEU": 48,
+        "SAD": 32
+      },
+      "v1_exposure_status": "DEVELOPMENT_EXPOSED_IN_V1_SELECTION"
+    }
+  },
+  "external_cached_exploratory_sample": {
+    "corpus": "crema_d_cached_sample",
+    "clips_total": 10,
+    "clips_5c": 8,
+    "unique_speakers": [
+      "CREMA_1077",
+      "CREMA_1078"
+    ],
+    "v1_exposure_status": "UNEXPOSED_EXTERNAL_REAL_HUMAN",
+    "statistical_power_note": "Strictly underpowered exploratory check (n=2 speakers, 10 clips); NOT statistically generalizable."
+  },
+  "future_external_locked_test_requirements": {
+    "english_public_target": "CREMA-D full 91 speakers (7,442 clips), held-out speaker stratum including older-adult actors >=55 yrs",
+    "sinhala_elderly_target": "Consented multi-speaker Sinhala elderly & adult recordings (>=25 independent speakers, blinded double annotation)"
+  }
+}

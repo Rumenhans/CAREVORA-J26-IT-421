@@ -1,0 +1,240 @@
+{
+  "phase": "CAREVORA Phase V3.5",
+  "python_executable": "C:\\Users\\HP\\Downloads\\CAREVORA-J26-IT-421-main (1)\\CAREVORA-J26-IT-421-main\\carevora-ai-service\\experimental_phase_v3_5\\.venv\\Scripts\\python.exe",
+  "python_version": "3.13.14",
+  "machine": "AMD64",
+  "cpu_count": 12,
+  "dependencies": {
+    "onnx": "1.23.2",
+    "onnxscript": "0.7.2",
+    "onnx_ir": "1.2.0",
+    "onnxruntime": "1.32.0",
+    "transformers": "5.17.0",
+    "torch": "2.14.0+cpu",
+    "librosa": "1.0.0",
+    "sklearn": "1.6.1",
+    "scipy": "1.18.1",
+    "numpy": "2.5.0",
+    "psutil": "7.2.2",
+    "matplotlib": "3.11.0"
+  },
+  "onnx_export": {
+    "status": "VERIFIED",
+    "export_method": "torch.onnx.export(opset=14, dynamo=False)",
+    "quantization_method": "onnxruntime.quantization.quantize_dynamic(weight_type=QuantType.QInt8, op_types_to_quantize=['MatMul','Gemm'])",
+    "export_time_ms": 2507.06,
+    "quantize_time_ms": 3576.03,
+    "providers_used": [
+      "CPUExecutionProvider"
+    ],
+    "dynamic_length_checks": [
+      {
+        "duration_s": 1.2,
+        "frames": 59,
+        "ort_fp32_vs_pt_fp32_max_diff": 3e-06,
+        "ort_int8_vs_pt_fp32_max_diff": 0.079258,
+        "all_finite": true
+      },
+      {
+        "duration_s": 2.5,
+        "frames": 124,
+        "ort_fp32_vs_pt_fp32_max_diff": 4e-06,
+        "ort_int8_vs_pt_fp32_max_diff": 0.099966,
+        "all_finite": true
+      },
+      {
+        "duration_s": 4.0,
+        "frames": 199,
+        "ort_fp32_vs_pt_fp32_max_diff": 3e-06,
+        "ort_int8_vs_pt_fp32_max_diff": 0.128992,
+        "all_finite": true
+      }
+    ],
+    "sizes_mb": {
+      "m3_w2v_6l_fp32_onnx": 197.9,
+      "m3_w2v_6l_int8_onnx": 75.37,
+      "m3_preserialized_pt_int8": 75.22,
+      "m3_head_joblib": 3.5,
+      "total_preser_pt_int8_plus_head": 78.72,
+      "total_onnx_int8_plus_head": 78.87
+    }
+  },
+  "actors_21_24_frozen_head_eval": {
+    "M3_PyTorch_FP32_6L": {
+      "accuracy": 0.8068,
+      "macro_f1": 0.8078,
+      "uar": 0.8104,
+      "ece_10bin": 0.1214,
+      "brier": 0.2874,
+      "nll": 0.5269,
+      "mean_confidence": 0.7184
+    },
+    "M3_PyTorch_PreSerialized_INT8_6L": {
+      "accuracy": 0.8182,
+      "macro_f1": 0.8191,
+      "uar": 0.8208,
+      "ece_10bin": 0.1007,
+      "brier": 0.2719,
+      "nll": 0.5046,
+      "mean_confidence": 0.7174
+    },
+    "M3_ONNX_FP32_6L": {
+      "accuracy": 0.8068,
+      "macro_f1": 0.8078,
+      "uar": 0.8104,
+      "ece_10bin": 0.1214,
+      "brier": 0.2874,
+      "nll": 0.5269,
+      "mean_confidence": 0.7184
+    },
+    "M3_ONNX_INT8_6L": {
+      "accuracy": 0.8125,
+      "macro_f1": 0.8157,
+      "uar": 0.8208,
+      "ece_10bin": 0.0995,
+      "brier": 0.2705,
+      "nll": 0.5007,
+      "mean_confidence": 0.7211
+    }
+  },
+  "parity_comparisons_actors_21_24": [
+    {
+      "pair": "PyTorch_FP32_vs_ONNX_FP32",
+      "embedding_max_abs_diff": 1e-05,
+      "embedding_mean_abs_diff": 0.0,
+      "max_abs_logprob_diff": 6.4e-05,
+      "mean_abs_logprob_diff": 4e-06,
+      "max_abs_prob_diff": 8e-06,
+      "mean_abs_prob_diff": 1e-06,
+      "mean_kl_divergence": 0.0,
+      "prediction_agreement_pct": 100.0,
+      "samples": 176
+    },
+    {
+      "pair": "PyTorch_INT8_vs_ONNX_INT8",
+      "embedding_max_abs_diff": 0.101117,
+      "embedding_mean_abs_diff": 0.009191,
+      "max_abs_logprob_diff": 1.732447,
+      "mean_abs_logprob_diff": 0.119087,
+      "max_abs_prob_diff": 0.228802,
+      "mean_abs_prob_diff": 0.017571,
+      "mean_kl_divergence": 0.012661,
+      "prediction_agreement_pct": 92.61,
+      "samples": 176
+    },
+    {
+      "pair": "PyTorch_FP32_vs_ONNX_INT8",
+      "embedding_max_abs_diff": 0.092366,
+      "embedding_mean_abs_diff": 0.006886,
+      "max_abs_logprob_diff": 1.067412,
+      "mean_abs_logprob_diff": 0.092095,
+      "max_abs_prob_diff": 0.26105,
+      "mean_abs_prob_diff": 0.014775,
+      "mean_kl_divergence": 0.009167,
+      "prediction_agreement_pct": 94.89,
+      "samples": 176
+    },
+    {
+      "pair": "ONNX_FP32_vs_ONNX_INT8",
+      "embedding_max_abs_diff": 0.092366,
+      "embedding_mean_abs_diff": 0.006886,
+      "max_abs_logprob_diff": 1.067415,
+      "mean_abs_logprob_diff": 0.092094,
+      "max_abs_prob_diff": 0.261048,
+      "mean_abs_prob_diff": 0.014775,
+      "mean_kl_divergence": 0.009167,
+      "prediction_agreement_pct": 94.89,
+      "samples": 176
+    }
+  ],
+  "resource_benchmarks_25clips": {
+    "M1_V3_4_FusedFast": {
+      "model": "M1_V3_4_FusedFast",
+      "cold_init_ms": 54.8,
+      "median_e2e_ms": 38.18,
+      "mean_e2e_ms": 38.41,
+      "p95_e2e_ms": 43.27,
+      "rss_before_mb": 184.55,
+      "rss_after_load_mb": 187.66,
+      "rss_steady_mb": 187.69,
+      "peak_rss_mb": 207.39,
+      "artifact_disk_mb": 1.98
+    },
+    "M3_PyTorch_FP32_6L": {
+      "model": "M3_PyTorch_FP32_6L",
+      "cold_init_ms": 405.48,
+      "median_e2e_ms": 400.98,
+      "mean_e2e_ms": 413.13,
+      "p95_e2e_ms": 469.63,
+      "rss_before_mb": 184.48,
+      "rss_after_load_mb": 482.98,
+      "rss_steady_mb": 796.3,
+      "peak_rss_mb": 886.42,
+      "artifact_disk_mb": 364.33
+    },
+    "M3_PyTorch_Eager_INT8_6L": {
+      "model": "M3_PyTorch_Eager_INT8_6L",
+      "cold_init_ms": 1015.58,
+      "median_e2e_ms": 364.25,
+      "mean_e2e_ms": 368.69,
+      "p95_e2e_ms": 432.96,
+      "rss_before_mb": 183.89,
+      "rss_after_load_mb": 923.79,
+      "rss_steady_mb": 1064.29,
+      "peak_rss_mb": 1144.07,
+      "artifact_disk_mb": 364.33
+    },
+    "M3_PyTorch_PreSerialized_INT8_6L": {
+      "model": "M3_PyTorch_PreSerialized_INT8_6L",
+      "cold_init_ms": 1757.53,
+      "median_e2e_ms": 354.36,
+      "mean_e2e_ms": 358.56,
+      "p95_e2e_ms": 421.67,
+      "rss_before_mb": 184.38,
+      "rss_after_load_mb": 853.73,
+      "rss_steady_mb": 976.04,
+      "peak_rss_mb": 1067.22,
+      "artifact_disk_mb": 78.72
+    },
+    "M3_ONNX_FP32_6L": {
+      "model": "M3_ONNX_FP32_6L",
+      "cold_init_ms": 595.01,
+      "median_e2e_ms": 371.76,
+      "mean_e2e_ms": 363.03,
+      "p95_e2e_ms": 400.5,
+      "rss_before_mb": 184.55,
+      "rss_after_load_mb": 667.48,
+      "rss_steady_mb": 796.76,
+      "peak_rss_mb": 806.46,
+      "artifact_disk_mb": 201.4,
+      "backbone_disk_mb": 197.9,
+      "head_disk_mb": 3.5
+    },
+    "M3_ONNX_INT8_6L": {
+      "model": "M3_ONNX_INT8_6L",
+      "cold_init_ms": 888.15,
+      "median_e2e_ms": 300.5,
+      "mean_e2e_ms": 297.18,
+      "p95_e2e_ms": 327.73,
+      "rss_before_mb": 184.64,
+      "rss_after_load_mb": 548.64,
+      "rss_steady_mb": 676.32,
+      "peak_rss_mb": 686.76,
+      "artifact_disk_mb": 78.87,
+      "backbone_disk_mb": 75.37,
+      "head_disk_mb": 3.5
+    },
+    "M4_PyTorch_INT8_8L": {
+      "model": "M4_PyTorch_INT8_8L",
+      "cold_init_ms": 1282.62,
+      "median_e2e_ms": 506.05,
+      "mean_e2e_ms": 505.7,
+      "p95_e2e_ms": 613.08,
+      "rss_before_mb": 184.09,
+      "rss_after_load_mb": 1093.87,
+      "rss_steady_mb": 1217.86,
+      "peak_rss_mb": 1293.16,
+      "artifact_disk_mb": 364.33
+    }
+  }
+}

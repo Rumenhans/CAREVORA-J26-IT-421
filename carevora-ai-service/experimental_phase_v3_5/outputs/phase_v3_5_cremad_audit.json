@@ -1,0 +1,102 @@
+{
+  "task": "Workstream D \u2014 Full CREMA-D Dataset Provisioning",
+  "status": "BLOCKED",
+  "license_verification": {
+    "upstream_repo": "https://github.com/CheyneyComputerScience/CREMA-D",
+    "license_file_text": "This Crowd-sourced Emotional Mutimodal Actors Dataset (CREMA-D) is made available \nunder the Open Database License: http://opendatacommons.org/licenses/odbl/1.0/. \nAny rights in individual contents of the database are licensed under the Database \nContents License: http://opendatacommons.org/licenses/dbcl/1.0/",
+    "primary_license": "Open Database License (ODbL v1.0) / Database Contents License (DbCL v1.0)",
+    "hf_mirror_repo": "razahtet/crema-d-audio (tagged cc-by-4.0)",
+    "gated_or_auth_required": false
+  },
+  "official_manifest_verified": {
+    "total_clips": 7442,
+    "unique_speakers": 91,
+    "speaker_demographics_rows": 91,
+    "sex_distribution": {
+      "Male": 48,
+      "Female": 43
+    },
+    "age_min": 20,
+    "age_max": 74,
+    "age_mean": 36.43,
+    "speakers_age_ge_55": 12,
+    "speakers_age_ge_60": 6,
+    "emotion_distribution_6c": {
+      "ANG": 1271,
+      "DIS": 1271,
+      "FEA": 1271,
+      "HAP": 1271,
+      "NEU": 1087,
+      "SAD": 1271
+    },
+    "clips_in_5c_subset": 6171,
+    "clips_dis_excluded_from_5c": 1271,
+    "intensity_distribution": {
+      "HI": 455,
+      "LO": 455,
+      "MD": 455,
+      "XX": 6077
+    }
+  },
+  "local_cache_audit": {
+    "snapshot_path": "C:\\Users\\HP\\.cache\\huggingface\\hub\\datasets--razahtet--crema-d-audio\\snapshots\\164b280800009f80c91ead0cbd2570a6a0f5ab12\\AudioWAV",
+    "clips_present": 10,
+    "clips_missing": 7432,
+    "unique_speakers_present": [
+      "CREMA_1077",
+      "CREMA_1078"
+    ],
+    "speakers_missing": 89,
+    "local_speaker_demographics": [
+      {
+        "actor_id": "1077",
+        "age": 20,
+        "sex": "Male",
+        "race": "Caucasian",
+        "ethnicity": "Not Hispanic"
+      },
+      {
+        "actor_id": "1078",
+        "age": 21,
+        "sex": "Female",
+        "race": "Caucasian",
+        "ethnicity": "Not Hispanic"
+      }
+    ],
+    "emotion_distribution": {
+      "ANG": 1,
+      "DIS": 2,
+      "FEA": 2,
+      "HAP": 2,
+      "NEU": 2,
+      "SAD": 1
+    },
+    "sample_rates_hz": [
+      16000
+    ],
+    "min_duration_s": 1.869,
+    "max_duration_s": 2.97,
+    "corrupt_files": 0,
+    "sha256_duplicates": 0,
+    "substitution_prohibited": true
+  },
+  "blocker_evidence": {
+    "hf_parquet_shards": [
+      {
+        "filename": "0000.parquet",
+        "bytes": 504789802
+      },
+      {
+        "filename": "0001.parquet",
+        "bytes": 101368249
+      }
+    ],
+    "total_parquet_bytes": 606158051,
+    "total_parquet_mib": 578.08,
+    "measured_hf_parquet_bps": 14552,
+    "measured_github_lfs_bps": 21917,
+    "measured_pypi_peak_bps": 170000,
+    "estimated_download_hours": "1.0 to 11.6 hours at measured WAN link speed (too slow/unstable for reliable single-session automated transfer of 606 MB / 7,442 LFS WAV objects)",
+    "resolution_required": "Pre-stage CREMA-D AudioWAV (7,442 WAVs) or HF parquet shards offline/locally into experimental_phase_v3_5/data/crema_d/ using dedicated bulk transfer, then run speaker-disjoint evaluation."
+  }
+}

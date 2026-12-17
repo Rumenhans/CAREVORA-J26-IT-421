@@ -1,0 +1,59 @@
+{
+  "experiment_id": "carevora_phase_v3_2_eval_cal_v1",
+  "seed": 42,
+  "cpu_only": true,
+  "hf_offline": true,
+  "production_safety": {
+    "required_default_voice_pipeline": "legacy",
+    "required_pilot_enabled": false,
+    "modify_production_weights": false,
+    "auto_integrate_experimental": false
+  },
+  "datasets": {
+    "ravdess_root": "carevora-ai-service/data/ravdess/audio_speech",
+    "crema_d_cached_sample_dir": "datasets--razahtet--crema-d-audio/snapshots/164b280800009f80c91ead0cbd2570a6a0f5ab12/AudioWAV",
+    "sinhala_single_speaker_dir": "carevora-ai-service/data/sinhala_emotional",
+    "sinhala_edge_tts_dir": "carevora-ai-service/data/sinhala_multispeaker",
+    "vocal_30pca_dir": "carevora-ai-service/data/vocal"
+  },
+  "class_mappings": {
+    "target_5c": ["ANG", "FEA", "HAP", "NEU", "SAD"],
+    "ravdess_6c": ["ANG", "DIS", "FEA", "HAP", "NEU", "SAD"],
+    "ravdess_code_map": {
+      "01": "NEU",
+      "02": "NEU",
+      "03": "HAP",
+      "04": "SAD",
+      "05": "ANG",
+      "06": "FEA",
+      "07": "DIS"
+    },
+    "excluded_codes": {
+      "08": "surprised"
+    }
+  },
+  "protocols": {
+    "group_kfold_24spk": {
+      "n_splits": 6,
+      "speakers_per_fold": 4,
+      "total_clips_5c": 1056,
+      "nested_val_folds_for_calibration": 4
+    },
+    "fixed_v2_disjoint_split": {
+      "train_actors": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"],
+      "val_calibration_actors": ["17", "18", "19", "20"],
+      "eval_actors_v1_exposed": ["21", "22", "23", "24"]
+    }
+  },
+  "calibration": {
+    "methods": ["uncalibrated", "temperature_scaling", "sigmoid_platt_ovr", "isotonic_ovr"],
+    "n_ece_bins": 10,
+    "confidence_thresholds": [0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+  },
+  "cpu_latency_benchmark": {
+    "warmup_runs": 3,
+    "timed_runs": 25,
+    "torch_num_threads": 4
+  }
+}
+
