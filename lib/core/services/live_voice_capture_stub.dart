@@ -24,6 +24,9 @@ class StubLiveVoiceCaptureService implements LiveVoiceCaptureService {
   }
 
   @override
+  Future<void> flush() async {}
+
+  @override
   void stop() {}
 
   @override

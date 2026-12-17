@@ -1,0 +1,1925 @@
+{
+  "audit_note": "In-memory seed=42 independent GroupKFold reproduction; 0 speaker overlaps confirmed across all outer & inner folds.",
+  "feature_198_spotcheck_max_abs_diff": 0.0,
+  "spotcheck_clips": 12,
+  "models": {
+    "M0_Exp5_V3_2_FP32": {
+      "reproduced_accuracy": 0.6913,
+      "original_accuracy": 0.6913,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.6674,
+      "original_macro_f1": 0.6674,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.6712,
+      "original_uar": 0.6712,
+      "reproduced_sad_recall": 0.3854,
+      "original_sad_recall": 0.3854,
+      "reproduced_ece_raw": 0.154,
+      "reproduced_ece_cal": 0.0529,
+      "original_ece_cal": 0.0529,
+      "reproduced_brier": 0.4261,
+      "original_brier": 0.4261,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6205,
+          "accuracy": 0.7102,
+          "macro_f1": 0.6726,
+          "ece_10bin": 0.0865,
+          "sad_support": 32,
+          "sad_tp": 8,
+          "sad_as_neu": 16,
+          "neu_as_sad": 0,
+          "sad_recall": 0.25,
+          "sad_f1": 0.3721
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6015,
+          "accuracy": 0.6307,
+          "macro_f1": 0.5669,
+          "ece_10bin": 0.0932,
+          "sad_support": 32,
+          "sad_tp": 5,
+          "sad_as_neu": 15,
+          "neu_as_sad": 1,
+          "sad_recall": 0.1562,
+          "sad_f1": 0.2381
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6457,
+          "accuracy": 0.7102,
+          "macro_f1": 0.7006,
+          "ece_10bin": 0.105,
+          "sad_support": 32,
+          "sad_tp": 17,
+          "sad_as_neu": 6,
+          "neu_as_sad": 3,
+          "sad_recall": 0.5312,
+          "sad_f1": 0.6415
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6375,
+          "accuracy": 0.6648,
+          "macro_f1": 0.6466,
+          "ece_10bin": 0.0879,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 8,
+          "neu_as_sad": 0,
+          "sad_recall": 0.5,
+          "sad_f1": 0.5818
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6292,
+          "accuracy": 0.7159,
+          "macro_f1": 0.7043,
+          "ece_10bin": 0.0687,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 15,
+          "neu_as_sad": 1,
+          "sad_recall": 0.5,
+          "sad_f1": 0.5818
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.631,
+          "accuracy": 0.7159,
+          "macro_f1": 0.7014,
+          "ece_10bin": 0.0633,
+          "sad_support": 32,
+          "sad_tp": 12,
+          "sad_as_neu": 19,
+          "neu_as_sad": 4,
+          "sad_recall": 0.375,
+          "sad_f1": 0.4211
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7482
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7788
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6272
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7478
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6465
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6041
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7216
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.702
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4269
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.4773,
+          "macro_f1": 0.4844
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.5795
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.684
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5665
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6973
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7506
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6706
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.4472
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.5648
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7408
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6186
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7389
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8494
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5807
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8097
+        }
+      }
+    },
+    "M1_V3_3_Fast_Acoustic_5C": {
+      "reproduced_accuracy": 0.642,
+      "original_accuracy": 0.642,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.6335,
+      "original_macro_f1": 0.6335,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.6361,
+      "original_uar": 0.6361,
+      "reproduced_sad_recall": 0.4583,
+      "original_sad_recall": 0.4583,
+      "reproduced_ece_raw": 0.0539,
+      "reproduced_ece_cal": 0.0279,
+      "original_ece_cal": 0.0279,
+      "reproduced_brier": 0.4798,
+      "original_brier": 0.4798,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.303,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6104,
+          "ece_10bin": 0.0728,
+          "sad_support": 32,
+          "sad_tp": 10,
+          "sad_as_neu": 10,
+          "neu_as_sad": 4,
+          "sad_recall": 0.3125,
+          "sad_f1": 0.3571
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.2126,
+          "accuracy": 0.5511,
+          "macro_f1": 0.5412,
+          "ece_10bin": 0.0759,
+          "sad_support": 32,
+          "sad_tp": 11,
+          "sad_as_neu": 9,
+          "neu_as_sad": 14,
+          "sad_recall": 0.3438,
+          "sad_f1": 0.3284
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.2828,
+          "accuracy": 0.642,
+          "macro_f1": 0.6262,
+          "ece_10bin": 0.0685,
+          "sad_support": 32,
+          "sad_tp": 18,
+          "sad_as_neu": 2,
+          "neu_as_sad": 15,
+          "sad_recall": 0.5625,
+          "sad_f1": 0.5
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.358,
+          "accuracy": 0.6023,
+          "macro_f1": 0.5955,
+          "ece_10bin": 0.0528,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 8,
+          "neu_as_sad": 11,
+          "sad_recall": 0.5,
+          "sad_f1": 0.4267
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.3974,
+          "accuracy": 0.7784,
+          "macro_f1": 0.7685,
+          "ece_10bin": 0.1629,
+          "sad_support": 32,
+          "sad_tp": 18,
+          "sad_as_neu": 5,
+          "neu_as_sad": 2,
+          "sad_recall": 0.5625,
+          "sad_f1": 0.6545
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.2899,
+          "accuracy": 0.642,
+          "macro_f1": 0.6334,
+          "ece_10bin": 0.0966,
+          "sad_support": 32,
+          "sad_tp": 15,
+          "sad_as_neu": 12,
+          "neu_as_sad": 11,
+          "sad_recall": 0.4688,
+          "sad_f1": 0.4348
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.7169
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8593
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5907
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.5131
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.6014
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.5459
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.75
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7918
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4498
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4761
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5893
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6307
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4748
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7011
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.7049
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5646
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.5455,
+          "macro_f1": 0.488
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.4716
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5273
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7165
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5608
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8625
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.4545,
+          "macro_f1": 0.4501
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7212
+        }
+      }
+    },
+    "M2_V3_3_INT8_12L_Uniform": {
+      "reproduced_accuracy": 0.6572,
+      "original_accuracy": 0.6572,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.6189,
+      "original_macro_f1": 0.6189,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.6302,
+      "original_uar": 0.6302,
+      "reproduced_sad_recall": 0.25,
+      "original_sad_recall": 0.25,
+      "reproduced_ece_raw": 0.1354,
+      "reproduced_ece_cal": 0.0427,
+      "original_ece_cal": 0.0427,
+      "reproduced_brier": 0.4538,
+      "original_brier": 0.4538,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6526,
+          "accuracy": 0.625,
+          "macro_f1": 0.5647,
+          "ece_10bin": 0.1112,
+          "sad_support": 32,
+          "sad_tp": 4,
+          "sad_as_neu": 16,
+          "neu_as_sad": 0,
+          "sad_recall": 0.125,
+          "sad_f1": 0.2105
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6062,
+          "accuracy": 0.5966,
+          "macro_f1": 0.5096,
+          "ece_10bin": 0.0886,
+          "sad_support": 32,
+          "sad_tp": 2,
+          "sad_as_neu": 17,
+          "neu_as_sad": 0,
+          "sad_recall": 0.0625,
+          "sad_f1": 0.1026
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6613,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6308,
+          "ece_10bin": 0.0954,
+          "sad_support": 32,
+          "sad_tp": 10,
+          "sad_as_neu": 8,
+          "neu_as_sad": 4,
+          "sad_recall": 0.3125,
+          "sad_f1": 0.4082
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.639,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6077,
+          "ece_10bin": 0.0715,
+          "sad_support": 32,
+          "sad_tp": 10,
+          "sad_as_neu": 14,
+          "neu_as_sad": 0,
+          "sad_recall": 0.3125,
+          "sad_f1": 0.3922
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6334,
+          "accuracy": 0.7386,
+          "macro_f1": 0.7141,
+          "ece_10bin": 0.0952,
+          "sad_support": 32,
+          "sad_tp": 13,
+          "sad_as_neu": 15,
+          "neu_as_sad": 0,
+          "sad_recall": 0.4062,
+          "sad_f1": 0.52
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.6574,
+          "accuracy": 0.6875,
+          "macro_f1": 0.6602,
+          "ece_10bin": 0.0755,
+          "sad_support": 32,
+          "sad_tp": 9,
+          "sad_as_neu": 21,
+          "neu_as_sad": 3,
+          "sad_recall": 0.2812,
+          "sad_f1": 0.3333
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7127
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8261
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6083
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.564
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5647
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.5374
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6997
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6294
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.4091,
+          "macro_f1": 0.3288
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.5227,
+          "macro_f1": 0.5203
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.5794
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.482
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.4713
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6886
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7177
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7157
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.3713
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5556
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7117
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6781
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7192
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7103
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.5174
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6687
+        }
+      }
+    },
+    "M3_V3_3_INT8_6L_Pruned": {
+      "reproduced_accuracy": 0.7718,
+      "original_accuracy": 0.7718,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.7722,
+      "original_macro_f1": 0.7722,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.7726,
+      "original_uar": 0.7726,
+      "reproduced_sad_recall": 0.6562,
+      "original_sad_recall": 0.6562,
+      "reproduced_ece_raw": 0.0463,
+      "reproduced_ece_cal": 0.0422,
+      "original_ece_cal": 0.0422,
+      "reproduced_brier": 0.3306,
+      "original_brier": 0.3306,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.928,
+          "accuracy": 0.8068,
+          "macro_f1": 0.802,
+          "ece_10bin": 0.0585,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 10,
+          "neu_as_sad": 6,
+          "sad_recall": 0.5,
+          "sad_f1": 0.5714
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.853,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7158,
+          "ece_10bin": 0.06,
+          "sad_support": 32,
+          "sad_tp": 17,
+          "sad_as_neu": 5,
+          "neu_as_sad": 8,
+          "sad_recall": 0.5312,
+          "sad_f1": 0.5574
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.8229,
+          "accuracy": 0.75,
+          "macro_f1": 0.7511,
+          "ece_10bin": 0.0903,
+          "sad_support": 32,
+          "sad_tp": 26,
+          "sad_as_neu": 1,
+          "neu_as_sad": 16,
+          "sad_recall": 0.8125,
+          "sad_f1": 0.6582
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.8359,
+          "accuracy": 0.7614,
+          "macro_f1": 0.7667,
+          "ece_10bin": 0.0567,
+          "sad_support": 32,
+          "sad_tp": 23,
+          "sad_as_neu": 5,
+          "neu_as_sad": 7,
+          "sad_recall": 0.7188,
+          "sad_f1": 0.5897
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.9246,
+          "accuracy": 0.8352,
+          "macro_f1": 0.8289,
+          "ece_10bin": 0.0833,
+          "sad_support": 32,
+          "sad_tp": 27,
+          "sad_as_neu": 4,
+          "neu_as_sad": 3,
+          "sad_recall": 0.8438,
+          "sad_f1": 0.7826
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.899,
+          "accuracy": 0.75,
+          "macro_f1": 0.7488,
+          "ece_10bin": 0.0806,
+          "sad_support": 32,
+          "sad_tp": 17,
+          "sad_as_neu": 12,
+          "neu_as_sad": 10,
+          "sad_recall": 0.5312,
+          "sad_f1": 0.5152
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8648
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9313
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.833
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6816
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7579
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8668
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8311
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8619
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4852
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6448
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7359
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.777
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5455,
+          "macro_f1": 0.5132
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8663
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8799
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6843
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5911
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.683
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7605
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6434
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8265
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9312
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7632
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8569
+        }
+      }
+    },
+    "M4_V3_3_INT8_8L_Pruned": {
+      "reproduced_accuracy": 0.768,
+      "original_accuracy": 0.768,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.7671,
+      "original_macro_f1": 0.7671,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.7691,
+      "original_uar": 0.7691,
+      "reproduced_sad_recall": 0.6406,
+      "original_sad_recall": 0.6406,
+      "reproduced_ece_raw": 0.0489,
+      "reproduced_ece_cal": 0.0284,
+      "original_ece_cal": 0.0284,
+      "reproduced_brier": 0.3385,
+      "original_brier": 0.3385,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.9427,
+          "accuracy": 0.8295,
+          "macro_f1": 0.8161,
+          "ece_10bin": 0.0904,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 11,
+          "neu_as_sad": 1,
+          "sad_recall": 0.5,
+          "sad_f1": 0.6154
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.8495,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6665,
+          "ece_10bin": 0.0821,
+          "sad_support": 32,
+          "sad_tp": 15,
+          "sad_as_neu": 5,
+          "neu_as_sad": 9,
+          "sad_recall": 0.4688,
+          "sad_f1": 0.4688
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.8465,
+          "accuracy": 0.733,
+          "macro_f1": 0.733,
+          "ece_10bin": 0.0646,
+          "sad_support": 32,
+          "sad_tp": 24,
+          "sad_as_neu": 0,
+          "neu_as_sad": 17,
+          "sad_recall": 0.75,
+          "sad_f1": 0.6234
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.863,
+          "accuracy": 0.767,
+          "macro_f1": 0.7756,
+          "ece_10bin": 0.0795,
+          "sad_support": 32,
+          "sad_tp": 26,
+          "sad_as_neu": 3,
+          "neu_as_sad": 10,
+          "sad_recall": 0.8125,
+          "sad_f1": 0.642
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.9173,
+          "accuracy": 0.8239,
+          "macro_f1": 0.8239,
+          "ece_10bin": 0.0712,
+          "sad_support": 32,
+          "sad_tp": 26,
+          "sad_as_neu": 5,
+          "neu_as_sad": 6,
+          "sad_recall": 0.8125,
+          "sad_f1": 0.7222
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.9246,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7646,
+          "ece_10bin": 0.0759,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 12,
+          "neu_as_sad": 4,
+          "sad_recall": 0.5,
+          "sad_f1": 0.5714
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7552
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8855
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7602
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6237
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7284
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.7988
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8804
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8626
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.4773,
+          "macro_f1": 0.4842
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.7052
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.5984
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8117
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5472
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8723
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9307
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6409
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5919
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8547
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8355
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6736
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.9091,
+          "macro_f1": 0.9017
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8952
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7196
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7891
+        }
+      }
+    },
+    "M5_V3_3_INT8_12L_Masked": {
+      "reproduced_accuracy": 0.6771,
+      "original_accuracy": 0.6771,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.6711,
+      "original_macro_f1": 0.6711,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.6747,
+      "original_uar": 0.6747,
+      "reproduced_sad_recall": 0.526,
+      "original_sad_recall": 0.526,
+      "reproduced_ece_raw": 0.0212,
+      "reproduced_ece_cal": 0.0194,
+      "original_ece_cal": 0.0194,
+      "reproduced_brier": 0.4369,
+      "original_brier": 0.4369,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0586,
+          "accuracy": 0.6875,
+          "macro_f1": 0.6563,
+          "ece_10bin": 0.0448,
+          "sad_support": 32,
+          "sad_tp": 8,
+          "sad_as_neu": 12,
+          "neu_as_sad": 4,
+          "sad_recall": 0.25,
+          "sad_f1": 0.3556
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0496,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6162,
+          "ece_10bin": 0.0451,
+          "sad_support": 32,
+          "sad_tp": 12,
+          "sad_as_neu": 5,
+          "neu_as_sad": 9,
+          "sad_recall": 0.375,
+          "sad_f1": 0.4211
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0462,
+          "accuracy": 0.642,
+          "macro_f1": 0.6323,
+          "ece_10bin": 0.0864,
+          "sad_support": 32,
+          "sad_tp": 18,
+          "sad_as_neu": 1,
+          "neu_as_sad": 11,
+          "sad_recall": 0.5625,
+          "sad_f1": 0.5714
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0234,
+          "accuracy": 0.6307,
+          "macro_f1": 0.6327,
+          "ece_10bin": 0.0704,
+          "sad_support": 32,
+          "sad_tp": 24,
+          "sad_as_neu": 3,
+          "neu_as_sad": 12,
+          "sad_recall": 0.75,
+          "sad_f1": 0.5455
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.1104,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7701,
+          "ece_10bin": 0.1576,
+          "sad_support": 32,
+          "sad_tp": 22,
+          "sad_as_neu": 6,
+          "neu_as_sad": 7,
+          "sad_recall": 0.6875,
+          "sad_f1": 0.6377
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0559,
+          "accuracy": 0.6932,
+          "macro_f1": 0.6905,
+          "ece_10bin": 0.1076,
+          "sad_support": 32,
+          "sad_tp": 17,
+          "sad_as_neu": 12,
+          "neu_as_sad": 11,
+          "sad_recall": 0.5312,
+          "sad_f1": 0.5312
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.71
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8089
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.6283
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.5455,
+          "macro_f1": 0.5326
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7982
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5837
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7504
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8369
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.4091,
+          "macro_f1": 0.4015
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.4318,
+          "macro_f1": 0.4
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6789
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.646
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5974
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.775
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8372
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7116
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5111
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6126
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6689
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6571
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6432
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.862
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.4545,
+          "macro_f1": 0.4449
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7549
+        }
+      }
+    },
+    "M6_V3_3_INT8_Multi9_12_Masked": {
+      "reproduced_accuracy": 0.7301,
+      "original_accuracy": 0.7301,
+      "abs_diff_accuracy": 0.0,
+      "reproduced_macro_f1": 0.7239,
+      "original_macro_f1": 0.7239,
+      "abs_diff_macro_f1": 0.0,
+      "reproduced_uar": 0.7253,
+      "original_uar": 0.7253,
+      "reproduced_sad_recall": 0.5729,
+      "original_sad_recall": 0.5729,
+      "reproduced_ece_raw": 0.0146,
+      "reproduced_ece_cal": 0.0242,
+      "original_ece_cal": 0.0242,
+      "reproduced_brier": 0.383,
+      "original_brier": 0.383,
+      "exact_reproduction_match": true,
+      "per_fold": [
+        {
+          "fold": 0,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.068,
+          "accuracy": 0.7273,
+          "macro_f1": 0.693,
+          "ece_10bin": 0.057,
+          "sad_support": 32,
+          "sad_tp": 9,
+          "sad_as_neu": 11,
+          "neu_as_sad": 2,
+          "sad_recall": 0.2812,
+          "sad_f1": 0.375
+        },
+        {
+          "fold": 1,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0284,
+          "accuracy": 0.6875,
+          "macro_f1": 0.6688,
+          "ece_10bin": 0.0547,
+          "sad_support": 32,
+          "sad_tp": 13,
+          "sad_as_neu": 5,
+          "neu_as_sad": 7,
+          "sad_recall": 0.4062,
+          "sad_f1": 0.4561
+        },
+        {
+          "fold": 2,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 0.9817,
+          "accuracy": 0.6875,
+          "macro_f1": 0.6801,
+          "ece_10bin": 0.0481,
+          "sad_support": 32,
+          "sad_tp": 21,
+          "sad_as_neu": 0,
+          "neu_as_sad": 12,
+          "sad_recall": 0.6562,
+          "sad_f1": 0.6269
+        },
+        {
+          "fold": 3,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0318,
+          "accuracy": 0.7443,
+          "macro_f1": 0.7475,
+          "ece_10bin": 0.0575,
+          "sad_support": 32,
+          "sad_tp": 26,
+          "sad_as_neu": 2,
+          "neu_as_sad": 7,
+          "sad_recall": 0.8125,
+          "sad_f1": 0.619
+        },
+        {
+          "fold": 4,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.082,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8332,
+          "ece_10bin": 0.1328,
+          "sad_support": 32,
+          "sad_tp": 25,
+          "sad_as_neu": 4,
+          "neu_as_sad": 1,
+          "sad_recall": 0.7812,
+          "sad_f1": 0.7463
+        },
+        {
+          "fold": 5,
+          "n_train": 880,
+          "n_test": 176,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "speaker_overlap_count": 0,
+          "temperature": 1.0408,
+          "accuracy": 0.6932,
+          "macro_f1": 0.6809,
+          "ece_10bin": 0.0718,
+          "sad_support": 32,
+          "sad_tp": 16,
+          "sad_as_neu": 13,
+          "neu_as_sad": 5,
+          "sad_recall": 0.5,
+          "sad_f1": 0.4923
+        }
+      ],
+      "per_speaker": {
+        "RAV_01": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8132
+        },
+        "RAV_02": {
+          "samples": 44,
+          "accuracy": 0.9091,
+          "macro_f1": 0.906
+        },
+        "RAV_03": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7669
+        },
+        "RAV_04": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.6088
+        },
+        "RAV_05": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8189
+        },
+        "RAV_06": {
+          "samples": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5613
+        },
+        "RAV_07": {
+          "samples": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7504
+        },
+        "RAV_08": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.835
+        },
+        "RAV_09": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4563
+        },
+        "RAV_10": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4948
+        },
+        "RAV_11": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.7039
+        },
+        "RAV_12": {
+          "samples": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6861
+        },
+        "RAV_13": {
+          "samples": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4694
+        },
+        "RAV_14": {
+          "samples": 44,
+          "accuracy": 0.9091,
+          "macro_f1": 0.8988
+        },
+        "RAV_15": {
+          "samples": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8898
+        },
+        "RAV_16": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6638
+        },
+        "RAV_17": {
+          "samples": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5556
+        },
+        "RAV_18": {
+          "samples": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7051
+        },
+        "RAV_19": {
+          "samples": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6368
+        },
+        "RAV_20": {
+          "samples": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6787
+        },
+        "RAV_21": {
+          "samples": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8208
+        },
+        "RAV_22": {
+          "samples": 44,
+          "accuracy": 0.9545,
+          "macro_f1": 0.9492
+        },
+        "RAV_23": {
+          "samples": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5732
+        },
+        "RAV_24": {
+          "samples": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.805
+        }
+      }
+    }
+  }
+}

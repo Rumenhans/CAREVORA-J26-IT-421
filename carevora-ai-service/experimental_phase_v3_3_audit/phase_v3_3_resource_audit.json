@@ -1,0 +1,105 @@
+{
+  "onnxruntime_available": false,
+  "profiles": {
+    "M1_V3_3_Fast_Acoustic_5C": {
+      "mode": "M1_V3_3_Fast_Acoustic_5C",
+      "start": {
+        "rss_mb": 179.39,
+        "peak_rss_mb": 179.39
+      },
+      "after_model_load": {
+        "rss_mb": 184.35,
+        "peak_rss_mb": 184.35
+      },
+      "warmup_ms": [
+        53.41,
+        50.79,
+        46.54
+      ],
+      "after_25_infer": {
+        "rss_mb": 191.88,
+        "peak_rss_mb": 204.27
+      },
+      "cold_init_ms": 54.92,
+      "median_ms": 55.78,
+      "p95_ms": 64.11,
+      "steady_state_rss_mb": 191.88,
+      "peak_rss_mb": 204.27,
+      "artifact_disk_mb": 1.98
+    },
+    "M3_Eager_Load_Quantize": {
+      "mode": "M3_Eager_Load_Quantize",
+      "start": {
+        "rss_mb": 178.8,
+        "peak_rss_mb": 178.8
+      },
+      "after_torch_transformers_import": {
+        "rss_mb": 452.87,
+        "peak_rss_mb": 452.87
+      },
+      "after_fp32_12l_load": {
+        "rss_mb": 476.48,
+        "peak_rss_mb": 494.52
+      },
+      "after_6l_truncation": {
+        "rss_mb": 476.48,
+        "peak_rss_mb": 494.52
+      },
+      "after_quantize_dynamic": {
+        "rss_mb": 925.99,
+        "peak_rss_mb": 945.38
+      },
+      "after_del_fp32_gc": {
+        "rss_mb": 910.43,
+        "peak_rss_mb": 945.38
+      },
+      "after_joblib_head_load": {
+        "rss_mb": 913.99,
+        "peak_rss_mb": 945.38
+      },
+      "warmup_ms": [
+        733.18,
+        577.14,
+        1054.33
+      ],
+      "after_25_infer": {
+        "rss_mb": 1031.95,
+        "peak_rss_mb": 1117.54
+      },
+      "cold_init_ms": 1856.53,
+      "median_ms": 523.45,
+      "p95_ms": 729.45,
+      "steady_state_rss_mb": 1031.95,
+      "peak_rss_mb": 1117.54,
+      "fp32_12l_weight_disk_mb": 360.83,
+      "int8_6l_serialized_state_mb": 75.22,
+      "joblib_head_disk_mb": 3.5
+    },
+    "M3_EmptySkeleton_QuantizedLoad_Sim": {
+      "mode": "M3_EmptySkeleton_QuantizedLoad_Sim",
+      "start": {
+        "rss_mb": 179.06,
+        "peak_rss_mb": 179.06
+      },
+      "after_torch_transformers_import": {
+        "rss_mb": 454.16,
+        "peak_rss_mb": 454.16
+      },
+      "after_empty_6l_skeleton": {
+        "rss_mb": 654.4,
+        "peak_rss_mb": 672.43
+      },
+      "after_preserialized_int8_load": {
+        "rss_mb": 682.53,
+        "peak_rss_mb": 988.19
+      },
+      "after_warmup_infer": {
+        "rss_mb": 665.71,
+        "peak_rss_mb": 988.19
+      },
+      "cold_init_ms": 2412.36,
+      "steady_state_rss_mb": 665.71,
+      "peak_rss_mb": 988.19
+    }
+  }
+}

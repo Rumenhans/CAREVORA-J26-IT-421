@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAREVORA Sinhala Elderly Voice Corpus Metadata Schema (DRAFT — NO PII)",
+  "status": "DRAFT_REQUIRES_IRB_APPROVAL",
+  "type": "object",
+  "required": [
+    "clip_id",
+    "speaker_pseudonym_id",
+    "is_genuine_human_speech",
+    "language",
+    "age_band",
+    "sex",
+    "recording_environment",
+    "audio_specs",
+    "annotation"
+  ],
+  "properties": {
+    "clip_id": { "type": "string", "pattern": "^SIN_ELDER_[0-9]{3}_U[0-9]{4}$" },
+    "speaker_pseudonym_id": { "type": "string", "pattern": "^SIN_ELDER_[0-9]{3}$" },
+    "is_genuine_human_speech": { "type": "boolean", "const": true },
+    "language": { "type": "string", "enum": ["si-LK", "si-LK-bilingual"] },
+    "age_band": { "type": "string", "enum": ["60-74", "75-84", "85+"] },
+    "sex": { "type": "string", "enum": ["female", "male", "unspecified"] },
+    "sinhala_dialect_region": { "type": "string", "enum": ["western", "central", "southern", "north_central", "north_western", "sabaragamuwa", "uva", "other"] },
+    "vocal_covariates": {
+      "type": "object",
+      "properties": {
+        "presbyphonia_reported": { "type": "boolean" },
+        "uses_hearing_aid": { "type": "boolean" },
+        "dentures_worn": { "type": "boolean" },
+        "speaking_volume_task": { "type": "string", "enum": ["normal", "quiet_soft"] },
+        "speaking_rate_task": { "type": "string", "enum": ["habitual", "slow_reflective"] }
+      }
+    },
+    "recording_environment": {
+      "type": "object",
+      "required": ["mic_distance_category", "estimated_snr_db", "device_type"],
+      "properties": {
+        "mic_distance_category": { "type": "string", "enum": ["near_0.5m", "far_1.5m_2.0m"] },
+        "estimated_snr_db": { "type": "number" },
+        "ambient_noise_level": { "type": "string", "enum": ["quiet_lt40dba", "normal_40_52dba", "noisy_gt52dba"] },
+        "device_type": { "type": "string" }
+      }
+    },
+    "audio_specs": {
+      "type": "object",
+      "required": ["sample_rate_hz", "channels", "duration_sec", "encoding"],
+      "properties": {
+        "sample_rate_hz": { "type": "integer", "enum": [16000, 48000] },
+        "channels": { "type": "integer", "const": 1 },
+        "duration_sec": { "type": "number", "minimum": 0.5 },
+        "encoding": { "type": "string", "const": "pcm_s16le" }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "required": ["rater_a_id", "rater_a_label", "rater_b_id", "rater_b_label", "consensus_label", "clinical_blinded"],
+      "properties": {
+        "rater_a_id": { "type": "string" },
+        "rater_a_label": { "type": "string", "enum": ["ANG", "FEA", "HAP", "NEU", "SAD", "MIXED", "UNCERTAIN"] },
+        "rater_b_id": { "type": "string" },
+        "rater_b_label": { "type": "string", "enum": ["ANG", "FEA", "HAP", "NEU", "SAD", "MIXED", "UNCERTAIN"] },
+        "adjudicator_id": { "type": ["string", "null"] },
+        "consensus_label": { "type": "string", "enum": ["ANG", "FEA", "HAP", "NEU", "SAD", "MIXED", "UNCERTAIN", "AMBIGUOUS"] },
+        "clinical_blinded": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}

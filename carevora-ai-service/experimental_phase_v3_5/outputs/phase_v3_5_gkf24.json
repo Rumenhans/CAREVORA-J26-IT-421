@@ -1,0 +1,1642 @@
+{
+  "speaker_independent_gkf24": {
+    "M1_V3_4_FusedFast": {
+      "model_key": "M1_V3_4_FusedFast",
+      "accuracy": 0.6487,
+      "macro_f1": 0.6406,
+      "uar": 0.6438,
+      "speaker_cluster_ci95": {
+        "n_speakers": 24,
+        "n_boot": 5000,
+        "ci95_accuracy": [
+          0.6042,
+          0.696
+        ],
+        "ci95_macro_f1": [
+          0.595,
+          0.688
+        ]
+      },
+      "uncalibrated_ece": 0.0393,
+      "temp_scaled_ece": 0.0406,
+      "mce_10bin": 0.1723,
+      "brier": 0.4793,
+      "nll": 0.9031,
+      "mean_temperature": 1.3097,
+      "per_class": {
+        "ANG": {
+          "precision": 0.7573,
+          "recall": 0.8125,
+          "f1": 0.7839,
+          "support": 192
+        },
+        "FEA": {
+          "precision": 0.6215,
+          "recall": 0.6927,
+          "f1": 0.6552,
+          "support": 192
+        },
+        "HAP": {
+          "precision": 0.593,
+          "recall": 0.5312,
+          "f1": 0.5604,
+          "support": 192
+        },
+        "NEU": {
+          "precision": 0.7791,
+          "recall": 0.6979,
+          "f1": 0.7363,
+          "support": 288
+        },
+        "SAD": {
+          "precision": 0.4515,
+          "recall": 0.4844,
+          "f1": 0.4673,
+          "support": 192
+        }
+      },
+      "sad_vs_neu": {
+        "sad_recall": 0.4844,
+        "sad_precision": 0.4515,
+        "sad_f1": 0.4673,
+        "neu_recall": 0.6979,
+        "neu_f1": 0.7363,
+        "sad_misclassified_as_neu_count": 42,
+        "neu_misclassified_as_sad_count": 56,
+        "sad_total": 192,
+        "neu_total": 288
+      },
+      "confusion_matrix": [
+        [
+          156,
+          10,
+          14,
+          0,
+          12
+        ],
+        [
+          13,
+          133,
+          18,
+          5,
+          23
+        ],
+        [
+          25,
+          33,
+          102,
+          10,
+          22
+        ],
+        [
+          2,
+          7,
+          22,
+          201,
+          56
+        ],
+        [
+          10,
+          31,
+          16,
+          42,
+          93
+        ]
+      ],
+      "per_fold": [
+        {
+          "fold": 0,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "accuracy": 0.6534,
+          "macro_f1": 0.6294,
+          "temperature": 1.3066
+        },
+        {
+          "fold": 1,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "accuracy": 0.5511,
+          "macro_f1": 0.5362,
+          "temperature": 1.1911
+        },
+        {
+          "fold": 2,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "accuracy": 0.642,
+          "macro_f1": 0.6281,
+          "temperature": 1.3013
+        },
+        {
+          "fold": 3,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "accuracy": 0.6307,
+          "macro_f1": 0.6253,
+          "temperature": 1.3674
+        },
+        {
+          "fold": 4,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "accuracy": 0.7727,
+          "macro_f1": 0.7642,
+          "temperature": 1.4017
+        },
+        {
+          "fold": 5,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "accuracy": 0.642,
+          "macro_f1": 0.6412,
+          "temperature": 1.2904
+        }
+      ],
+      "speaker_summary": {
+        "mean_acc": 0.6487,
+        "std_acc": 0.1161,
+        "min_acc": 0.4773,
+        "max_acc": 0.8636
+      },
+      "per_speaker": {
+        "RAV_01": {
+          "n": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.7,
+          "sad_recall": 0.75
+        },
+        "RAV_02": {
+          "n": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8187,
+          "sad_recall": 0.5
+        },
+        "RAV_03": {
+          "n": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6364,
+          "sad_recall": 0.75
+        },
+        "RAV_04": {
+          "n": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.5397,
+          "sad_recall": 0.0
+        },
+        "RAV_05": {
+          "n": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.5801,
+          "sad_recall": 0.875
+        },
+        "RAV_06": {
+          "n": 44,
+          "accuracy": 0.5227,
+          "macro_f1": 0.4938,
+          "sad_recall": 0.375
+        },
+        "RAV_07": {
+          "n": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7746,
+          "sad_recall": 0.75
+        },
+        "RAV_08": {
+          "n": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8104,
+          "sad_recall": 0.75
+        },
+        "RAV_09": {
+          "n": 44,
+          "accuracy": 0.4773,
+          "macro_f1": 0.4424,
+          "sad_recall": 0.625
+        },
+        "RAV_10": {
+          "n": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4761,
+          "sad_recall": 0.875
+        },
+        "RAV_11": {
+          "n": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5827,
+          "sad_recall": 0.125
+        },
+        "RAV_12": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7076,
+          "sad_recall": 0.625
+        },
+        "RAV_13": {
+          "n": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4987,
+          "sad_recall": 0.0
+        },
+        "RAV_14": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7065,
+          "sad_recall": 0.25
+        },
+        "RAV_15": {
+          "n": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7813,
+          "sad_recall": 0.75
+        },
+        "RAV_16": {
+          "n": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5361,
+          "sad_recall": 0.5
+        },
+        "RAV_17": {
+          "n": 44,
+          "accuracy": 0.5455,
+          "macro_f1": 0.488,
+          "sad_recall": 0.0
+        },
+        "RAV_18": {
+          "n": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.4857,
+          "sad_recall": 0.0
+        },
+        "RAV_19": {
+          "n": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.547,
+          "sad_recall": 0.375
+        },
+        "RAV_20": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7206,
+          "sad_recall": 0.75
+        },
+        "RAV_21": {
+          "n": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5759,
+          "sad_recall": 0.375
+        },
+        "RAV_22": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8625,
+          "sad_recall": 0.75
+        },
+        "RAV_23": {
+          "n": 44,
+          "accuracy": 0.4773,
+          "macro_f1": 0.4649,
+          "sad_recall": 0.25
+        },
+        "RAV_24": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.739,
+          "sad_recall": 0.625
+        }
+      },
+      "calibration_bins": [
+        {
+          "bin": "0.0-0.1",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.1-0.2",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.2-0.3",
+          "count": 9,
+          "mean_conf": 0.2834,
+          "accuracy": 0.1111,
+          "gap": 0.1723
+        },
+        {
+          "bin": "0.3-0.4",
+          "count": 118,
+          "mean_conf": 0.3634,
+          "accuracy": 0.4322,
+          "gap": 0.0688
+        },
+        {
+          "bin": "0.4-0.5",
+          "count": 196,
+          "mean_conf": 0.4527,
+          "accuracy": 0.4388,
+          "gap": 0.0139
+        },
+        {
+          "bin": "0.5-0.6",
+          "count": 223,
+          "mean_conf": 0.5478,
+          "accuracy": 0.6054,
+          "gap": 0.0576
+        },
+        {
+          "bin": "0.6-0.7",
+          "count": 143,
+          "mean_conf": 0.6501,
+          "accuracy": 0.6783,
+          "gap": 0.0282
+        },
+        {
+          "bin": "0.7-0.8",
+          "count": 142,
+          "mean_conf": 0.7519,
+          "accuracy": 0.7887,
+          "gap": 0.0368
+        },
+        {
+          "bin": "0.8-0.9",
+          "count": 132,
+          "mean_conf": 0.8529,
+          "accuracy": 0.8939,
+          "gap": 0.0411
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 93,
+          "mean_conf": 0.9454,
+          "accuracy": 0.914,
+          "gap": 0.0314
+        }
+      ]
+    },
+    "M3_PreSerialized_INT8_6L": {
+      "model_key": "M3_PreSerialized_INT8_6L",
+      "accuracy": 0.7708,
+      "macro_f1": 0.7718,
+      "uar": 0.7722,
+      "speaker_cluster_ci95": {
+        "n_speakers": 24,
+        "n_boot": 5000,
+        "ci95_accuracy": [
+          0.7225,
+          0.8134
+        ],
+        "ci95_macro_f1": [
+          0.7257,
+          0.8132
+        ]
+      },
+      "uncalibrated_ece": 0.0422,
+      "temp_scaled_ece": 0.0396,
+      "mce_10bin": 0.0905,
+      "brier": 0.3315,
+      "nll": 0.6321,
+      "mean_temperature": 0.8767,
+      "per_class": {
+        "ANG": {
+          "precision": 0.8808,
+          "recall": 0.8854,
+          "f1": 0.8831,
+          "support": 192
+        },
+        "FEA": {
+          "precision": 0.8187,
+          "recall": 0.8229,
+          "f1": 0.8208,
+          "support": 192
+        },
+        "HAP": {
+          "precision": 0.7802,
+          "recall": 0.7396,
+          "f1": 0.7594,
+          "support": 192
+        },
+        "NEU": {
+          "precision": 0.8134,
+          "recall": 0.7569,
+          "f1": 0.7842,
+          "support": 288
+        },
+        "SAD": {
+          "precision": 0.5727,
+          "recall": 0.6562,
+          "f1": 0.6117,
+          "support": 192
+        }
+      },
+      "sad_vs_neu": {
+        "sad_recall": 0.6562,
+        "sad_precision": 0.5727,
+        "sad_f1": 0.6117,
+        "neu_recall": 0.7569,
+        "neu_f1": 0.7842,
+        "sad_misclassified_as_neu_count": 36,
+        "neu_misclassified_as_sad_count": 52,
+        "sad_total": 192,
+        "neu_total": 288
+      },
+      "confusion_matrix": [
+        [
+          170,
+          3,
+          11,
+          1,
+          7
+        ],
+        [
+          7,
+          158,
+          3,
+          1,
+          23
+        ],
+        [
+          12,
+          14,
+          142,
+          12,
+          12
+        ],
+        [
+          3,
+          1,
+          14,
+          218,
+          52
+        ],
+        [
+          1,
+          17,
+          12,
+          36,
+          126
+        ]
+      ],
+      "per_fold": [
+        {
+          "fold": 0,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "accuracy": 0.8068,
+          "macro_f1": 0.8042,
+          "temperature": 0.9288
+        },
+        {
+          "fold": 1,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "accuracy": 0.733,
+          "macro_f1": 0.7231,
+          "temperature": 0.8499
+        },
+        {
+          "fold": 2,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "accuracy": 0.7443,
+          "macro_f1": 0.7459,
+          "temperature": 0.8212
+        },
+        {
+          "fold": 3,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "accuracy": 0.7557,
+          "macro_f1": 0.7601,
+          "temperature": 0.8376
+        },
+        {
+          "fold": 4,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "accuracy": 0.8352,
+          "macro_f1": 0.8293,
+          "temperature": 0.925
+        },
+        {
+          "fold": 5,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "accuracy": 0.75,
+          "macro_f1": 0.7488,
+          "temperature": 0.8975
+        }
+      ],
+      "speaker_summary": {
+        "mean_acc": 0.7708,
+        "std_acc": 0.1132,
+        "min_acc": 0.5,
+        "max_acc": 0.9318
+      },
+      "per_speaker": {
+        "RAV_01": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8648,
+          "sad_recall": 0.75
+        },
+        "RAV_02": {
+          "n": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9313,
+          "sad_recall": 0.75
+        },
+        "RAV_03": {
+          "n": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.833,
+          "sad_recall": 0.75
+        },
+        "RAV_04": {
+          "n": 44,
+          "accuracy": 0.6818,
+          "macro_f1": 0.6816,
+          "sad_recall": 0.5
+        },
+        "RAV_05": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7579,
+          "sad_recall": 0.875
+        },
+        "RAV_06": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8668,
+          "sad_recall": 0.625
+        },
+        "RAV_07": {
+          "n": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8311,
+          "sad_recall": 0.75
+        },
+        "RAV_08": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8619,
+          "sad_recall": 0.875
+        },
+        "RAV_09": {
+          "n": 44,
+          "accuracy": 0.5,
+          "macro_f1": 0.4852,
+          "sad_recall": 1.0
+        },
+        "RAV_10": {
+          "n": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6135,
+          "sad_recall": 1.0
+        },
+        "RAV_11": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7359,
+          "sad_recall": 0.375
+        },
+        "RAV_12": {
+          "n": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8117,
+          "sad_recall": 0.375
+        },
+        "RAV_13": {
+          "n": 44,
+          "accuracy": 0.5455,
+          "macro_f1": 0.5132,
+          "sad_recall": 0.0
+        },
+        "RAV_14": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8663,
+          "sad_recall": 0.875
+        },
+        "RAV_15": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8491,
+          "sad_recall": 0.5
+        },
+        "RAV_16": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.6843,
+          "sad_recall": 0.75
+        },
+        "RAV_17": {
+          "n": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.5911,
+          "sad_recall": 0.125
+        },
+        "RAV_18": {
+          "n": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.683,
+          "sad_recall": 0.25
+        },
+        "RAV_19": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7605,
+          "sad_recall": 0.625
+        },
+        "RAV_20": {
+          "n": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6472,
+          "sad_recall": 0.875
+        },
+        "RAV_21": {
+          "n": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8265,
+          "sad_recall": 0.5
+        },
+        "RAV_22": {
+          "n": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9312,
+          "sad_recall": 1.0
+        },
+        "RAV_23": {
+          "n": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7909,
+          "sad_recall": 0.75
+        },
+        "RAV_24": {
+          "n": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8381,
+          "sad_recall": 0.875
+        }
+      },
+      "calibration_bins": [
+        {
+          "bin": "0.0-0.1",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.1-0.2",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.2-0.3",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.3-0.4",
+          "count": 23,
+          "mean_conf": 0.3687,
+          "accuracy": 0.3913,
+          "gap": 0.0226
+        },
+        {
+          "bin": "0.4-0.5",
+          "count": 79,
+          "mean_conf": 0.4576,
+          "accuracy": 0.3671,
+          "gap": 0.0905
+        },
+        {
+          "bin": "0.5-0.6",
+          "count": 133,
+          "mean_conf": 0.5494,
+          "accuracy": 0.6015,
+          "gap": 0.0521
+        },
+        {
+          "bin": "0.6-0.7",
+          "count": 119,
+          "mean_conf": 0.6532,
+          "accuracy": 0.7395,
+          "gap": 0.0863
+        },
+        {
+          "bin": "0.7-0.8",
+          "count": 182,
+          "mean_conf": 0.746,
+          "accuracy": 0.7802,
+          "gap": 0.0343
+        },
+        {
+          "bin": "0.8-0.9",
+          "count": 190,
+          "mean_conf": 0.851,
+          "accuracy": 0.8211,
+          "gap": 0.0299
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 330,
+          "mean_conf": 0.9548,
+          "accuracy": 0.9394,
+          "gap": 0.0154
+        }
+      ]
+    },
+    "M3_ONNX_INT8_6L": {
+      "model_key": "M3_ONNX_INT8_6L",
+      "accuracy": 0.7737,
+      "macro_f1": 0.7725,
+      "uar": 0.774,
+      "speaker_cluster_ci95": {
+        "n_speakers": 24,
+        "n_boot": 5000,
+        "ci95_accuracy": [
+          0.7254,
+          0.8182
+        ],
+        "ci95_macro_f1": [
+          0.7248,
+          0.8175
+        ]
+      },
+      "uncalibrated_ece": 0.0414,
+      "temp_scaled_ece": 0.0308,
+      "mce_10bin": 0.0739,
+      "brier": 0.3324,
+      "nll": 0.6343,
+      "mean_temperature": 0.8858,
+      "per_class": {
+        "ANG": {
+          "precision": 0.8607,
+          "recall": 0.901,
+          "f1": 0.8804,
+          "support": 192
+        },
+        "FEA": {
+          "precision": 0.8071,
+          "recall": 0.8281,
+          "f1": 0.8175,
+          "support": 192
+        },
+        "HAP": {
+          "precision": 0.7865,
+          "recall": 0.7292,
+          "f1": 0.7568,
+          "support": 192
+        },
+        "NEU": {
+          "precision": 0.8162,
+          "recall": 0.7708,
+          "f1": 0.7929,
+          "support": 288
+        },
+        "SAD": {
+          "precision": 0.5913,
+          "recall": 0.6406,
+          "f1": 0.615,
+          "support": 192
+        }
+      },
+      "sad_vs_neu": {
+        "sad_recall": 0.6406,
+        "sad_precision": 0.5913,
+        "sad_f1": 0.615,
+        "neu_recall": 0.7708,
+        "neu_f1": 0.7929,
+        "sad_misclassified_as_neu_count": 39,
+        "neu_misclassified_as_sad_count": 44,
+        "sad_total": 192,
+        "neu_total": 288
+      },
+      "confusion_matrix": [
+        [
+          173,
+          3,
+          8,
+          2,
+          6
+        ],
+        [
+          6,
+          159,
+          3,
+          1,
+          23
+        ],
+        [
+          17,
+          15,
+          140,
+          8,
+          12
+        ],
+        [
+          5,
+          3,
+          14,
+          222,
+          44
+        ],
+        [
+          0,
+          17,
+          13,
+          39,
+          123
+        ]
+      ],
+      "per_fold": [
+        {
+          "fold": 0,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "accuracy": 0.8182,
+          "macro_f1": 0.8061,
+          "temperature": 0.9353
+        },
+        {
+          "fold": 1,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "accuracy": 0.7273,
+          "macro_f1": 0.7147,
+          "temperature": 0.8578
+        },
+        {
+          "fold": 2,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "accuracy": 0.7386,
+          "macro_f1": 0.7365,
+          "temperature": 0.8205
+        },
+        {
+          "fold": 3,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "accuracy": 0.7614,
+          "macro_f1": 0.7653,
+          "temperature": 0.8582
+        },
+        {
+          "fold": 4,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "accuracy": 0.8523,
+          "macro_f1": 0.8508,
+          "temperature": 0.9166
+        },
+        {
+          "fold": 5,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "accuracy": 0.7443,
+          "macro_f1": 0.736,
+          "temperature": 0.9262
+        }
+      ],
+      "speaker_summary": {
+        "mean_acc": 0.7737,
+        "std_acc": 0.1178,
+        "min_acc": 0.5455,
+        "max_acc": 0.9545
+      },
+      "per_speaker": {
+        "RAV_01": {
+          "n": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7984,
+          "sad_recall": 0.625
+        },
+        "RAV_02": {
+          "n": 44,
+          "accuracy": 0.9545,
+          "macro_f1": 0.956,
+          "sad_recall": 0.75
+        },
+        "RAV_03": {
+          "n": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7854,
+          "sad_recall": 0.625
+        },
+        "RAV_04": {
+          "n": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6505,
+          "sad_recall": 0.5
+        },
+        "RAV_05": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7389,
+          "sad_recall": 0.75
+        },
+        "RAV_06": {
+          "n": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8405,
+          "sad_recall": 0.5
+        },
+        "RAV_07": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.852,
+          "sad_recall": 0.875
+        },
+        "RAV_08": {
+          "n": 44,
+          "accuracy": 0.9545,
+          "macro_f1": 0.9579,
+          "sad_recall": 0.875
+        },
+        "RAV_09": {
+          "n": 44,
+          "accuracy": 0.5455,
+          "macro_f1": 0.5288,
+          "sad_recall": 1.0
+        },
+        "RAV_10": {
+          "n": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.7094,
+          "sad_recall": 1.0
+        },
+        "RAV_11": {
+          "n": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7462,
+          "sad_recall": 0.5
+        },
+        "RAV_12": {
+          "n": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7335,
+          "sad_recall": 0.125
+        },
+        "RAV_13": {
+          "n": 44,
+          "accuracy": 0.5682,
+          "macro_f1": 0.5001,
+          "sad_recall": 0.0
+        },
+        "RAV_14": {
+          "n": 44,
+          "accuracy": 0.9091,
+          "macro_f1": 0.8985,
+          "sad_recall": 0.875
+        },
+        "RAV_15": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8832,
+          "sad_recall": 0.75
+        },
+        "RAV_16": {
+          "n": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6025,
+          "sad_recall": 0.75
+        },
+        "RAV_17": {
+          "n": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6108,
+          "sad_recall": 0.25
+        },
+        "RAV_18": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.7071,
+          "sad_recall": 0.25
+        },
+        "RAV_19": {
+          "n": 44,
+          "accuracy": 0.75,
+          "macro_f1": 0.75,
+          "sad_recall": 0.625
+        },
+        "RAV_20": {
+          "n": 44,
+          "accuracy": 0.5909,
+          "macro_f1": 0.6019,
+          "sad_recall": 0.75
+        },
+        "RAV_21": {
+          "n": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8265,
+          "sad_recall": 0.5
+        },
+        "RAV_22": {
+          "n": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9312,
+          "sad_recall": 1.0
+        },
+        "RAV_23": {
+          "n": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7619,
+          "sad_recall": 0.625
+        },
+        "RAV_24": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8937,
+          "sad_recall": 0.875
+        }
+      },
+      "calibration_bins": [
+        {
+          "bin": "0.0-0.1",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.1-0.2",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.2-0.3",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.3-0.4",
+          "count": 26,
+          "mean_conf": 0.3753,
+          "accuracy": 0.3846,
+          "gap": 0.0093
+        },
+        {
+          "bin": "0.4-0.5",
+          "count": 75,
+          "mean_conf": 0.4541,
+          "accuracy": 0.4667,
+          "gap": 0.0125
+        },
+        {
+          "bin": "0.5-0.6",
+          "count": 126,
+          "mean_conf": 0.5501,
+          "accuracy": 0.5556,
+          "gap": 0.0054
+        },
+        {
+          "bin": "0.6-0.7",
+          "count": 149,
+          "mean_conf": 0.6539,
+          "accuracy": 0.7047,
+          "gap": 0.0508
+        },
+        {
+          "bin": "0.7-0.8",
+          "count": 161,
+          "mean_conf": 0.7522,
+          "accuracy": 0.8261,
+          "gap": 0.0739
+        },
+        {
+          "bin": "0.8-0.9",
+          "count": 197,
+          "mean_conf": 0.8526,
+          "accuracy": 0.8223,
+          "gap": 0.0302
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 322,
+          "mean_conf": 0.9541,
+          "accuracy": 0.9379,
+          "gap": 0.0162
+        }
+      ]
+    },
+    "M4_V3_3_INT8_8L_Ref": {
+      "model_key": "M4_V3_3_INT8_8L_Ref",
+      "accuracy": 0.767,
+      "macro_f1": 0.766,
+      "uar": 0.7681,
+      "speaker_cluster_ci95": {
+        "n_speakers": 24,
+        "n_boot": 5000,
+        "ci95_accuracy": [
+          0.7188,
+          0.8106
+        ],
+        "ci95_macro_f1": [
+          0.7186,
+          0.8083
+        ]
+      },
+      "uncalibrated_ece": 0.0447,
+      "temp_scaled_ece": 0.0276,
+      "mce_10bin": 0.0982,
+      "brier": 0.339,
+      "nll": 0.6425,
+      "mean_temperature": 0.8883,
+      "per_class": {
+        "ANG": {
+          "precision": 0.8643,
+          "recall": 0.8958,
+          "f1": 0.8798,
+          "support": 192
+        },
+        "FEA": {
+          "precision": 0.8325,
+          "recall": 0.8542,
+          "f1": 0.8432,
+          "support": 192
+        },
+        "HAP": {
+          "precision": 0.7283,
+          "recall": 0.6979,
+          "f1": 0.7128,
+          "support": 192
+        },
+        "NEU": {
+          "precision": 0.8104,
+          "recall": 0.7569,
+          "f1": 0.7828,
+          "support": 288
+        },
+        "SAD": {
+          "precision": 0.5894,
+          "recall": 0.6354,
+          "f1": 0.6115,
+          "support": 192
+        }
+      },
+      "sad_vs_neu": {
+        "sad_recall": 0.6354,
+        "sad_precision": 0.5894,
+        "sad_f1": 0.6115,
+        "neu_recall": 0.7569,
+        "neu_f1": 0.7828,
+        "sad_misclassified_as_neu_count": 37,
+        "neu_misclassified_as_sad_count": 47,
+        "sad_total": 192,
+        "neu_total": 288
+      },
+      "confusion_matrix": [
+        [
+          172,
+          3,
+          11,
+          0,
+          6
+        ],
+        [
+          4,
+          164,
+          4,
+          1,
+          19
+        ],
+        [
+          18,
+          14,
+          134,
+          13,
+          13
+        ],
+        [
+          2,
+          2,
+          19,
+          218,
+          47
+        ],
+        [
+          3,
+          14,
+          16,
+          37,
+          122
+        ]
+      ],
+      "per_fold": [
+        {
+          "fold": 0,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "accuracy": 0.8239,
+          "macro_f1": 0.8095,
+          "temperature": 0.943
+        },
+        {
+          "fold": 1,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "accuracy": 0.6818,
+          "macro_f1": 0.6666,
+          "temperature": 0.8448
+        },
+        {
+          "fold": 2,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "accuracy": 0.733,
+          "macro_f1": 0.733,
+          "temperature": 0.8416
+        },
+        {
+          "fold": 3,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "accuracy": 0.7614,
+          "macro_f1": 0.769,
+          "temperature": 0.8625
+        },
+        {
+          "fold": 4,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "accuracy": 0.8239,
+          "macro_f1": 0.8239,
+          "temperature": 0.9165
+        },
+        {
+          "fold": 5,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "accuracy": 0.7784,
+          "macro_f1": 0.7712,
+          "temperature": 0.9213
+        }
+      ],
+      "speaker_summary": {
+        "mean_acc": 0.767,
+        "std_acc": 0.1152,
+        "min_acc": 0.4773,
+        "max_acc": 0.9318
+      },
+      "per_speaker": {
+        "RAV_01": {
+          "n": 44,
+          "accuracy": 0.7727,
+          "macro_f1": 0.7552,
+          "sad_recall": 0.375
+        },
+        "RAV_02": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8855,
+          "sad_recall": 0.5
+        },
+        "RAV_03": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7381,
+          "sad_recall": 0.5
+        },
+        "RAV_04": {
+          "n": 44,
+          "accuracy": 0.6364,
+          "macro_f1": 0.6237,
+          "sad_recall": 0.25
+        },
+        "RAV_05": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7284,
+          "sad_recall": 0.75
+        },
+        "RAV_06": {
+          "n": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.8048,
+          "sad_recall": 0.625
+        },
+        "RAV_07": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8804,
+          "sad_recall": 0.875
+        },
+        "RAV_08": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8626,
+          "sad_recall": 0.875
+        },
+        "RAV_09": {
+          "n": 44,
+          "accuracy": 0.4773,
+          "macro_f1": 0.4842,
+          "sad_recall": 1.0
+        },
+        "RAV_10": {
+          "n": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.7052,
+          "sad_recall": 0.875
+        },
+        "RAV_11": {
+          "n": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.5984,
+          "sad_recall": 0.125
+        },
+        "RAV_12": {
+          "n": 44,
+          "accuracy": 0.8182,
+          "macro_f1": 0.777,
+          "sad_recall": 0.25
+        },
+        "RAV_13": {
+          "n": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5746,
+          "sad_recall": 0.0
+        },
+        "RAV_14": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8723,
+          "sad_recall": 0.875
+        },
+        "RAV_15": {
+          "n": 44,
+          "accuracy": 0.9318,
+          "macro_f1": 0.9307,
+          "sad_recall": 1.0
+        },
+        "RAV_16": {
+          "n": 44,
+          "accuracy": 0.7045,
+          "macro_f1": 0.6409,
+          "sad_recall": 0.875
+        },
+        "RAV_17": {
+          "n": 44,
+          "accuracy": 0.6136,
+          "macro_f1": 0.5919,
+          "sad_recall": 0.25
+        },
+        "RAV_18": {
+          "n": 44,
+          "accuracy": 0.8636,
+          "macro_f1": 0.8547,
+          "sad_recall": 0.5
+        },
+        "RAV_19": {
+          "n": 44,
+          "accuracy": 0.8409,
+          "macro_f1": 0.8355,
+          "sad_recall": 0.75
+        },
+        "RAV_20": {
+          "n": 44,
+          "accuracy": 0.6591,
+          "macro_f1": 0.6736,
+          "sad_recall": 1.0
+        },
+        "RAV_21": {
+          "n": 44,
+          "accuracy": 0.9091,
+          "macro_f1": 0.9017,
+          "sad_recall": 0.75
+        },
+        "RAV_22": {
+          "n": 44,
+          "accuracy": 0.8864,
+          "macro_f1": 0.8952,
+          "sad_recall": 1.0
+        },
+        "RAV_23": {
+          "n": 44,
+          "accuracy": 0.7273,
+          "macro_f1": 0.7235,
+          "sad_recall": 0.75
+        },
+        "RAV_24": {
+          "n": 44,
+          "accuracy": 0.7955,
+          "macro_f1": 0.7891,
+          "sad_recall": 0.5
+        }
+      },
+      "calibration_bins": [
+        {
+          "bin": "0.0-0.1",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.1-0.2",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.2-0.3",
+          "count": 0,
+          "mean_conf": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "bin": "0.3-0.4",
+          "count": 30,
+          "mean_conf": 0.3549,
+          "accuracy": 0.3667,
+          "gap": 0.0118
+        },
+        {
+          "bin": "0.4-0.5",
+          "count": 71,
+          "mean_conf": 0.4583,
+          "accuracy": 0.3662,
+          "gap": 0.0921
+        },
+        {
+          "bin": "0.5-0.6",
+          "count": 125,
+          "mean_conf": 0.5498,
+          "accuracy": 0.648,
+          "gap": 0.0982
+        },
+        {
+          "bin": "0.6-0.7",
+          "count": 155,
+          "mean_conf": 0.6562,
+          "accuracy": 0.671,
+          "gap": 0.0147
+        },
+        {
+          "bin": "0.7-0.8",
+          "count": 186,
+          "mean_conf": 0.748,
+          "accuracy": 0.7688,
+          "gap": 0.0208
+        },
+        {
+          "bin": "0.8-0.9",
+          "count": 179,
+          "mean_conf": 0.8524,
+          "accuracy": 0.8324,
+          "gap": 0.02
+        },
+        {
+          "bin": "0.9-1.0",
+          "count": 310,
+          "mean_conf": 0.9541,
+          "accuracy": 0.9548,
+          "gap": 0.0008
+        }
+      ]
+    }
+  },
+  "paired_speaker_wilcoxon_tests": [
+    {
+      "comparison": "M3_ONNX_INT8_vs_M3_PyTorch_INT8",
+      "mean_speaker_acc_delta": 0.0028,
+      "median_speaker_acc_delta": 0.0,
+      "wilcoxon_p": 0.749043,
+      "nonzero_speakers": 20
+    },
+    {
+      "comparison": "M3_ONNX_INT8_vs_M1_FusedFast",
+      "mean_speaker_acc_delta": 0.125,
+      "median_speaker_acc_delta": 0.1364,
+      "wilcoxon_p": 8.8e-05,
+      "nonzero_speakers": 24
+    },
+    {
+      "comparison": "M3_ONNX_INT8_vs_M4_INT8_8L",
+      "mean_speaker_acc_delta": 0.0066,
+      "median_speaker_acc_delta": 0.0227,
+      "wilcoxon_p": 0.68361,
+      "nonzero_speakers": 22
+    },
+    {
+      "comparison": "M3_PyTorch_INT8_vs_M4_INT8_8L",
+      "mean_speaker_acc_delta": 0.0038,
+      "median_speaker_acc_delta": 0.0227,
+      "wilcoxon_p": 0.727068,
+      "nonzero_speakers": 21
+    }
+  ]
+}

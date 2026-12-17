@@ -22,4 +22,20 @@ class AppConfig {
     }
     return 'http://127.0.0.1:8000';
   }
+
+  /// Phase V3.1 opt-in flags (disabled by default to preserve legacy behavior).
+  static const bool enableAudioWorkletResampler = bool.fromEnvironment(
+    'ENABLE_VOICE_AUDIOWORKLET',
+    defaultValue: false,
+  );
+
+  static const bool useTrustedVoiceBackendProxy = bool.fromEnvironment(
+    'USE_TRUSTED_VOICE_PROXY',
+    defaultValue: false,
+  );
+
+  static const bool voicePilotOptIn = bool.fromEnvironment(
+    'ENABLE_VOICE_PIPELINE_PILOT',
+    defaultValue: false,
+  );
 }

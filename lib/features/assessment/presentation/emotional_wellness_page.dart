@@ -2139,7 +2139,9 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       if (!mounted || _currentResident.id != residentId) return;
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
-        if (decoded is Map<String, dynamic> && decoded['embedding'] != null) {
+        if (decoded is Map<String, dynamic> &&
+            decoded['embedding'] is List &&
+            (decoded['embedding'] as List).length == 14) {
           setState(() {
             _enrolledSpeakerProfile = decoded;
             _backgroundVoiceBlocked = false;
@@ -2244,6 +2246,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
       }
 
       timer.cancel();
+      await LiveVoiceCaptureService.instance.flush();
       final enrollWav = LiveVoiceCaptureService.instance.exportRecordedWavBytes();
       LiveVoiceCaptureService.instance.stop();
       setState(() {
@@ -2265,7 +2268,13 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         return;
       }
 
-      final enrollRes = await VocalEmotionAiService.enrollElderVoiceBaseline(enrollWav);
+      final int? parsedResidentId = int.tryParse(_currentResident.id);
+      final String? authToken = ref.read(authProvider).state.token;
+      final enrollRes = await VocalEmotionAiService.enrollElderVoiceBaseline(
+        enrollWav,
+        residentId: parsedResidentId,
+        authToken: authToken,
+      );
       if (!mounted) return;
       final bool enrolledOk = enrollRes.enrolled && enrollRes.speakerProfile != null;
       if (enrolledOk) {
@@ -2475,10 +2484,10 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
           });
 
           // Sync real recorded WAV audio + DSP features periodically (~1.6s) with Sinhala+RAVDESS backend.
-          // Auto-release stale in-flight locks (>6s) and keep syncing even when quiet speech dips below local DSP VAD.
+          // Auto-release stale in-flight locks (>13s) and keep syncing even when quiet speech dips below local DSP VAD.
           if (_isVoiceAiInFlight &&
               _voiceAiInFlightStartedAt != null &&
-              now.difference(_voiceAiInFlightStartedAt!).inSeconds >= 6) {
+              now.difference(_voiceAiInFlightStartedAt!).inSeconds >= 13) {
             _isVoiceAiInFlight = false;
             _voiceAiInFlightStartedAt = null;
           }
@@ -2510,6 +2519,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
               acousticFeatures: frame.acousticFeatures,
               speakerProfile: _enrolledSpeakerProfile,
               spokenText: recentText,
+              residentId: int.tryParse(_currentResident.id),
+              authToken: ref.read(authProvider).state.token,
             );
             reqFuture.then((res) {
               if (!mounted || !_isRecording) return;
@@ -2526,7 +2537,22 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                     _vocalWellnessScore = 0.0;
                   }
                 });
-              } else if (hasSpeakerLock && !res.isModelInference) {
+              } else if (res.status == 'invalid_speaker_profile') {
+                final isSinhala = ref.read(languageProvider).isSinhala;
+                _saveSpeakerProfile(_currentResident.id, null);
+                setState(() {
+                  _enrolledSpeakerProfile = null;
+                  _backgroundVoiceBlocked = false;
+                  _speakerGuardStatus = isSinhala
+                      ? 'හඬ Lock පැතිකඩ යාවත්කාලීන කළ යුතුයි — නැවත Lock කරන්න.'
+                      : 'Voice lock profile expired — please re-enroll for 3s.';
+                });
+              } else if (res.status == 'consent_denied') {
+                setState(() {
+                  _backgroundVoiceBlocked = false;
+                  _speakerGuardStatus = res.statusNote;
+                });
+              } else if (hasSpeakerLock && !res.isFromBackend) {
                 // Speaker lock requires live AI service verification; do not let offline DSP classify
                 final isSinhala = ref.read(languageProvider).isSinhala;
                 setState(() {
@@ -2550,16 +2576,22 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
                   _vocalWellnessScore = res.vocalWellnessScore;
                   _applyVoiceBehaviorIndicators(res.acousticProfile);
                 });
-              } else if (!res.isReliable && !frame.isReliable) {
-                // Backend confirmed silence/noise only; reflect Listening state if idle > 3s
-                if (_lastLiveSpeechDetectedAt == null ||
-                    DateTime.now().difference(_lastLiveSpeechDetectedAt!).inMilliseconds >= 3000) {
-                  setState(() {
+              } else if (!res.isReliable) {
+                // Backend responded online (200 OK) with insufficient/quiet/low-confidence speech
+                final bool resetIdleBadge = !frame.isReliable &&
+                    (_lastLiveSpeechDetectedAt == null ||
+                        DateTime.now().difference(_lastLiveSpeechDetectedAt!).inMilliseconds >= 3000);
+                setState(() {
+                  _backgroundVoiceBlocked = false;
+                  if (res.isFromBackend) {
+                    _speakerGuardStatus = '';
+                  }
+                  if (resetIdleBadge) {
                     _voiceEmotion = 'Listening for clear voice...';
                     _voiceConfidence = 0.0;
                     _micStatusNotice = res.statusNote;
-                  });
-                }
+                  }
+                });
               }
             }).catchError((Object e) {
               debugPrint('Live voice AI sync error: $e');
@@ -2621,6 +2653,7 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
   Future<void> _stopRecordingSession() async {
     if (!_isRecording) return;
       final sessionFeatures = LiveVoiceCaptureService.instance.getSessionAcousticFeatures();
+      await LiveVoiceCaptureService.instance.flush();
       final wavBytes = LiveVoiceCaptureService.instance.exportRecordedWavBytes();
 
       setState(() {
@@ -2655,6 +2688,8 @@ class _EmotionalWellnessPageState extends ConsumerState<EmotionalWellnessPage>
         acousticFeatures: sessionFeatures,
         speakerProfile: _enrolledSpeakerProfile,
         spokenText: _spokenText.trim(),
+        residentId: int.tryParse(_currentResident.id),
+        authToken: ref.read(authProvider).state.token,
       );
       if (!mounted) return;
 

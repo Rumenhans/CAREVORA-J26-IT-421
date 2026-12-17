@@ -1,0 +1,25 @@
+python-interpreter-path = "carevora-ai-service/experimental_phase_v3_5/.venv/Scripts/python.exe"
+preset = "basic"
+project-includes = ["carevora-ai-service/*.py", "carevora-ai-service/tests/**/*.py", "carevora-ai-service/experimental_phase_v3_5/scripts/**/*.py"]
+project-excludes = [
+  "**/.venv/**",
+  "**/venv/**",
+  "**/__pycache__/**",
+  "build/**",
+  ".dart_tool/**",
+  "carevora-backend/**",
+  "carevora-ai-service/data/**",
+  "carevora-ai-service/evaluation_datasets/**",
+  "carevora-ai-service/models/**",
+  "carevora-ai-service/experimental_phase_v3_*/artifacts/**",
+  "carevora-ai-service/experimental_phase_v3_*/cache/**",
+  "carevora-ai-service/experimental_phase_v3_*/outputs/**",
+]
+search-path = [
+  "carevora-ai-service",
+  "carevora-ai-service/experimental_voice_pipeline",
+  "carevora-ai-service/experimental_phase_v3_2",
+  "carevora-ai-service/experimental_phase_v3_3",
+  "carevora-ai-service/experimental_phase_v3_4/scripts",
+  "carevora-ai-service/experimental_phase_v3_5/scripts",
+]

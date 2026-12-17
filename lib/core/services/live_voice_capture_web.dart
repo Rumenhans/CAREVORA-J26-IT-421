@@ -4,6 +4,7 @@ import 'dart:js_interop_unsafe';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
+import '../../core/config/app_config.dart';
 import '../../features/assessment/application/voice_acoustic_analyzer.dart';
 import 'live_voice_capture_service.dart';
 
@@ -20,16 +21,24 @@ class WebLiveVoiceCaptureService implements LiveVoiceCaptureService {
   JSObject? _analyser;
   JSObject? _source;
   JSObject? _processor;
+  JSObject? _workletNode;
+  JSObject? _workletPort;
   JSObject? _muteGain;
   JSObject? _activeTrack;
   JSFunction? _trackEndedHandler;
   JSFunction? _onAudioProcessHandler;
+  JSFunction? _onWorkletMessageHandler;
   Timer? _analysisTimer;
 
   bool _isRecording = false;
   double _currentVolume = 0.0;
   String? _lastError;
   bool _capturedViaScriptProcessor = false;
+  bool _capturedViaAudioWorklet = false;
+  int _expectedWorkletSeq = 0;
+  int _sessionNonce = 0;
+  int _flushSeq = 0;
+  Completer<void>? _flushCompleter;
 
   final VoiceAcousticWindowAnalyzer _slidingAnalyzer =
       VoiceAcousticWindowAnalyzer(windowDurationSec: 3.5);
@@ -62,8 +71,12 @@ class WebLiveVoiceCaptureService implements LiveVoiceCaptureService {
     void Function(String reason)? onStreamError,
   }) async {
     stop();
+    _sessionNonce++;
+    final int activeNonce = _sessionNonce;
     _lastError = null;
     _capturedViaScriptProcessor = false;
+    _capturedViaAudioWorklet = false;
+    _expectedWorkletSeq = 0;
     _slidingAnalyzer.reset();
     _sessionAnalyzer.reset();
     _recordedPcm16.clear();
@@ -163,8 +176,95 @@ class WebLiveVoiceCaptureService implements LiveVoiceCaptureService {
       );
       _source!.callMethod('connect'.toJS, _analyser!);
 
-      // Attach gap-free 16 kHz PCM16 capture via ScriptProcessorNode (widely supported in Chrome/Edge)
-      if (_audioContext!.has('createScriptProcessor')) {
+      // Preferred V3.1 flag-gated 63-tap Hamming FIR AudioWorklet path with ordered chunks.
+      // Automatically falls back to legacy ScriptProcessorNode when disabled or unsupported.
+      bool attachedWorklet = false;
+      if (AppConfig.enableAudioWorkletResampler && _audioContext!.has('audioWorklet')) {
+        try {
+          final worklet = _audioContext!.getProperty<JSObject?>('audioWorklet'.toJS);
+          if (worklet != null && worklet.has('addModule')) {
+            await worklet
+                .callMethod<JSPromise<JSAny?>>(
+                  'addModule'.toJS,
+                  'audio_worklets/carevora_16k_resampler.js'.toJS,
+                )
+                .toDart;
+            final workletCtor = globalContext.getProperty<JSFunction?>('AudioWorkletNode'.toJS);
+            if (workletCtor != null) {
+              final opts = <String, Object>{
+                'numberOfInputs': 1,
+                'numberOfOutputs': 1,
+                'channelCount': 1,
+                'processorOptions': <String, Object>{
+                  'inputSampleRate': sampleRate,
+                  'targetSampleRate': _targetWavSampleRate,
+                  'numTaps': 63,
+                  'batchSize': 800,
+                },
+              }.jsify()!;
+              _workletNode = workletCtor.callAsConstructor<JSObject>(
+                _audioContext!,
+                'carevora-antialiased-16k-processor'.toJS,
+                opts,
+              );
+              _workletPort = _workletNode!.getProperty<JSObject?>('port'.toJS);
+              _muteGain = _audioContext!.callMethod<JSObject>('createGain'.toJS);
+              _muteGain!.getProperty<JSObject>('gain'.toJS).setProperty('value'.toJS, 0.0.toJS);
+
+              _onWorkletMessageHandler = ((JSObject event) {
+                final bool flushWaiting =
+                    _flushCompleter != null && !_flushCompleter!.isCompleted;
+                if ((!_isRecording && !flushWaiting) || activeNonce != _sessionNonce) {
+                  return;
+                }
+                try {
+                  final data = event.getProperty<JSObject?>('data'.toJS);
+                  if (data == null) return;
+                  final num? seqNum = (data.getProperty<JSNumber?>('seq'.toJS))?.toDartDouble;
+                  if (seqNum != null) {
+                    final int seq = seqNum.toInt();
+                    if (seq < _expectedWorkletSeq) return; // drop duplicate/stale chunk
+                    _expectedWorkletSeq = seq + 1;
+                  }
+                  final pcmArr = data.getProperty<JSInt16Array?>('samples'.toJS);
+                  if (pcmArr != null) {
+                    final dartSamples = pcmArr.toDart;
+                    if (dartSamples.isNotEmpty) {
+                      _capturedViaAudioWorklet = true;
+                      _recordedPcm16.addAll(dartSamples);
+                      _trimRollingPcmBuffer();
+                    }
+                  }
+                  final String? msgType =
+                      data.getProperty<JSString?>('type'.toJS)?.toDart;
+                  if (msgType == 'flushed' &&
+                      _flushCompleter != null &&
+                      !_flushCompleter!.isCompleted) {
+                    _flushCompleter!.complete();
+                  }
+                } catch (e) {
+                  debugPrint('AudioWorklet chunk receive error: $e');
+                }
+              }).toJS;
+
+              if (_workletPort != null) {
+                _workletPort!.setProperty('onmessage'.toJS, _onWorkletMessageHandler!);
+              }
+              _source!.callMethod('connect'.toJS, _workletNode!);
+              _workletNode!.callMethod('connect'.toJS, _muteGain!);
+              final dest = _audioContext!.getProperty<JSObject>('destination'.toJS);
+              _muteGain!.callMethod('connect'.toJS, dest);
+              attachedWorklet = true;
+            }
+          }
+        } catch (e) {
+          debugPrint('AudioWorklet unavailable, falling back to ScriptProcessorNode: $e');
+          attachedWorklet = false;
+        }
+      }
+
+      // Attach gap-free 16 kHz PCM16 capture via ScriptProcessorNode (widely supported fallback)
+      if (!attachedWorklet && _audioContext!.has('createScriptProcessor')) {
         try {
           _processor = _audioContext!.callMethod<JSObject>(
             'createScriptProcessor'.toJS,
@@ -269,8 +369,8 @@ class WebLiveVoiceCaptureService implements LiveVoiceCaptureService {
             zeroFramesStreak = 0;
           }
 
-          // Backup hop-sampling if ScriptProcessorNode did not trigger in this environment.
-          if (!_capturedViaScriptProcessor) {
+          // Backup hop-sampling if neither AudioWorklet nor ScriptProcessorNode triggered.
+          if (!_capturedViaScriptProcessor && !_capturedViaAudioWorklet) {
             final startIdx = math.max(0, 2048 - samplesPerHop);
             for (int i = startIdx; i < 2048; i += captureStep) {
               _recordedPcm16.add((samples[i] * 32767.0).round().clamp(-32768, 32767));
@@ -456,7 +556,46 @@ class WebLiveVoiceCaptureService implements LiveVoiceCaptureService {
   }
 
   @override
+  Future<void> flush() async {
+    if (_workletPort == null || !_workletPort!.has('postMessage')) {
+      return;
+    }
+    if (_flushCompleter != null && !_flushCompleter!.isCompleted) {
+      _flushCompleter!.complete();
+    }
+    final completer = Completer<void>();
+    _flushCompleter = completer;
+    _flushSeq++;
+    try {
+      _workletPort!.callMethod(
+        'postMessage'.toJS,
+        (<String, Object>{'type': 'flush', 'flushId': _flushSeq}).jsify()!,
+      );
+      await completer.future.timeout(
+        const Duration(milliseconds: 180),
+        onTimeout: () {},
+      );
+    } catch (e) {
+      debugPrint('AudioWorklet flush error: $e');
+    } finally {
+      if (identical(_flushCompleter, completer)) {
+        _flushCompleter = null;
+      }
+    }
+  }
+
+  @override
   void stop() {
+    if (_flushCompleter != null && !_flushCompleter!.isCompleted) {
+      _flushCompleter!.complete();
+    }
+    _flushCompleter = null;
+    if (_workletPort != null && _workletPort!.has('postMessage')) {
+      try {
+        _workletPort!.callMethod('postMessage'.toJS, (<String, Object>{'type': 'stop'}).jsify()!);
+      } catch (_) {}
+    }
+    _sessionNonce++;
     _isRecording = false;
     _analysisTimer?.cancel();
     _analysisTimer = null;
@@ -468,6 +607,17 @@ class WebLiveVoiceCaptureService implements LiveVoiceCaptureService {
     }
     _trackEndedHandler = null;
     _activeTrack = null;
+
+    try {
+      _workletPort?.setProperty('onmessage'.toJS, null);
+    } catch (_) {}
+    _onWorkletMessageHandler = null;
+    _workletPort = null;
+
+    try {
+      _workletNode?.callMethod('disconnect'.toJS);
+    } catch (_) {}
+    _workletNode = null;
 
     try {
       _processor?.setProperty('onaudioprocess'.toJS, null);

@@ -1,0 +1,230 @@
+{
+  "rir_inventory": {
+    "real_recorded_rir_datasets_found": 0,
+    "checked_directories": [
+      "carevora-ai-service/data",
+      "Downloads"
+    ],
+    "simulation_method": "Synthetic Allen-Berkley image-source + exponential late-tail IR (strictly disjoint train vs test room configs)."
+  },
+  "rir_evaluation": {
+    "clean_speech": {
+      "M1_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.5795,
+        "all_mf1": 0.5594,
+        "accepted_acc": 0.5795,
+        "ece": 0.0927
+      },
+      "M1_RIR_Dereverb": {
+        "admission_rate": 1.0,
+        "all_acc": 0.5909,
+        "all_mf1": 0.5692,
+        "accepted_acc": 0.5909,
+        "ece": 0.0658
+      },
+      "M3_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.8068,
+        "all_mf1": 0.8089,
+        "accepted_acc": 0.8068,
+        "ece": 0.0903
+      },
+      "M3_RIR_Dereverb": {
+        "admission_rate": 1.0,
+        "all_acc": 0.75,
+        "all_mf1": 0.7553,
+        "accepted_acc": 0.75,
+        "ece": 0.1101
+      }
+    },
+    "mild_reverb_025s": {
+      "M1_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.4602,
+        "all_mf1": 0.3834,
+        "accepted_acc": 0.4602,
+        "ece": 0.1309
+      },
+      "M1_RIR_Dereverb": {
+        "admission_rate": 0.9034,
+        "all_acc": 0.517,
+        "all_mf1": 0.5098,
+        "accepted_acc": 0.5723,
+        "ece": 0.1213
+      },
+      "M3_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.5625,
+        "all_mf1": 0.5031,
+        "accepted_acc": 0.5625,
+        "ece": 0.122
+      },
+      "M3_RIR_Dereverb": {
+        "admission_rate": 0.9034,
+        "all_acc": 0.608,
+        "all_mf1": 0.6223,
+        "accepted_acc": 0.673,
+        "ece": 0.0888
+      }
+    },
+    "moderate_reverb_045s": {
+      "M1_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.4545,
+        "all_mf1": 0.3565,
+        "accepted_acc": 0.4545,
+        "ece": 0.0962
+      },
+      "M1_RIR_Dereverb": {
+        "admission_rate": 0.892,
+        "all_acc": 0.5227,
+        "all_mf1": 0.5348,
+        "accepted_acc": 0.586,
+        "ece": 0.0654
+      },
+      "M3_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.4432,
+        "all_mf1": 0.3408,
+        "accepted_acc": 0.4432,
+        "ece": 0.1262
+      },
+      "M3_RIR_Dereverb": {
+        "admission_rate": 0.892,
+        "all_acc": 0.625,
+        "all_mf1": 0.6488,
+        "accepted_acc": 0.7006,
+        "ece": 0.0304
+      }
+    },
+    "severe_reverb_072s": {
+      "M1_Base": {
+        "admission_rate": 0.9716,
+        "all_acc": 0.3636,
+        "all_mf1": 0.2654,
+        "accepted_acc": 0.3743,
+        "ece": 0.1045
+      },
+      "M1_RIR_Dereverb": {
+        "admission_rate": 0.8636,
+        "all_acc": 0.4659,
+        "all_mf1": 0.4855,
+        "accepted_acc": 0.5395,
+        "ece": 0.1433
+      },
+      "M3_Base": {
+        "admission_rate": 0.9716,
+        "all_acc": 0.3295,
+        "all_mf1": 0.1994,
+        "accepted_acc": 0.3392,
+        "ece": 0.2183
+      },
+      "M3_RIR_Dereverb": {
+        "admission_rate": 0.8636,
+        "all_acc": 0.5284,
+        "all_mf1": 0.5508,
+        "accepted_acc": 0.6118,
+        "ece": 0.1079
+      }
+    },
+    "quiet_-18db": {
+      "M1_Base": {
+        "admission_rate": 0.9375,
+        "all_acc": 0.5,
+        "all_mf1": 0.4974,
+        "accepted_acc": 0.5333,
+        "ece": 0.1064
+      },
+      "M1_RIR_Dereverb": {
+        "admission_rate": 0.9148,
+        "all_acc": 0.4659,
+        "all_mf1": 0.4845,
+        "accepted_acc": 0.5093,
+        "ece": 0.1053
+      },
+      "M3_Base": {
+        "admission_rate": 0.9375,
+        "all_acc": 0.6818,
+        "all_mf1": 0.7054,
+        "accepted_acc": 0.7273,
+        "ece": 0.0967
+      },
+      "M3_RIR_Dereverb": {
+        "admission_rate": 0.9148,
+        "all_acc": 0.5511,
+        "all_mf1": 0.5674,
+        "accepted_acc": 0.6025,
+        "ece": 0.1129
+      }
+    },
+    "pink_noise_15db_snr": {
+      "M1_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.3182,
+        "all_mf1": 0.251,
+        "accepted_acc": 0.3182,
+        "ece": 0.3658
+      },
+      "M1_RIR_Dereverb": {
+        "admission_rate": 1.0,
+        "all_acc": 0.4261,
+        "all_mf1": 0.3342,
+        "accepted_acc": 0.4261,
+        "ece": 0.2109
+      },
+      "M3_Base": {
+        "admission_rate": 1.0,
+        "all_acc": 0.642,
+        "all_mf1": 0.6097,
+        "accepted_acc": 0.642,
+        "ece": 0.0964
+      },
+      "M3_RIR_Dereverb": {
+        "admission_rate": 1.0,
+        "all_acc": 0.5852,
+        "all_mf1": 0.5269,
+        "accepted_acc": 0.5852,
+        "ece": 0.0881
+      }
+    }
+  },
+  "cross_language_acoustic_shift": {
+    "real_sinhala_elderly_human_clips": 0,
+    "datasets": {
+      "ravdess_english_24spk": {
+        "label": "RAVDESS (24 English Actors, Reference)",
+        "samples": 1056,
+        "w2v_6l_cosine_to_english_ravdess": 1.0,
+        "f0_mean_hz": 209.5,
+        "f0_iqr_st": 4.494,
+        "pause_ratio": 0.577,
+        "voiced_ratio": 0.438,
+        "spectral_tilt_slope": -1.739,
+        "shimmer_db": 1.531
+      },
+      "sinhala_single_speaker_jithara": {
+        "label": "SIN_01 (Single Human Sinhala Speaker, Non-Generalizable)",
+        "samples": 499,
+        "w2v_6l_cosine_to_english_ravdess": 0.97395,
+        "f0_mean_hz": 238.6,
+        "f0_iqr_st": 4.485,
+        "pause_ratio": 0.521,
+        "voiced_ratio": 0.491,
+        "spectral_tilt_slope": -2.403,
+        "shimmer_db": 1.251
+      },
+      "sinhala_edge_tts_multispeaker": {
+        "label": "Edge-TTS (Synthetic Sinhala Voices, NOT Human)",
+        "samples": 540,
+        "w2v_6l_cosine_to_english_ravdess": 0.93227,
+        "f0_mean_hz": 162.5,
+        "f0_iqr_st": 1.521,
+        "pause_ratio": 0.318,
+        "voiced_ratio": 0.692,
+        "spectral_tilt_slope": -2.778,
+        "shimmer_db": 1.261
+      }
+    }
+  }
+}

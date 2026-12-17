@@ -1,0 +1,97 @@
+{
+  "phase": "CAREVORA Phase V3.4 Resource Benchmarks",
+  "resource_benchmarks": {
+    "M1_V3_3_Baseline": {
+      "model": "M1_V3_3_Baseline",
+      "cold_init_ms": 52.02,
+      "warmup_ms": [
+        51.8,
+        50.82,
+        47.0
+      ],
+      "median_ms": 61.34,
+      "p95_ms": 76.97,
+      "mean_ms": 62.97,
+      "rss_start_mb": 184.22,
+      "rss_after_load_mb": 187.31,
+      "steady_state_rss_mb": 192.49,
+      "peak_rss_mb": 205.04,
+      "serialized_disk_mb": 1.98
+    },
+    "M1_V3_4_FusedFast": {
+      "model": "M1_V3_4_FusedFast",
+      "cold_init_ms": 74.61,
+      "warmup_ms": [
+        37.68,
+        40.25,
+        36.95
+      ],
+      "median_ms": 39.31,
+      "p95_ms": 43.63,
+      "mean_ms": 39.77,
+      "rss_start_mb": 183.45,
+      "rss_after_load_mb": 186.55,
+      "steady_state_rss_mb": 188.68,
+      "peak_rss_mb": 206.21,
+      "serialized_disk_mb": 1.98
+    },
+    "M3_PyTorch_FP32_6L": {
+      "model": "M3_PyTorch_FP32_6L",
+      "cold_init_ms": 386.17,
+      "warmup_ms": [
+        406.49,
+        410.36,
+        371.51
+      ],
+      "median_ms": 421.63,
+      "p95_ms": 519.63,
+      "mean_ms": 433.52,
+      "rss_start_mb": 183.84,
+      "rss_after_load_mb": 500.88,
+      "steady_state_rss_mb": 790.29,
+      "peak_rss_mb": 880.73,
+      "serialized_disk_mb": 364.33
+    },
+    "M3_PyTorch_Eager_INT8_6L": {
+      "model": "M3_PyTorch_Eager_INT8_6L",
+      "cold_init_ms": 1103.44,
+      "warmup_ms": [
+        371.22,
+        351.38,
+        312.43
+      ],
+      "median_ms": 342.25,
+      "p95_ms": 382.0,
+      "mean_ms": 342.19,
+      "rss_start_mb": 183.98,
+      "rss_after_load_mb": 923.76,
+      "steady_state_rss_mb": 1064.15,
+      "peak_rss_mb": 1142.39,
+      "serialized_disk_mb": 364.33
+    },
+    "M3_PreSerialized_INT8_6L": {
+      "model": "M3_PreSerialized_INT8_6L",
+      "cold_init_ms": 1873.54,
+      "warmup_ms": [
+        358.63,
+        350.71,
+        339.04
+      ],
+      "median_ms": 328.84,
+      "p95_ms": 370.34,
+      "mean_ms": 333.97,
+      "rss_start_mb": 183.76,
+      "rss_after_load_mb": 684.08,
+      "steady_state_rss_mb": 829.17,
+      "peak_rss_mb": 943.37,
+      "serialized_disk_mb": 78.72
+    }
+  },
+  "onnx_status": {
+    "onnx_installed": false,
+    "onnxruntime_installed": false,
+    "onnxscript_installed": false,
+    "onnx_export_attempted": "blocked_missing_dependency",
+    "onnx_export_error": "OnnxExporterError: Module onnx is not installed!"
+  }
+}

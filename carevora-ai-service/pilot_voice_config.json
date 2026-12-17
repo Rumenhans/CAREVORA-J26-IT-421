@@ -1,0 +1,9 @@
+{
+  "global_default": "legacy",
+  "pilot_enabled": false,
+  "pilot_pipeline": "v3_1_p2",
+  "pilot_resident_ids": [],
+  "quarantine_sinhala_hybrid_in_pilot": true,
+  "require_server_consent": true,
+  "notes": "CAREVORA Phase V3.1 controlled voice pilot configuration. Global default stays 'legacy' and pilot remains disabled until separate approval."
+}

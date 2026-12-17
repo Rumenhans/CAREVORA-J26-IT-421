@@ -1,0 +1,6830 @@
+{
+  "metadata": {
+    "phase": "CAREVORA Phase V3.2 Model Evaluation & Calibration",
+    "seed": 42,
+    "default_voice_pipeline": "legacy",
+    "pilot_enabled": false,
+    "protected_artifacts_sha256_unchanged": true,
+    "protected_sha256_hashes": {
+      "carevora-ai-service/audio_analyzer.py": "F6DB5F259C7C1F02BAEA068F753A8B06B64CE5F91A6AFD97A7852BC2022116C7",
+      "carevora-ai-service/main.py": "2ADF6067A6F8176BAD5E47B382B29577C93B19039932CCFC6AC0E6A374FDF635",
+      "carevora-ai-service/pilot_voice_config.json": "D2CDBA0A6FB9AD65D6843626872AFAEC74FD3240F4FD5FF423B805DDA4D9A617",
+      "carevora-ai-service/models/carevora_vocal_model.joblib": "5DE3753C81F247858B1A4250A20FAF8CB19BF747A8682449AF66D0A22659B5BD",
+      "carevora-ai-service/models/carevora_vocal_ravdess_model.joblib": "5CFCE6932ECEF4D3866FCA4D5BA0A4A5AAEC83F72C6371679B5BB9DE44A4BB79",
+      "carevora-ai-service/models/carevora_vocal_sinhala_model.joblib": "DA77FD7B2A05710B4E668E0D15C48E49E5E046DEDA9188FE3773AEBD2D457CEA",
+      "carevora-ai-service/models/carevora_high_risk_model.joblib": "3FBB37673EFEB61C24A3A0BF896F2B1008EE56BA5C0A7E1D206BFF060B0D383C",
+      "carevora-ai-service/models/carevora_trajectory_model.joblib": "3258CB263CC51C2C5B05538DAF1DCA3042E462C9DED6610EC9A026344CCF56BB",
+      "carevora-ai-service/models/carevora_cognitive_model.joblib": "CD844046D7953594AA3476D71F2F9791E0A1CBC18BCA0B53C42AAD5C3E807236",
+      "carevora-ai-service/models/face_detection_yunet_2023mar.onnx": "8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4",
+      "carevora-ai-service/clean_seed_emotion.pth": "9CA95CD5CDC25BCA58786590BC93A18383419B1EC87B13A3EE162BBE1E9A8573",
+      "carevora-ai-service/emotion_model.pth": "5B320E3A5ABA0390C0D2FF758167297EED1C1C99D4488C4FAC553B295B90012A",
+      "carevora-ai-service/emotion_model_checkpoint.pth": "0A494AD1AF12F834151560E121C9CE62E6D34CC742ABCEA773D05296CB279CB3",
+      "carevora-ai-service/emotion_model_synthetic.pth": "C0B414C97ADCB3915E4C14DA73CB59D388A9E59C68267E2F5A2722F7970A1EF7",
+      "carevora-ai-service/emotion_synthetic_calibrator.joblib": "F4AC4557F9E470930C888BD20AD2DB4B661AE33A03E001F6A7575A253E3C43B6",
+      "carevora-ai-service/resnet18_emotion_synthetic.pth": "E08186942310BF704730C938F802B711E3CCFB43B25F4B27C74E3F377B023D95"
+    },
+    "hardware_software_environment": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+      "logical_cpu_cores": 12,
+      "python_version": "3.13.14",
+      "torch_version": "2.14.0+cpu",
+      "transformers_version": "5.17.0",
+      "sklearn_version": "1.6.1",
+      "scipy_version": "1.18.1",
+      "cuda_available": false
+    }
+  },
+  "dataset_integrity_audit": {
+    "ravdess_total_speech_files": 1248,
+    "ravdess_5c_clips": 1056,
+    "ravdess_6c_clips": 1248,
+    "ravdess_speakers": 24,
+    "ravdess_5c_class_distribution": {
+      "ANG": 192,
+      "FEA": 192,
+      "HAP": 192,
+      "NEU": 288,
+      "SAD": 192
+    },
+    "ravdess_6c_class_distribution": {
+      "ANG": 192,
+      "DIS": 192,
+      "FEA": 192,
+      "HAP": 192,
+      "NEU": 288,
+      "SAD": 192
+    },
+    "crema_d_cached_sample": {
+      "total_clips": 10,
+      "clips_5c": 8,
+      "speakers": [
+        "CREMA_1077",
+        "CREMA_1078"
+      ],
+      "provenance": "Real human acted (underpowered external cache, NOT full CREMA-D)"
+    },
+    "sinhala_single_speaker_jithara": {
+      "clips": 499,
+      "speakers": 1,
+      "provenance": "Single human speaker (excluded from cross-speaker claims)"
+    },
+    "sinhala_edge_tts_multispeaker": {
+      "clips": 540,
+      "tts_voices": 2,
+      "provenance": "Synthetic Microsoft Edge Neural TTS + DSP gain/tremor (NOT genuine human speech)"
+    },
+    "vocal_30pca": {
+      "samples": 36000,
+      "provenance": "Synthetic Gaussian PCA centroid vectors (0 waveforms)"
+    },
+    "real_sinhala_elderly_human_clips": 0
+  },
+  "legacy_and_v3_1_baselines_actors_21_24": {
+    "legacy_prod_5c_n176": {
+      "total_submitted": 176,
+      "accepted_samples": 140,
+      "rejection_rate": 0.2045,
+      "all_submitted": {
+        "accuracy": 0.4318,
+        "macro_f1": 0.4724,
+        "uar": 0.45
+      },
+      "accepted_only": {
+        "accuracy": 0.5429,
+        "uar": 0.5327,
+        "macro_f1": 0.5356,
+        "weighted_f1": 0.5383,
+        "per_class": {
+          "ANG": {
+            "support": 30,
+            "precision": 0.7333,
+            "recall": 0.7333,
+            "f1": 0.7333
+          },
+          "FEA": {
+            "support": 30,
+            "precision": 0.5882,
+            "recall": 0.3333,
+            "f1": 0.4255
+          },
+          "HAP": {
+            "support": 31,
+            "precision": 0.3898,
+            "recall": 0.7419,
+            "f1": 0.5111
+          },
+          "NEU": {
+            "support": 25,
+            "precision": 0.6667,
+            "recall": 0.48,
+            "f1": 0.5581
+          },
+          "SAD": {
+            "support": 24,
+            "precision": 0.5625,
+            "recall": 0.375,
+            "f1": 0.45
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            3,
+            4,
+            0,
+            1
+          ],
+          [
+            1,
+            10,
+            14,
+            1,
+            4
+          ],
+          [
+            3,
+            4,
+            23,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            12,
+            12,
+            1
+          ],
+          [
+            4,
+            0,
+            6,
+            5,
+            9
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.1781,
+          "mce_10bin": 0.9771,
+          "brier_multiclass": 0.689,
+          "nll_logloss": 1.7365,
+          "mean_confidence": 0.6986,
+          "actual_accuracy": 0.5429,
+          "overconfidence_gap": 0.1558,
+          "bins": [
+            {
+              "bin": "0.0-0.1",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.1-0.2",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.2-0.3",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 20,
+              "mean_conf": 0.4718,
+              "accuracy": 0.55,
+              "gap": 0.0782
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 29,
+              "mean_conf": 0.5543,
+              "accuracy": 0.4483,
+              "gap": 0.1061
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 16,
+              "mean_conf": 0.6339,
+              "accuracy": 0.5,
+              "gap": 0.1339
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 30,
+              "mean_conf": 0.7514,
+              "accuracy": 0.6667,
+              "gap": 0.0847
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 34,
+              "mean_conf": 0.849,
+              "accuracy": 0.7059,
+              "gap": 0.1431
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 11,
+              "mean_conf": 0.9771,
+              "accuracy": 0.0,
+              "gap": 0.9771
+            }
+          ]
+        },
+        "speaker_metrics": {
+          "speaker_count": 4,
+          "speaker_mean_accuracy": 0.5576,
+          "speaker_std_accuracy": 0.0937,
+          "ci95_accuracy": [
+            0.4691,
+            0.6441
+          ],
+          "ci95_macro_f1": [
+            0.4443,
+            0.5924
+          ],
+          "per_speaker": {
+            "RAV_21": {
+              "samples": 40,
+              "accuracy": 0.5,
+              "macro_f1": 0.3683
+            },
+            "RAV_22": {
+              "samples": 31,
+              "accuracy": 0.6129,
+              "macro_f1": 0.4825
+            },
+            "RAV_23": {
+              "samples": 41,
+              "accuracy": 0.439,
+              "macro_f1": 0.4655
+            },
+            "RAV_24": {
+              "samples": 28,
+              "accuracy": 0.6786,
+              "macro_f1": 0.5273
+            }
+          }
+        }
+      },
+      "coverage_vs_accuracy": [
+        {
+          "threshold": 0.0,
+          "accepted": 140,
+          "rejected": 36,
+          "coverage": 0.7955,
+          "rejection_rate": 0.2045,
+          "accepted_accuracy": 0.5429,
+          "accepted_macro_f1": 0.5356
+        },
+        {
+          "threshold": 0.3,
+          "accepted": 140,
+          "rejected": 36,
+          "coverage": 0.7955,
+          "rejection_rate": 0.2045,
+          "accepted_accuracy": 0.5429,
+          "accepted_macro_f1": 0.5356
+        },
+        {
+          "threshold": 0.4,
+          "accepted": 140,
+          "rejected": 36,
+          "coverage": 0.7955,
+          "rejection_rate": 0.2045,
+          "accepted_accuracy": 0.5429,
+          "accepted_macro_f1": 0.5356
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 120,
+          "rejected": 56,
+          "coverage": 0.6818,
+          "rejection_rate": 0.3182,
+          "accepted_accuracy": 0.5417,
+          "accepted_macro_f1": 0.5344
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 91,
+          "rejected": 85,
+          "coverage": 0.517,
+          "rejection_rate": 0.483,
+          "accepted_accuracy": 0.5714,
+          "accepted_macro_f1": 0.5504
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 75,
+          "rejected": 101,
+          "coverage": 0.4261,
+          "rejection_rate": 0.5739,
+          "accepted_accuracy": 0.5867,
+          "accepted_macro_f1": 0.5767
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 45,
+          "rejected": 131,
+          "coverage": 0.2557,
+          "rejection_rate": 0.7443,
+          "accepted_accuracy": 0.5333,
+          "accepted_macro_f1": 0.3891
+        }
+      ],
+      "gate_rejected_count": 36,
+      "low_confidence_rejected_count": 0,
+      "dis_top1_predictions_count": 0
+    },
+    "v3_1_combined_quarantined_5c_n176": {
+      "total_submitted": 176,
+      "accepted_samples": 160,
+      "rejection_rate": 0.0909,
+      "all_submitted": {
+        "accuracy": 0.5341,
+        "macro_f1": 0.5557,
+        "uar": 0.5437
+      },
+      "accepted_only": {
+        "accuracy": 0.5875,
+        "uar": 0.588,
+        "macro_f1": 0.5853,
+        "weighted_f1": 0.5903,
+        "per_class": {
+          "ANG": {
+            "support": 31,
+            "precision": 0.7179,
+            "recall": 0.9032,
+            "f1": 0.8
+          },
+          "FEA": {
+            "support": 31,
+            "precision": 0.5862,
+            "recall": 0.5484,
+            "f1": 0.5667
+          },
+          "HAP": {
+            "support": 31,
+            "precision": 0.3542,
+            "recall": 0.5484,
+            "f1": 0.4304
+          },
+          "NEU": {
+            "support": 42,
+            "precision": 0.8077,
+            "recall": 0.5,
+            "f1": 0.6176
+          },
+          "SAD": {
+            "support": 25,
+            "precision": 0.6111,
+            "recall": 0.44,
+            "f1": 0.5116
+          }
+        },
+        "confusion_matrix": [
+          [
+            28,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            2,
+            17,
+            10,
+            1,
+            1
+          ],
+          [
+            5,
+            8,
+            17,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            16,
+            21,
+            5
+          ],
+          [
+            4,
+            3,
+            3,
+            4,
+            11
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.2767,
+          "mce_10bin": 0.5026,
+          "brier_multiclass": 0.6561,
+          "nll_logloss": 2.0358,
+          "mean_confidence": 0.862,
+          "actual_accuracy": 0.5875,
+          "overconfidence_gap": 0.2745,
+          "bins": [
+            {
+              "bin": "0.0-0.1",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.1-0.2",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.2-0.3",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 2,
+              "mean_conf": 0.4143,
+              "accuracy": 0.5,
+              "gap": 0.0857
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 4,
+              "mean_conf": 0.5511,
+              "accuracy": 0.25,
+              "gap": 0.3011
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 5,
+              "mean_conf": 0.6289,
+              "accuracy": 0.6,
+              "gap": 0.0289
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 19,
+              "mean_conf": 0.7658,
+              "accuracy": 0.2632,
+              "gap": 0.5026
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 88,
+              "mean_conf": 0.8666,
+              "accuracy": 0.6023,
+              "gap": 0.2644
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 42,
+              "mean_conf": 0.9745,
+              "accuracy": 0.7381,
+              "gap": 0.2365
+            }
+          ]
+        },
+        "speaker_metrics": {
+          "speaker_count": 4,
+          "speaker_mean_accuracy": 0.5898,
+          "speaker_std_accuracy": 0.1512,
+          "ci95_accuracy": [
+            0.4192,
+            0.6988
+          ],
+          "ci95_macro_f1": [
+            0.4406,
+            0.6916
+          ],
+          "per_speaker": {
+            "RAV_21": {
+              "samples": 35,
+              "accuracy": 0.6286,
+              "macro_f1": 0.6215
+            },
+            "RAV_22": {
+              "samples": 41,
+              "accuracy": 0.6829,
+              "macro_f1": 0.6819
+            },
+            "RAV_23": {
+              "samples": 42,
+              "accuracy": 0.3333,
+              "macro_f1": 0.3452
+            },
+            "RAV_24": {
+              "samples": 42,
+              "accuracy": 0.7143,
+              "macro_f1": 0.6904
+            }
+          }
+        }
+      },
+      "coverage_vs_accuracy": [
+        {
+          "threshold": 0.0,
+          "accepted": 160,
+          "rejected": 16,
+          "coverage": 0.9091,
+          "rejection_rate": 0.0909,
+          "accepted_accuracy": 0.5875,
+          "accepted_macro_f1": 0.5853
+        },
+        {
+          "threshold": 0.3,
+          "accepted": 160,
+          "rejected": 16,
+          "coverage": 0.9091,
+          "rejection_rate": 0.0909,
+          "accepted_accuracy": 0.5875,
+          "accepted_macro_f1": 0.5853
+        },
+        {
+          "threshold": 0.4,
+          "accepted": 160,
+          "rejected": 16,
+          "coverage": 0.9091,
+          "rejection_rate": 0.0909,
+          "accepted_accuracy": 0.5875,
+          "accepted_macro_f1": 0.5853
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 158,
+          "rejected": 18,
+          "coverage": 0.8977,
+          "rejection_rate": 0.1023,
+          "accepted_accuracy": 0.5886,
+          "accepted_macro_f1": 0.5889
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 154,
+          "rejected": 22,
+          "coverage": 0.875,
+          "rejection_rate": 0.125,
+          "accepted_accuracy": 0.5974,
+          "accepted_macro_f1": 0.5995
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 149,
+          "rejected": 27,
+          "coverage": 0.8466,
+          "rejection_rate": 0.1534,
+          "accepted_accuracy": 0.5973,
+          "accepted_macro_f1": 0.6008
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 130,
+          "rejected": 46,
+          "coverage": 0.7386,
+          "rejection_rate": 0.2614,
+          "accepted_accuracy": 0.6462,
+          "accepted_macro_f1": 0.6393
+        }
+      ],
+      "gate_rejected_count": 0,
+      "low_confidence_rejected_count": 0,
+      "dis_top1_predictions_count": 16
+    },
+    "v3_1_combined_quarantined_5c_renorm_diagnostic_n176": {
+      "total_submitted": 176,
+      "accepted_samples": 176,
+      "rejection_rate": 0.0,
+      "all_submitted": {
+        "accuracy": 0.5625,
+        "macro_f1": 0.5581,
+        "uar": 0.5708
+      },
+      "accepted_only": {
+        "accuracy": 0.5625,
+        "uar": 0.5708,
+        "macro_f1": 0.5581,
+        "weighted_f1": 0.5617,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "precision": 0.6042,
+            "recall": 0.9062,
+            "f1": 0.725
+          },
+          "FEA": {
+            "support": 32,
+            "precision": 0.5667,
+            "recall": 0.5312,
+            "f1": 0.5484
+          },
+          "HAP": {
+            "support": 32,
+            "precision": 0.3469,
+            "recall": 0.5312,
+            "f1": 0.4198
+          },
+          "NEU": {
+            "support": 48,
+            "precision": 0.7931,
+            "recall": 0.4792,
+            "f1": 0.5974
+          },
+          "SAD": {
+            "support": 32,
+            "precision": 0.65,
+            "recall": 0.4062,
+            "f1": 0.5
+          }
+        },
+        "confusion_matrix": [
+          [
+            29,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            3,
+            17,
+            10,
+            1,
+            1
+          ],
+          [
+            5,
+            9,
+            17,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            17,
+            23,
+            5
+          ],
+          [
+            8,
+            3,
+            3,
+            5,
+            13
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.3029,
+          "mce_10bin": 0.5026,
+          "brier_multiclass": 0.6989,
+          "nll_logloss": 2.2749,
+          "mean_confidence": 0.8634,
+          "actual_accuracy": 0.5625,
+          "overconfidence_gap": 0.3009,
+          "bins": [
+            {
+              "bin": "0.0-0.1",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.1-0.2",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.2-0.3",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 2,
+              "mean_conf": 0.4143,
+              "accuracy": 0.5,
+              "gap": 0.0857
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 6,
+              "mean_conf": 0.5554,
+              "accuracy": 0.3333,
+              "gap": 0.222
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 6,
+              "mean_conf": 0.6342,
+              "accuracy": 0.5,
+              "gap": 0.1342
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 19,
+              "mean_conf": 0.7658,
+              "accuracy": 0.2632,
+              "gap": 0.5026
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 92,
+              "mean_conf": 0.8666,
+              "accuracy": 0.587,
+              "gap": 0.2797
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 51,
+              "mean_conf": 0.9748,
+              "accuracy": 0.6667,
+              "gap": 0.3082
+            }
+          ]
+        },
+        "speaker_metrics": {
+          "speaker_count": 4,
+          "speaker_mean_accuracy": 0.5625,
+          "speaker_std_accuracy": 0.1493,
+          "ci95_accuracy": [
+            0.4034,
+            0.6818
+          ],
+          "ci95_macro_f1": [
+            0.4152,
+            0.6757
+          ],
+          "per_speaker": {
+            "RAV_21": {
+              "samples": 44,
+              "accuracy": 0.5682,
+              "macro_f1": 0.5507
+            },
+            "RAV_22": {
+              "samples": 44,
+              "accuracy": 0.6591,
+              "macro_f1": 0.6562
+            },
+            "RAV_23": {
+              "samples": 44,
+              "accuracy": 0.3182,
+              "macro_f1": 0.321
+            },
+            "RAV_24": {
+              "samples": 44,
+              "accuracy": 0.7045,
+              "macro_f1": 0.6848
+            }
+          }
+        }
+      },
+      "coverage_vs_accuracy": [
+        {
+          "threshold": 0.0,
+          "accepted": 176,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.5625,
+          "accepted_macro_f1": 0.5581
+        },
+        {
+          "threshold": 0.3,
+          "accepted": 176,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.5625,
+          "accepted_macro_f1": 0.5581
+        },
+        {
+          "threshold": 0.4,
+          "accepted": 176,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.5625,
+          "accepted_macro_f1": 0.5581
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 174,
+          "rejected": 2,
+          "coverage": 0.9886,
+          "rejection_rate": 0.0114,
+          "accepted_accuracy": 0.5632,
+          "accepted_macro_f1": 0.5605
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 168,
+          "rejected": 8,
+          "coverage": 0.9545,
+          "rejection_rate": 0.0455,
+          "accepted_accuracy": 0.5714,
+          "accepted_macro_f1": 0.5679
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 162,
+          "rejected": 14,
+          "coverage": 0.9205,
+          "rejection_rate": 0.0795,
+          "accepted_accuracy": 0.5741,
+          "accepted_macro_f1": 0.5727
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 143,
+          "rejected": 33,
+          "coverage": 0.8125,
+          "rejection_rate": 0.1875,
+          "accepted_accuracy": 0.6154,
+          "accepted_macro_f1": 0.6049
+        }
+      ]
+    },
+    "v3_1_combined_quarantined_6c_native_n208": {
+      "total_submitted": 208,
+      "accepted_samples": 208,
+      "rejection_rate": 0.0,
+      "all_submitted": {
+        "accuracy": 0.5,
+        "macro_f1": 0.4916,
+        "uar": 0.5052
+      },
+      "accepted_only": {
+        "accuracy": 0.5,
+        "uar": 0.5052,
+        "macro_f1": 0.4916,
+        "weighted_f1": 0.4974,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "precision": 0.5385,
+            "recall": 0.875,
+            "f1": 0.6667
+          },
+          "DIS": {
+            "support": 32,
+            "precision": 0.3846,
+            "recall": 0.3125,
+            "f1": 0.3448
+          },
+          "FEA": {
+            "support": 32,
+            "precision": 0.5484,
+            "recall": 0.5312,
+            "f1": 0.5397
+          },
+          "HAP": {
+            "support": 32,
+            "precision": 0.3091,
+            "recall": 0.5312,
+            "f1": 0.3908
+          },
+          "NEU": {
+            "support": 48,
+            "precision": 0.8077,
+            "recall": 0.4375,
+            "f1": 0.5676
+          },
+          "SAD": {
+            "support": 32,
+            "precision": 0.6111,
+            "recall": 0.3438,
+            "f1": 0.44
+          }
+        },
+        "confusion_matrix": [
+          [
+            28,
+            1,
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            13,
+            10,
+            2,
+            7,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            17,
+            10,
+            1,
+            1
+          ],
+          [
+            5,
+            1,
+            8,
+            17,
+            0,
+            1
+          ],
+          [
+            0,
+            6,
+            0,
+            16,
+            21,
+            5
+          ],
+          [
+            4,
+            7,
+            3,
+            3,
+            4,
+            11
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.3244,
+          "mce_10bin": 0.6228,
+          "brier_multiclass": 0.7693,
+          "nll_logloss": 2.4998,
+          "mean_confidence": 0.8158,
+          "actual_accuracy": 0.5,
+          "overconfidence_gap": 0.3158,
+          "bins": [
+            {
+              "bin": "0.0-0.1",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.1-0.2",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.2-0.3",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 1,
+              "mean_conf": 0.3772,
+              "accuracy": 1.0,
+              "gap": 0.6228
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 4,
+              "mean_conf": 0.4321,
+              "accuracy": 0.5,
+              "gap": 0.0679
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 7,
+              "mean_conf": 0.5422,
+              "accuracy": 0.2857,
+              "gap": 0.2565
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 4,
+              "mean_conf": 0.6359,
+              "accuracy": 0.25,
+              "gap": 0.3859
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 55,
+              "mean_conf": 0.7589,
+              "accuracy": 0.3636,
+              "gap": 0.3953
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 117,
+              "mean_conf": 0.8573,
+              "accuracy": 0.5385,
+              "gap": 0.3188
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 20,
+              "mean_conf": 0.9603,
+              "accuracy": 0.75,
+              "gap": 0.2103
+            }
+          ]
+        },
+        "speaker_metrics": {
+          "speaker_count": 4,
+          "speaker_mean_accuracy": 0.5,
+          "speaker_std_accuracy": 0.1254,
+          "ci95_accuracy": [
+            0.3846,
+            0.6154
+          ],
+          "ci95_macro_f1": [
+            0.369,
+            0.6065
+          ],
+          "per_speaker": {
+            "RAV_21": {
+              "samples": 52,
+              "accuracy": 0.4231,
+              "macro_f1": 0.4036
+            },
+            "RAV_22": {
+              "samples": 52,
+              "accuracy": 0.5577,
+              "macro_f1": 0.5438
+            },
+            "RAV_23": {
+              "samples": 52,
+              "accuracy": 0.3462,
+              "macro_f1": 0.3486
+            },
+            "RAV_24": {
+              "samples": 52,
+              "accuracy": 0.6731,
+              "macro_f1": 0.658
+            }
+          }
+        }
+      },
+      "coverage_vs_accuracy": [
+        {
+          "threshold": 0.0,
+          "accepted": 208,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.5,
+          "accepted_macro_f1": 0.4916
+        },
+        {
+          "threshold": 0.3,
+          "accepted": 208,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.5,
+          "accepted_macro_f1": 0.4916
+        },
+        {
+          "threshold": 0.4,
+          "accepted": 207,
+          "rejected": 1,
+          "coverage": 0.9952,
+          "rejection_rate": 0.0048,
+          "accepted_accuracy": 0.4976,
+          "accepted_macro_f1": 0.4896
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 203,
+          "rejected": 5,
+          "coverage": 0.976,
+          "rejection_rate": 0.024,
+          "accepted_accuracy": 0.4975,
+          "accepted_macro_f1": 0.4915
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 196,
+          "rejected": 12,
+          "coverage": 0.9423,
+          "rejection_rate": 0.0577,
+          "accepted_accuracy": 0.5051,
+          "accepted_macro_f1": 0.5002
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 192,
+          "rejected": 16,
+          "coverage": 0.9231,
+          "rejection_rate": 0.0769,
+          "accepted_accuracy": 0.5104,
+          "accepted_macro_f1": 0.5066
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 137,
+          "rejected": 71,
+          "coverage": 0.6587,
+          "rejection_rate": 0.3413,
+          "accepted_accuracy": 0.5693,
+          "accepted_macro_f1": 0.5699
+        }
+      ],
+      "gate_rejected_count": 0,
+      "low_confidence_rejected_count": 0,
+      "dis_top1_predictions_count": 26
+    },
+    "v3_1_combined_unquarantined_sinhala_5c_n176": {
+      "total_submitted": 176,
+      "accepted_samples": 176,
+      "rejection_rate": 0.0,
+      "all_submitted": {
+        "accuracy": 0.608,
+        "macro_f1": 0.5939,
+        "uar": 0.6021
+      },
+      "accepted_only": {
+        "accuracy": 0.608,
+        "uar": 0.6021,
+        "macro_f1": 0.5939,
+        "weighted_f1": 0.6053,
+        "per_class": {
+          "ANG": {
+            "support": 32,
+            "precision": 0.7297,
+            "recall": 0.8438,
+            "f1": 0.7826
+          },
+          "FEA": {
+            "support": 32,
+            "precision": 0.6667,
+            "recall": 0.5,
+            "f1": 0.5714
+          },
+          "HAP": {
+            "support": 32,
+            "precision": 0.4074,
+            "recall": 0.6875,
+            "f1": 0.5116
+          },
+          "NEU": {
+            "support": 48,
+            "precision": 0.7805,
+            "recall": 0.6667,
+            "f1": 0.7191
+          },
+          "SAD": {
+            "support": 32,
+            "precision": 0.5,
+            "recall": 0.3125,
+            "f1": 0.3846
+          }
+        },
+        "confusion_matrix": [
+          [
+            27,
+            3,
+            1,
+            0,
+            1
+          ],
+          [
+            2,
+            16,
+            11,
+            0,
+            3
+          ],
+          [
+            3,
+            5,
+            22,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            11,
+            32,
+            5
+          ],
+          [
+            5,
+            0,
+            9,
+            8,
+            10
+          ]
+        ],
+        "calibration": {
+          "ece_10bin": 0.0703,
+          "mce_10bin": 0.1504,
+          "brier_multiclass": 0.5134,
+          "nll_logloss": 0.9782,
+          "mean_confidence": 0.6766,
+          "actual_accuracy": 0.608,
+          "overconfidence_gap": 0.0686,
+          "bins": [
+            {
+              "bin": "0.0-0.1",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.1-0.2",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.2-0.3",
+              "count": 0,
+              "mean_conf": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "bin": "0.3-0.4",
+              "count": 3,
+              "mean_conf": 0.3896,
+              "accuracy": 0.3333,
+              "gap": 0.0563
+            },
+            {
+              "bin": "0.4-0.5",
+              "count": 19,
+              "mean_conf": 0.4662,
+              "accuracy": 0.3158,
+              "gap": 0.1504
+            },
+            {
+              "bin": "0.5-0.6",
+              "count": 51,
+              "mean_conf": 0.5479,
+              "accuracy": 0.4706,
+              "gap": 0.0773
+            },
+            {
+              "bin": "0.6-0.7",
+              "count": 16,
+              "mean_conf": 0.6365,
+              "accuracy": 0.5,
+              "gap": 0.1365
+            },
+            {
+              "bin": "0.7-0.8",
+              "count": 32,
+              "mean_conf": 0.7544,
+              "accuracy": 0.7188,
+              "gap": 0.0357
+            },
+            {
+              "bin": "0.8-0.9",
+              "count": 53,
+              "mean_conf": 0.8477,
+              "accuracy": 0.8113,
+              "gap": 0.0364
+            },
+            {
+              "bin": "0.9-1.0",
+              "count": 2,
+              "mean_conf": 0.9282,
+              "accuracy": 1.0,
+              "gap": 0.0718
+            }
+          ]
+        },
+        "speaker_metrics": {
+          "speaker_count": 4,
+          "speaker_mean_accuracy": 0.6079,
+          "speaker_std_accuracy": 0.1536,
+          "ci95_accuracy": [
+            0.4545,
+            0.7386
+          ],
+          "ci95_macro_f1": [
+            0.464,
+            0.7345
+          ],
+          "per_speaker": {
+            "RAV_21": {
+              "samples": 44,
+              "accuracy": 0.5909,
+              "macro_f1": 0.5002
+            },
+            "RAV_22": {
+              "samples": 44,
+              "accuracy": 0.75,
+              "macro_f1": 0.7457
+            },
+            "RAV_23": {
+              "samples": 44,
+              "accuracy": 0.3636,
+              "macro_f1": 0.3837
+            },
+            "RAV_24": {
+              "samples": 44,
+              "accuracy": 0.7273,
+              "macro_f1": 0.7143
+            }
+          }
+        }
+      },
+      "coverage_vs_accuracy": [
+        {
+          "threshold": 0.0,
+          "accepted": 176,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.608,
+          "accepted_macro_f1": 0.5939
+        },
+        {
+          "threshold": 0.3,
+          "accepted": 176,
+          "rejected": 0,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "accepted_accuracy": 0.608,
+          "accepted_macro_f1": 0.5939
+        },
+        {
+          "threshold": 0.4,
+          "accepted": 173,
+          "rejected": 3,
+          "coverage": 0.983,
+          "rejection_rate": 0.017,
+          "accepted_accuracy": 0.6127,
+          "accepted_macro_f1": 0.5997
+        },
+        {
+          "threshold": 0.5,
+          "accepted": 154,
+          "rejected": 22,
+          "coverage": 0.875,
+          "rejection_rate": 0.125,
+          "accepted_accuracy": 0.6494,
+          "accepted_macro_f1": 0.6259
+        },
+        {
+          "threshold": 0.6,
+          "accepted": 103,
+          "rejected": 73,
+          "coverage": 0.5852,
+          "rejection_rate": 0.4148,
+          "accepted_accuracy": 0.7379,
+          "accepted_macro_f1": 0.6726
+        },
+        {
+          "threshold": 0.7,
+          "accepted": 87,
+          "rejected": 89,
+          "coverage": 0.4943,
+          "rejection_rate": 0.5057,
+          "accepted_accuracy": 0.7816,
+          "accepted_macro_f1": 0.7332
+        },
+        {
+          "threshold": 0.8,
+          "accepted": 55,
+          "rejected": 121,
+          "coverage": 0.3125,
+          "rejection_rate": 0.6875,
+          "accepted_accuracy": 0.8182,
+          "accepted_macro_f1": 0.7213
+        }
+      ],
+      "gate_rejected_count": 0,
+      "low_confidence_rejected_count": 0,
+      "dis_top1_predictions_count": 0
+    }
+  },
+  "groupkfold_24speaker_nested_calibration": {
+    "Exp4_Wav2Vec2_Probe": {
+      "fold_count": 6,
+      "total_clips": 1056,
+      "unique_speakers": 24,
+      "mean_fitted_temperature": 0.8132,
+      "std_fitted_temperature": 0.0211,
+      "per_fold": [
+        {
+          "fold": 0,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.7102,
+          "uncalibrated_ece": 0.1128,
+          "temp_scaled_acc": 0.7102,
+          "temp_scaled_ece": 0.091,
+          "fitted_temperature": 0.8246
+        },
+        {
+          "fold": 1,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.5966,
+          "uncalibrated_ece": 0.0862,
+          "temp_scaled_acc": 0.5966,
+          "temp_scaled_ece": 0.1053,
+          "fitted_temperature": 0.8396
+        },
+        {
+          "fold": 2,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.6534,
+          "uncalibrated_ece": 0.0869,
+          "temp_scaled_acc": 0.6534,
+          "temp_scaled_ece": 0.0669,
+          "fitted_temperature": 0.8147
+        },
+        {
+          "fold": 3,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.6818,
+          "uncalibrated_ece": 0.1118,
+          "temp_scaled_acc": 0.6818,
+          "temp_scaled_ece": 0.0819,
+          "fitted_temperature": 0.8283
+        },
+        {
+          "fold": 4,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.6989,
+          "uncalibrated_ece": 0.1203,
+          "temp_scaled_acc": 0.6989,
+          "temp_scaled_ece": 0.0639,
+          "fitted_temperature": 0.7781
+        },
+        {
+          "fold": 5,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.6818,
+          "uncalibrated_ece": 0.0893,
+          "temp_scaled_acc": 0.6818,
+          "temp_scaled_ece": 0.0581,
+          "fitted_temperature": 0.7938
+        }
+      ],
+      "calibration_comparison": {
+        "uncalibrated": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6705,
+            "macro_f1": 0.6521,
+            "uar": 0.6538
+          },
+          "accepted_only": {
+            "accuracy": 0.6705,
+            "uar": 0.6538,
+            "macro_f1": 0.6521,
+            "weighted_f1": 0.6604,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.6853,
+                "recall": 0.8281,
+                "f1": 0.75
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.7232,
+                "recall": 0.6667,
+                "f1": 0.6938
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.6351,
+                "recall": 0.4896,
+                "f1": 0.5529
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.6676,
+                "recall": 0.8368,
+                "f1": 0.7427
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.6232,
+                "recall": 0.4479,
+                "f1": 0.5212
+              }
+            },
+            "confusion_matrix": [
+              [
+                159,
+                7,
+                12,
+                11,
+                3
+              ],
+              [
+                22,
+                128,
+                14,
+                11,
+                17
+              ],
+              [
+                31,
+                21,
+                94,
+                30,
+                16
+              ],
+              [
+                14,
+                3,
+                14,
+                241,
+                16
+              ],
+              [
+                6,
+                18,
+                14,
+                68,
+                86
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0892,
+              "mce_10bin": 0.221,
+              "brier_multiclass": 0.4805,
+              "nll_logloss": 0.9083,
+              "mean_confidence": 0.5813,
+              "actual_accuracy": 0.6705,
+              "overconfidence_gap": -0.0892,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 8,
+                  "mean_conf": 0.279,
+                  "accuracy": 0.5,
+                  "gap": 0.221
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 71,
+                  "mean_conf": 0.3664,
+                  "accuracy": 0.4648,
+                  "gap": 0.0984
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 231,
+                  "mean_conf": 0.4539,
+                  "accuracy": 0.5065,
+                  "gap": 0.0526
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 260,
+                  "mean_conf": 0.5499,
+                  "accuracy": 0.6269,
+                  "gap": 0.0771
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 277,
+                  "mean_conf": 0.6465,
+                  "accuracy": 0.7401,
+                  "gap": 0.0936
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 174,
+                  "mean_conf": 0.745,
+                  "accuracy": 0.8736,
+                  "gap": 0.1286
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 35,
+                  "mean_conf": 0.8302,
+                  "accuracy": 0.9714,
+                  "gap": 0.1413
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6705,
+              "speaker_std_accuracy": 0.0991,
+              "ci95_accuracy": [
+                0.6316,
+                0.7074
+              ],
+              "ci95_macro_f1": [
+                0.6106,
+                0.6891
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7254
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6883
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.4937
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7553
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6191
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6205
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6658
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7099
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5634
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4664
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.574
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6907
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.5227,
+                  "macro_f1": 0.4027
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7312
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8057
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6531
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5096
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7285
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7061
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6265
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8139
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6827
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.3865
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7148
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6705,
+              "accepted_macro_f1": 0.6521
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1048,
+              "rejected": 8,
+              "coverage": 0.9924,
+              "rejection_rate": 0.0076,
+              "accepted_accuracy": 0.6718,
+              "accepted_macro_f1": 0.6527
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 977,
+              "rejected": 79,
+              "coverage": 0.9252,
+              "rejection_rate": 0.0748,
+              "accepted_accuracy": 0.6868,
+              "accepted_macro_f1": 0.665
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 746,
+              "rejected": 310,
+              "coverage": 0.7064,
+              "rejection_rate": 0.2936,
+              "accepted_accuracy": 0.7426,
+              "accepted_macro_f1": 0.7117
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 486,
+              "rejected": 570,
+              "coverage": 0.4602,
+              "rejection_rate": 0.5398,
+              "accepted_accuracy": 0.8045,
+              "accepted_macro_f1": 0.7681
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 209,
+              "rejected": 847,
+              "coverage": 0.1979,
+              "rejection_rate": 0.8021,
+              "accepted_accuracy": 0.89,
+              "accepted_macro_f1": 0.8496
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 35,
+              "rejected": 1021,
+              "coverage": 0.0331,
+              "rejection_rate": 0.9669,
+              "accepted_accuracy": 0.9714,
+              "accepted_macro_f1": 0.9704
+            }
+          ]
+        },
+        "temperature_scaling": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6705,
+            "macro_f1": 0.6521,
+            "uar": 0.6538
+          },
+          "accepted_only": {
+            "accuracy": 0.6705,
+            "uar": 0.6538,
+            "macro_f1": 0.6521,
+            "weighted_f1": 0.6604,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.6853,
+                "recall": 0.8281,
+                "f1": 0.75
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.7232,
+                "recall": 0.6667,
+                "f1": 0.6938
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.6351,
+                "recall": 0.4896,
+                "f1": 0.5529
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.6676,
+                "recall": 0.8368,
+                "f1": 0.7427
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.6232,
+                "recall": 0.4479,
+                "f1": 0.5212
+              }
+            },
+            "confusion_matrix": [
+              [
+                159,
+                7,
+                12,
+                11,
+                3
+              ],
+              [
+                22,
+                128,
+                14,
+                11,
+                17
+              ],
+              [
+                31,
+                21,
+                94,
+                30,
+                16
+              ],
+              [
+                14,
+                3,
+                14,
+                241,
+                16
+              ],
+              [
+                6,
+                18,
+                14,
+                68,
+                86
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0353,
+              "mce_10bin": 0.1101,
+              "brier_multiclass": 0.4713,
+              "nll_logloss": 0.8985,
+              "mean_confidence": 0.6352,
+              "actual_accuracy": 0.6705,
+              "overconfidence_gap": -0.0353,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 5,
+                  "mean_conf": 0.2899,
+                  "accuracy": 0.4,
+                  "gap": 0.1101
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 41,
+                  "mean_conf": 0.3613,
+                  "accuracy": 0.3902,
+                  "gap": 0.029
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 171,
+                  "mean_conf": 0.4596,
+                  "accuracy": 0.4795,
+                  "gap": 0.02
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 217,
+                  "mean_conf": 0.5507,
+                  "accuracy": 0.5991,
+                  "gap": 0.0484
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 246,
+                  "mean_conf": 0.651,
+                  "accuracy": 0.6829,
+                  "gap": 0.0319
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 222,
+                  "mean_conf": 0.7461,
+                  "accuracy": 0.7748,
+                  "gap": 0.0287
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 141,
+                  "mean_conf": 0.842,
+                  "accuracy": 0.8936,
+                  "gap": 0.0517
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 13,
+                  "mean_conf": 0.9171,
+                  "accuracy": 0.9231,
+                  "gap": 0.006
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6705,
+              "speaker_std_accuracy": 0.0991,
+              "ci95_accuracy": [
+                0.6316,
+                0.7074
+              ],
+              "ci95_macro_f1": [
+                0.6106,
+                0.6891
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7254
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6883
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.4937
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7553
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6191
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6205
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6658
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7099
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5634
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4664
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.574
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6907
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.5227,
+                  "macro_f1": 0.4027
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7312
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8057
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6531
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5096
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7285
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7061
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6265
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8139
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6827
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.3865
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7148
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6705,
+              "accepted_macro_f1": 0.6521
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1051,
+              "rejected": 5,
+              "coverage": 0.9953,
+              "rejection_rate": 0.0047,
+              "accepted_accuracy": 0.6717,
+              "accepted_macro_f1": 0.6529
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 1010,
+              "rejected": 46,
+              "coverage": 0.9564,
+              "rejection_rate": 0.0436,
+              "accepted_accuracy": 0.6832,
+              "accepted_macro_f1": 0.6635
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 839,
+              "rejected": 217,
+              "coverage": 0.7945,
+              "rejection_rate": 0.2055,
+              "accepted_accuracy": 0.7247,
+              "accepted_macro_f1": 0.6969
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 622,
+              "rejected": 434,
+              "coverage": 0.589,
+              "rejection_rate": 0.411,
+              "accepted_accuracy": 0.7685,
+              "accepted_macro_f1": 0.7333
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 376,
+              "rejected": 680,
+              "coverage": 0.3561,
+              "rejection_rate": 0.6439,
+              "accepted_accuracy": 0.8245,
+              "accepted_macro_f1": 0.7746
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 154,
+              "rejected": 902,
+              "coverage": 0.1458,
+              "rejection_rate": 0.8542,
+              "accepted_accuracy": 0.8961,
+              "accepted_macro_f1": 0.8617
+            }
+          ]
+        },
+        "sigmoid_platt_ovr": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6544,
+            "macro_f1": 0.6285,
+            "uar": 0.6358
+          },
+          "accepted_only": {
+            "accuracy": 0.6544,
+            "uar": 0.6358,
+            "macro_f1": 0.6285,
+            "weighted_f1": 0.638,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.6749,
+                "recall": 0.8542,
+                "f1": 0.754
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.6823,
+                "recall": 0.6823,
+                "f1": 0.6823
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.625,
+                "recall": 0.4167,
+                "f1": 0.5
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.6505,
+                "recall": 0.8403,
+                "f1": 0.7333
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.6116,
+                "recall": 0.3854,
+                "f1": 0.4728
+              }
+            },
+            "confusion_matrix": [
+              [
+                164,
+                7,
+                7,
+                11,
+                3
+              ],
+              [
+                21,
+                131,
+                14,
+                11,
+                15
+              ],
+              [
+                35,
+                30,
+                80,
+                33,
+                14
+              ],
+              [
+                16,
+                3,
+                12,
+                242,
+                15
+              ],
+              [
+                7,
+                21,
+                15,
+                75,
+                74
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0437,
+              "mce_10bin": 0.0836,
+              "brier_multiclass": 0.4801,
+              "nll_logloss": 0.93,
+              "mean_confidence": 0.6144,
+              "actual_accuracy": 0.6544,
+              "overconfidence_gap": -0.04,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 4,
+                  "mean_conf": 0.2904,
+                  "accuracy": 0.25,
+                  "gap": 0.0404
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 40,
+                  "mean_conf": 0.3672,
+                  "accuracy": 0.375,
+                  "gap": 0.0078
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 191,
+                  "mean_conf": 0.4597,
+                  "accuracy": 0.4503,
+                  "gap": 0.0095
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 262,
+                  "mean_conf": 0.5515,
+                  "accuracy": 0.5649,
+                  "gap": 0.0134
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 277,
+                  "mean_conf": 0.651,
+                  "accuracy": 0.7256,
+                  "gap": 0.0746
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 186,
+                  "mean_conf": 0.749,
+                  "accuracy": 0.8118,
+                  "gap": 0.0629
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 86,
+                  "mean_conf": 0.835,
+                  "accuracy": 0.9186,
+                  "gap": 0.0836
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 10,
+                  "mean_conf": 0.92,
+                  "accuracy": 1.0,
+                  "gap": 0.08
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6544,
+              "speaker_std_accuracy": 0.0951,
+              "ci95_accuracy": [
+                0.6174,
+                0.6903
+              ],
+              "ci95_macro_f1": [
+                0.5903,
+                0.6645
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6459
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.663
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4735
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7418
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6191
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.5905
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6658
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7099
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5634
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4675
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.5948
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6759
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.5227,
+                  "macro_f1": 0.4042
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.5911
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.7989
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.641
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.5682,
+                  "macro_f1": 0.4774
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6609
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7061
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5772
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7839
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6827
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.3988
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6858
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6544,
+              "accepted_macro_f1": 0.6285
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1052,
+              "rejected": 4,
+              "coverage": 0.9962,
+              "rejection_rate": 0.0038,
+              "accepted_accuracy": 0.6559,
+              "accepted_macro_f1": 0.6296
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 1012,
+              "rejected": 44,
+              "coverage": 0.9583,
+              "rejection_rate": 0.0417,
+              "accepted_accuracy": 0.667,
+              "accepted_macro_f1": 0.64
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 821,
+              "rejected": 235,
+              "coverage": 0.7775,
+              "rejection_rate": 0.2225,
+              "accepted_accuracy": 0.7174,
+              "accepted_macro_f1": 0.679
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 559,
+              "rejected": 497,
+              "coverage": 0.5294,
+              "rejection_rate": 0.4706,
+              "accepted_accuracy": 0.7889,
+              "accepted_macro_f1": 0.7443
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 282,
+              "rejected": 774,
+              "coverage": 0.267,
+              "rejection_rate": 0.733,
+              "accepted_accuracy": 0.8511,
+              "accepted_macro_f1": 0.8036
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 96,
+              "rejected": 960,
+              "coverage": 0.0909,
+              "rejection_rate": 0.9091,
+              "accepted_accuracy": 0.9271,
+              "accepted_macro_f1": 0.8926
+            }
+          ]
+        },
+        "isotonic_ovr": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6581,
+            "macro_f1": 0.6454,
+            "uar": 0.6465
+          },
+          "accepted_only": {
+            "accuracy": 0.6581,
+            "uar": 0.6465,
+            "macro_f1": 0.6454,
+            "weighted_f1": 0.653,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.7286,
+                "recall": 0.7969,
+                "f1": 0.7612
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.6878,
+                "recall": 0.6771,
+                "f1": 0.6824
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.5854,
+                "recall": 0.5,
+                "f1": 0.5393
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.6883,
+                "recall": 0.7743,
+                "f1": 0.7288
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.5503,
+                "recall": 0.4844,
+                "f1": 0.5152
+              }
+            },
+            "confusion_matrix": [
+              [
+                153,
+                10,
+                15,
+                10,
+                4
+              ],
+              [
+                15,
+                130,
+                19,
+                8,
+                20
+              ],
+              [
+                28,
+                28,
+                96,
+                24,
+                16
+              ],
+              [
+                11,
+                2,
+                16,
+                223,
+                36
+              ],
+              [
+                3,
+                19,
+                18,
+                59,
+                93
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0227,
+              "mce_10bin": 0.2193,
+              "brier_multiclass": 0.4769,
+              "nll_logloss": 0.9767,
+              "mean_confidence": 0.6591,
+              "actual_accuracy": 0.6581,
+              "overconfidence_gap": 0.001,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 2,
+                  "mean_conf": 0.2807,
+                  "accuracy": 0.5,
+                  "gap": 0.2193
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 38,
+                  "mean_conf": 0.3609,
+                  "accuracy": 0.3684,
+                  "gap": 0.0075
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 142,
+                  "mean_conf": 0.4622,
+                  "accuracy": 0.507,
+                  "gap": 0.0449
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 201,
+                  "mean_conf": 0.5516,
+                  "accuracy": 0.5124,
+                  "gap": 0.0392
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 219,
+                  "mean_conf": 0.6555,
+                  "accuracy": 0.6575,
+                  "gap": 0.002
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 253,
+                  "mean_conf": 0.7534,
+                  "accuracy": 0.7352,
+                  "gap": 0.0183
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 178,
+                  "mean_conf": 0.8432,
+                  "accuracy": 0.8539,
+                  "gap": 0.0108
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 23,
+                  "mean_conf": 0.9134,
+                  "accuracy": 1.0,
+                  "gap": 0.0866
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6582,
+              "speaker_std_accuracy": 0.1149,
+              "ci95_accuracy": [
+                0.6108,
+                0.7008
+              ],
+              "ci95_macro_f1": [
+                0.5984,
+                0.6854
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7067
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6725
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.5227,
+                  "macro_f1": 0.5278
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7074
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6454
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6148
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6663
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7319
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5455,
+                  "macro_f1": 0.5372
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4091,
+                  "macro_f1": 0.3953
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6051
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7168
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.4545,
+                  "macro_f1": 0.353
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7387
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7504
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6448
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.5258
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6721
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.735
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.5979
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7765
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7707
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.4091,
+                  "macro_f1": 0.3511
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7818
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6581,
+              "accepted_macro_f1": 0.6454
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1054,
+              "rejected": 2,
+              "coverage": 0.9981,
+              "rejection_rate": 0.0019,
+              "accepted_accuracy": 0.6584,
+              "accepted_macro_f1": 0.6457
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 1016,
+              "rejected": 40,
+              "coverage": 0.9621,
+              "rejection_rate": 0.0379,
+              "accepted_accuracy": 0.6693,
+              "accepted_macro_f1": 0.6555
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 874,
+              "rejected": 182,
+              "coverage": 0.8277,
+              "rejection_rate": 0.1723,
+              "accepted_accuracy": 0.6957,
+              "accepted_macro_f1": 0.6773
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 673,
+              "rejected": 383,
+              "coverage": 0.6373,
+              "rejection_rate": 0.3627,
+              "accepted_accuracy": 0.7504,
+              "accepted_macro_f1": 0.723
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 454,
+              "rejected": 602,
+              "coverage": 0.4299,
+              "rejection_rate": 0.5701,
+              "accepted_accuracy": 0.7952,
+              "accepted_macro_f1": 0.7488
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 201,
+              "rejected": 855,
+              "coverage": 0.1903,
+              "rejection_rate": 0.8097,
+              "accepted_accuracy": 0.8706,
+              "accepted_macro_f1": 0.8246
+            }
+          ]
+        }
+      }
+    },
+    "Exp5_Wav2Vec2_Plus_Prosody": {
+      "fold_count": 6,
+      "total_clips": 1056,
+      "unique_speakers": 24,
+      "mean_fitted_temperature": 0.6276,
+      "std_fitted_temperature": 0.014,
+      "per_fold": [
+        {
+          "fold": 0,
+          "test_speakers": [
+            "RAV_06",
+            "RAV_12",
+            "RAV_18",
+            "RAV_24"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.7102,
+          "uncalibrated_ece": 0.169,
+          "temp_scaled_acc": 0.7102,
+          "temp_scaled_ece": 0.0865,
+          "fitted_temperature": 0.6205
+        },
+        {
+          "fold": 1,
+          "test_speakers": [
+            "RAV_05",
+            "RAV_11",
+            "RAV_17",
+            "RAV_23"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.6307,
+          "uncalibrated_ece": 0.1171,
+          "temp_scaled_acc": 0.6307,
+          "temp_scaled_ece": 0.0932,
+          "fitted_temperature": 0.6015
+        },
+        {
+          "fold": 2,
+          "test_speakers": [
+            "RAV_04",
+            "RAV_10",
+            "RAV_16",
+            "RAV_22"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.7102,
+          "uncalibrated_ece": 0.1855,
+          "temp_scaled_acc": 0.7102,
+          "temp_scaled_ece": 0.105,
+          "fitted_temperature": 0.6457
+        },
+        {
+          "fold": 3,
+          "test_speakers": [
+            "RAV_03",
+            "RAV_09",
+            "RAV_15",
+            "RAV_21"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.6648,
+          "uncalibrated_ece": 0.15,
+          "temp_scaled_acc": 0.6648,
+          "temp_scaled_ece": 0.0879,
+          "fitted_temperature": 0.6375
+        },
+        {
+          "fold": 4,
+          "test_speakers": [
+            "RAV_02",
+            "RAV_08",
+            "RAV_14",
+            "RAV_20"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.7159,
+          "uncalibrated_ece": 0.1731,
+          "temp_scaled_acc": 0.7159,
+          "temp_scaled_ece": 0.0687,
+          "fitted_temperature": 0.6292
+        },
+        {
+          "fold": 5,
+          "test_speakers": [
+            "RAV_01",
+            "RAV_07",
+            "RAV_13",
+            "RAV_19"
+          ],
+          "samples": 176,
+          "uncalibrated_acc": 0.7159,
+          "uncalibrated_ece": 0.1769,
+          "temp_scaled_acc": 0.7159,
+          "temp_scaled_ece": 0.0633,
+          "fitted_temperature": 0.631
+        }
+      ],
+      "calibration_comparison": {
+        "uncalibrated": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6913,
+            "macro_f1": 0.6674,
+            "uar": 0.6712
+          },
+          "accepted_only": {
+            "accuracy": 0.6913,
+            "uar": 0.6712,
+            "macro_f1": 0.6674,
+            "weighted_f1": 0.6771,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.7692,
+                "recall": 0.8333,
+                "f1": 0.8
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.6897,
+                "recall": 0.7292,
+                "f1": 0.7089
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.6346,
+                "recall": 0.5156,
+                "f1": 0.569
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.6835,
+                "recall": 0.8924,
+                "f1": 0.7741
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.6549,
+                "recall": 0.3854,
+                "f1": 0.4852
+              }
+            },
+            "confusion_matrix": [
+              [
+                160,
+                12,
+                10,
+                7,
+                3
+              ],
+              [
+                12,
+                140,
+                17,
+                8,
+                15
+              ],
+              [
+                26,
+                30,
+                99,
+                25,
+                12
+              ],
+              [
+                6,
+                2,
+                14,
+                257,
+                9
+              ],
+              [
+                4,
+                19,
+                16,
+                79,
+                74
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.154,
+              "mce_10bin": 0.7271,
+              "brier_multiclass": 0.4632,
+              "nll_logloss": 0.8744,
+              "mean_confidence": 0.5373,
+              "actual_accuracy": 0.6913,
+              "overconfidence_gap": -0.154,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 6,
+                  "mean_conf": 0.2729,
+                  "accuracy": 1.0,
+                  "gap": 0.7271
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 125,
+                  "mean_conf": 0.3626,
+                  "accuracy": 0.408,
+                  "gap": 0.0454
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 267,
+                  "mean_conf": 0.4505,
+                  "accuracy": 0.5281,
+                  "gap": 0.0776
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 299,
+                  "mean_conf": 0.5486,
+                  "accuracy": 0.709,
+                  "gap": 0.1604
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 318,
+                  "mean_conf": 0.6504,
+                  "accuracy": 0.8805,
+                  "gap": 0.2301
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 41,
+                  "mean_conf": 0.7133,
+                  "accuracy": 0.9756,
+                  "gap": 0.2623
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6913,
+              "speaker_std_accuracy": 0.0948,
+              "ci95_accuracy": [
+                0.6515,
+                0.7263
+              ],
+              "ci95_macro_f1": [
+                0.6272,
+                0.7037
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7482
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7788
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6272
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7478
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6465
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6041
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7216
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.702
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.4269
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4844
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.5795
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.684
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5665
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6973
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7506
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6706
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.5682,
+                  "macro_f1": 0.4472
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.5648
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7408
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6186
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7389
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.8636,
+                  "macro_f1": 0.8494
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.5807
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8097
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6913,
+              "accepted_macro_f1": 0.6674
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1050,
+              "rejected": 6,
+              "coverage": 0.9943,
+              "rejection_rate": 0.0057,
+              "accepted_accuracy": 0.6895,
+              "accepted_macro_f1": 0.6643
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 925,
+              "rejected": 131,
+              "coverage": 0.8759,
+              "rejection_rate": 0.1241,
+              "accepted_accuracy": 0.7276,
+              "accepted_macro_f1": 0.6935
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 658,
+              "rejected": 398,
+              "coverage": 0.6231,
+              "rejection_rate": 0.3769,
+              "accepted_accuracy": 0.8085,
+              "accepted_macro_f1": 0.7326
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 359,
+              "rejected": 697,
+              "coverage": 0.34,
+              "rejection_rate": 0.66,
+              "accepted_accuracy": 0.8914,
+              "accepted_macro_f1": 0.5803
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 41,
+              "rejected": 1015,
+              "coverage": 0.0388,
+              "rejection_rate": 0.9612,
+              "accepted_accuracy": 0.9756,
+              "accepted_macro_f1": 0.56
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 0,
+              "rejected": 1056,
+              "coverage": 0.0,
+              "rejection_rate": 1.0,
+              "accepted_accuracy": 0.0,
+              "accepted_macro_f1": 0.0
+            }
+          ]
+        },
+        "temperature_scaling": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6913,
+            "macro_f1": 0.6674,
+            "uar": 0.6712
+          },
+          "accepted_only": {
+            "accuracy": 0.6913,
+            "uar": 0.6712,
+            "macro_f1": 0.6674,
+            "weighted_f1": 0.6771,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.7692,
+                "recall": 0.8333,
+                "f1": 0.8
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.6897,
+                "recall": 0.7292,
+                "f1": 0.7089
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.6346,
+                "recall": 0.5156,
+                "f1": 0.569
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.6835,
+                "recall": 0.8924,
+                "f1": 0.7741
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.6549,
+                "recall": 0.3854,
+                "f1": 0.4852
+              }
+            },
+            "confusion_matrix": [
+              [
+                160,
+                12,
+                10,
+                7,
+                3
+              ],
+              [
+                12,
+                140,
+                17,
+                8,
+                15
+              ],
+              [
+                26,
+                30,
+                99,
+                25,
+                12
+              ],
+              [
+                6,
+                2,
+                14,
+                257,
+                9
+              ],
+              [
+                4,
+                19,
+                16,
+                79,
+                74
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0529,
+              "mce_10bin": 0.7254,
+              "brier_multiclass": 0.4261,
+              "nll_logloss": 0.8027,
+              "mean_confidence": 0.666,
+              "actual_accuracy": 0.6913,
+              "overconfidence_gap": -0.0253,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 2,
+                  "mean_conf": 0.2746,
+                  "accuracy": 1.0,
+                  "gap": 0.7254
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 37,
+                  "mean_conf": 0.3657,
+                  "accuracy": 0.4324,
+                  "gap": 0.0668
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 144,
+                  "mean_conf": 0.4576,
+                  "accuracy": 0.4514,
+                  "gap": 0.0063
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 179,
+                  "mean_conf": 0.5512,
+                  "accuracy": 0.4749,
+                  "gap": 0.0763
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 199,
+                  "mean_conf": 0.6553,
+                  "accuracy": 0.6884,
+                  "gap": 0.0331
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 249,
+                  "mean_conf": 0.7539,
+                  "accuracy": 0.7831,
+                  "gap": 0.0292
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 243,
+                  "mean_conf": 0.8388,
+                  "accuracy": 0.9342,
+                  "gap": 0.0954
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 3,
+                  "mean_conf": 0.9052,
+                  "accuracy": 1.0,
+                  "gap": 0.0948
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6913,
+              "speaker_std_accuracy": 0.0948,
+              "ci95_accuracy": [
+                0.6515,
+                0.7263
+              ],
+              "ci95_macro_f1": [
+                0.6272,
+                0.7037
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7482
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7788
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6272
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7478
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6465
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6041
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7216
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.702
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.4269
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4844
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.5795
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.684
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5665
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6973
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7506
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6706
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.5682,
+                  "macro_f1": 0.4472
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.5648
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7408
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6186
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7389
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.8636,
+                  "macro_f1": 0.8494
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.5807
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8097
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6913,
+              "accepted_macro_f1": 0.6674
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1054,
+              "rejected": 2,
+              "coverage": 0.9981,
+              "rejection_rate": 0.0019,
+              "accepted_accuracy": 0.6907,
+              "accepted_macro_f1": 0.6663
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 1017,
+              "rejected": 39,
+              "coverage": 0.9631,
+              "rejection_rate": 0.0369,
+              "accepted_accuracy": 0.7001,
+              "accepted_macro_f1": 0.6734
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 873,
+              "rejected": 183,
+              "coverage": 0.8267,
+              "rejection_rate": 0.1733,
+              "accepted_accuracy": 0.7411,
+              "accepted_macro_f1": 0.6999
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 694,
+              "rejected": 362,
+              "coverage": 0.6572,
+              "rejection_rate": 0.3428,
+              "accepted_accuracy": 0.8098,
+              "accepted_macro_f1": 0.7414
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 495,
+              "rejected": 561,
+              "coverage": 0.4688,
+              "rejection_rate": 0.5312,
+              "accepted_accuracy": 0.8586,
+              "accepted_macro_f1": 0.6853
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 246,
+              "rejected": 810,
+              "coverage": 0.233,
+              "rejection_rate": 0.767,
+              "accepted_accuracy": 0.935,
+              "accepted_macro_f1": 0.6006
+            }
+          ]
+        },
+        "sigmoid_platt_ovr": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6932,
+            "macro_f1": 0.6713,
+            "uar": 0.6753
+          },
+          "accepted_only": {
+            "accuracy": 0.6932,
+            "uar": 0.6753,
+            "macro_f1": 0.6713,
+            "weighted_f1": 0.6814,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.7714,
+                "recall": 0.8438,
+                "f1": 0.806
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.6845,
+                "recall": 0.7344,
+                "f1": 0.7085
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.6323,
+                "recall": 0.5104,
+                "f1": 0.5648
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.709,
+                "recall": 0.8715,
+                "f1": 0.7819
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.6107,
+                "recall": 0.4167,
+                "f1": 0.4954
+              }
+            },
+            "confusion_matrix": [
+              [
+                162,
+                11,
+                9,
+                7,
+                3
+              ],
+              [
+                12,
+                141,
+                17,
+                5,
+                17
+              ],
+              [
+                26,
+                32,
+                98,
+                20,
+                16
+              ],
+              [
+                6,
+                2,
+                14,
+                251,
+                15
+              ],
+              [
+                4,
+                20,
+                17,
+                71,
+                80
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0684,
+              "mce_10bin": 0.7149,
+              "brier_multiclass": 0.4348,
+              "nll_logloss": 0.8257,
+              "mean_confidence": 0.6321,
+              "actual_accuracy": 0.6932,
+              "overconfidence_gap": -0.0611,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 1,
+                  "mean_conf": 0.2851,
+                  "accuracy": 1.0,
+                  "gap": 0.7149
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 35,
+                  "mean_conf": 0.3683,
+                  "accuracy": 0.4286,
+                  "gap": 0.0603
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 154,
+                  "mean_conf": 0.4601,
+                  "accuracy": 0.4351,
+                  "gap": 0.025
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 234,
+                  "mean_conf": 0.5542,
+                  "accuracy": 0.5684,
+                  "gap": 0.0142
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 263,
+                  "mean_conf": 0.6528,
+                  "accuracy": 0.6996,
+                  "gap": 0.0469
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 288,
+                  "mean_conf": 0.7463,
+                  "accuracy": 0.8819,
+                  "gap": 0.1356
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 80,
+                  "mean_conf": 0.8285,
+                  "accuracy": 0.9625,
+                  "gap": 0.134
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 1,
+                  "mean_conf": 0.901,
+                  "accuracy": 1.0,
+                  "gap": 0.099
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6932,
+              "speaker_std_accuracy": 0.1033,
+              "ci95_accuracy": [
+                0.6506,
+                0.7311
+              ],
+              "ci95_macro_f1": [
+                0.628,
+                0.7095
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7322
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7975
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6272
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.755
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6777
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6041
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7216
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.702
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.4255
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.4318,
+                  "macro_f1": 0.4282
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.587
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7709
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.5682,
+                  "macro_f1": 0.5286
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.692
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7751
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6978
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.4967
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.5836
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7408
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6415
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7219
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.8864,
+                  "macro_f1": 0.8783
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5557
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7752
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6932,
+              "accepted_macro_f1": 0.6713
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1055,
+              "rejected": 1,
+              "coverage": 0.9991,
+              "rejection_rate": 0.0009,
+              "accepted_accuracy": 0.6929,
+              "accepted_macro_f1": 0.6707
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 1020,
+              "rejected": 36,
+              "coverage": 0.9659,
+              "rejection_rate": 0.0341,
+              "accepted_accuracy": 0.702,
+              "accepted_macro_f1": 0.6784
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 866,
+              "rejected": 190,
+              "coverage": 0.8201,
+              "rejection_rate": 0.1799,
+              "accepted_accuracy": 0.7494,
+              "accepted_macro_f1": 0.714
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 632,
+              "rejected": 424,
+              "coverage": 0.5985,
+              "rejection_rate": 0.4015,
+              "accepted_accuracy": 0.8165,
+              "accepted_macro_f1": 0.731
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 369,
+              "rejected": 687,
+              "coverage": 0.3494,
+              "rejection_rate": 0.6506,
+              "accepted_accuracy": 0.8997,
+              "accepted_macro_f1": 0.7199
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 81,
+              "rejected": 975,
+              "coverage": 0.0767,
+              "rejection_rate": 0.9233,
+              "accepted_accuracy": 0.963,
+              "accepted_macro_f1": 0.8133
+            }
+          ]
+        },
+        "isotonic_ovr": {
+          "total_submitted": 1056,
+          "accepted_samples": 1056,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6951,
+            "macro_f1": 0.6851,
+            "uar": 0.6847
+          },
+          "accepted_only": {
+            "accuracy": 0.6951,
+            "uar": 0.6847,
+            "macro_f1": 0.6851,
+            "weighted_f1": 0.6931,
+            "per_class": {
+              "ANG": {
+                "support": 192,
+                "precision": 0.8216,
+                "recall": 0.7917,
+                "f1": 0.8064
+              },
+              "FEA": {
+                "support": 192,
+                "precision": 0.678,
+                "recall": 0.724,
+                "f1": 0.7003
+              },
+              "HAP": {
+                "support": 192,
+                "precision": 0.6096,
+                "recall": 0.5938,
+                "f1": 0.6016
+              },
+              "NEU": {
+                "support": 288,
+                "precision": 0.7492,
+                "recall": 0.7986,
+                "f1": 0.7731
+              },
+              "SAD": {
+                "support": 192,
+                "precision": 0.5756,
+                "recall": 0.5156,
+                "f1": 0.544
+              }
+            },
+            "confusion_matrix": [
+              [
+                152,
+                16,
+                13,
+                5,
+                6
+              ],
+              [
+                8,
+                139,
+                21,
+                6,
+                18
+              ],
+              [
+                18,
+                27,
+                114,
+                15,
+                18
+              ],
+              [
+                5,
+                3,
+                19,
+                230,
+                31
+              ],
+              [
+                2,
+                20,
+                20,
+                51,
+                99
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0407,
+              "mce_10bin": 0.1026,
+              "brier_multiclass": 0.4314,
+              "nll_logloss": 0.8643,
+              "mean_confidence": 0.6777,
+              "actual_accuracy": 0.6951,
+              "overconfidence_gap": -0.0173,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 25,
+                  "mean_conf": 0.365,
+                  "accuracy": 0.44,
+                  "gap": 0.075
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 127,
+                  "mean_conf": 0.4612,
+                  "accuracy": 0.4409,
+                  "gap": 0.0203
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 176,
+                  "mean_conf": 0.5547,
+                  "accuracy": 0.5227,
+                  "gap": 0.032
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 187,
+                  "mean_conf": 0.6517,
+                  "accuracy": 0.631,
+                  "gap": 0.0206
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 310,
+                  "mean_conf": 0.7506,
+                  "accuracy": 0.7742,
+                  "gap": 0.0236
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 209,
+                  "mean_conf": 0.84,
+                  "accuracy": 0.9426,
+                  "gap": 0.1026
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 22,
+                  "mean_conf": 0.9213,
+                  "accuracy": 0.9091,
+                  "gap": 0.0122
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 24,
+              "speaker_mean_accuracy": 0.6951,
+              "speaker_std_accuracy": 0.11,
+              "ci95_accuracy": [
+                0.6477,
+                0.7339
+              ],
+              "ci95_macro_f1": [
+                0.6408,
+                0.7224
+              ],
+              "per_speaker": {
+                "RAV_01": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.685
+                },
+                "RAV_02": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7962
+                },
+                "RAV_03": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.6961
+                },
+                "RAV_04": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7172
+                },
+                "RAV_05": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.675
+                },
+                "RAV_06": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.5904
+                },
+                "RAV_07": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.722
+                },
+                "RAV_08": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7823
+                },
+                "RAV_09": {
+                  "samples": 44,
+                  "accuracy": 0.5455,
+                  "macro_f1": 0.4693
+                },
+                "RAV_10": {
+                  "samples": 44,
+                  "accuracy": 0.3864,
+                  "macro_f1": 0.354
+                },
+                "RAV_11": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6092
+                },
+                "RAV_12": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7753
+                },
+                "RAV_13": {
+                  "samples": 44,
+                  "accuracy": 0.4773,
+                  "macro_f1": 0.4583
+                },
+                "RAV_14": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7085
+                },
+                "RAV_15": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7782
+                },
+                "RAV_16": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7381
+                },
+                "RAV_17": {
+                  "samples": 44,
+                  "accuracy": 0.6136,
+                  "macro_f1": 0.555
+                },
+                "RAV_18": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.669
+                },
+                "RAV_19": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7637
+                },
+                "RAV_20": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6463
+                },
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7487
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.8636,
+                  "macro_f1": 0.8517
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5768
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.7861
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6951,
+              "accepted_macro_f1": 0.6851
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 1056,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6951,
+              "accepted_macro_f1": 0.6851
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 1031,
+              "rejected": 25,
+              "coverage": 0.9763,
+              "rejection_rate": 0.0237,
+              "accepted_accuracy": 0.7013,
+              "accepted_macro_f1": 0.6898
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 904,
+              "rejected": 152,
+              "coverage": 0.8561,
+              "rejection_rate": 0.1439,
+              "accepted_accuracy": 0.7378,
+              "accepted_macro_f1": 0.7203
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 728,
+              "rejected": 328,
+              "coverage": 0.6894,
+              "rejection_rate": 0.3106,
+              "accepted_accuracy": 0.7898,
+              "accepted_macro_f1": 0.7579
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 541,
+              "rejected": 515,
+              "coverage": 0.5123,
+              "rejection_rate": 0.4877,
+              "accepted_accuracy": 0.8447,
+              "accepted_macro_f1": 0.7807
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 231,
+              "rejected": 825,
+              "coverage": 0.2188,
+              "rejection_rate": 0.7812,
+              "accepted_accuracy": 0.9394,
+              "accepted_macro_f1": 0.8565
+            }
+          ]
+        }
+      }
+    }
+  },
+  "fixed_disjoint_split_and_crema": {
+    "Exp4_Wav2Vec2_Probe": {
+      "actors_21_24_calibration_comparison": {
+        "uncalibrated": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.7102,
+            "macro_f1": 0.6989,
+            "uar": 0.7
+          },
+          "accepted_only": {
+            "accuracy": 0.7102,
+            "uar": 0.7,
+            "macro_f1": 0.6989,
+            "weighted_f1": 0.7063,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6977,
+                "recall": 0.9375,
+                "f1": 0.8
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.8095,
+                "recall": 0.5312,
+                "f1": 0.6415
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.5278,
+                "recall": 0.5938,
+                "f1": 0.5588
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.75,
+                "recall": 0.8125,
+                "f1": 0.78
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.8333,
+                "recall": 0.625,
+                "f1": 0.7143
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                5,
+                17,
+                8,
+                0,
+                2
+              ],
+              [
+                7,
+                1,
+                19,
+                5,
+                0
+              ],
+              [
+                1,
+                1,
+                5,
+                39,
+                2
+              ],
+              [
+                0,
+                1,
+                3,
+                8,
+                20
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1777,
+              "mce_10bin": 0.3032,
+              "brier_multiclass": 0.4451,
+              "nll_logloss": 0.8308,
+              "mean_confidence": 0.5391,
+              "actual_accuracy": 0.7102,
+              "overconfidence_gap": -0.1711,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 2,
+                  "mean_conf": 0.2917,
+                  "accuracy": 0.0,
+                  "gap": 0.2917
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 26,
+                  "mean_conf": 0.3533,
+                  "accuracy": 0.5,
+                  "gap": 0.1467
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 48,
+                  "mean_conf": 0.4537,
+                  "accuracy": 0.5833,
+                  "gap": 0.1296
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 36,
+                  "mean_conf": 0.5501,
+                  "accuracy": 0.6389,
+                  "gap": 0.0888
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 44,
+                  "mean_conf": 0.6514,
+                  "accuracy": 0.9545,
+                  "gap": 0.3032
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 20,
+                  "mean_conf": 0.7439,
+                  "accuracy": 0.95,
+                  "gap": 0.2061
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.7102,
+              "speaker_std_accuracy": 0.0707,
+              "ci95_accuracy": [
+                0.6307,
+                0.7614
+              ],
+              "ci95_macro_f1": [
+                0.6144,
+                0.7596
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7716
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6852
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5723
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7442
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.7102,
+              "accepted_macro_f1": 0.6989
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 174,
+              "rejected": 2,
+              "coverage": 0.9886,
+              "rejection_rate": 0.0114,
+              "accepted_accuracy": 0.7184,
+              "accepted_macro_f1": 0.7062
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 148,
+              "rejected": 28,
+              "coverage": 0.8409,
+              "rejection_rate": 0.1591,
+              "accepted_accuracy": 0.7568,
+              "accepted_macro_f1": 0.7385
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 100,
+              "rejected": 76,
+              "coverage": 0.5682,
+              "rejection_rate": 0.4318,
+              "accepted_accuracy": 0.84,
+              "accepted_macro_f1": 0.803
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 64,
+              "rejected": 112,
+              "coverage": 0.3636,
+              "rejection_rate": 0.6364,
+              "accepted_accuracy": 0.9531,
+              "accepted_macro_f1": 0.9491
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 20,
+              "rejected": 156,
+              "coverage": 0.1136,
+              "rejection_rate": 0.8864,
+              "accepted_accuracy": 0.95,
+              "accepted_macro_f1": 0.5867
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 0,
+              "rejected": 176,
+              "coverage": 0.0,
+              "rejection_rate": 1.0,
+              "accepted_accuracy": 0.0,
+              "accepted_macro_f1": 0.0
+            }
+          ]
+        },
+        "temperature_scaling": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.7102,
+            "macro_f1": 0.6989,
+            "uar": 0.7
+          },
+          "accepted_only": {
+            "accuracy": 0.7102,
+            "uar": 0.7,
+            "macro_f1": 0.6989,
+            "weighted_f1": 0.7063,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6977,
+                "recall": 0.9375,
+                "f1": 0.8
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.8095,
+                "recall": 0.5312,
+                "f1": 0.6415
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.5278,
+                "recall": 0.5938,
+                "f1": 0.5588
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.75,
+                "recall": 0.8125,
+                "f1": 0.78
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.8333,
+                "recall": 0.625,
+                "f1": 0.7143
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                5,
+                17,
+                8,
+                0,
+                2
+              ],
+              [
+                7,
+                1,
+                19,
+                5,
+                0
+              ],
+              [
+                1,
+                1,
+                5,
+                39,
+                2
+              ],
+              [
+                0,
+                1,
+                3,
+                8,
+                20
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1307,
+              "mce_10bin": 0.1961,
+              "brier_multiclass": 0.421,
+              "nll_logloss": 0.7801,
+              "mean_confidence": 0.5926,
+              "actual_accuracy": 0.7102,
+              "overconfidence_gap": -0.1176,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 21,
+                  "mean_conf": 0.3576,
+                  "accuracy": 0.5238,
+                  "gap": 0.1662
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 31,
+                  "mean_conf": 0.4564,
+                  "accuracy": 0.4194,
+                  "gap": 0.0371
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 39,
+                  "mean_conf": 0.5446,
+                  "accuracy": 0.6154,
+                  "gap": 0.0708
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 35,
+                  "mean_conf": 0.6518,
+                  "accuracy": 0.8286,
+                  "gap": 0.1768
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 33,
+                  "mean_conf": 0.7433,
+                  "accuracy": 0.9394,
+                  "gap": 0.1961
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 17,
+                  "mean_conf": 0.8271,
+                  "accuracy": 1.0,
+                  "gap": 0.1729
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.7102,
+              "speaker_std_accuracy": 0.0707,
+              "ci95_accuracy": [
+                0.6307,
+                0.7614
+              ],
+              "ci95_macro_f1": [
+                0.6144,
+                0.7596
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7716
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6852
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.5723
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7442
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.7102,
+              "accepted_macro_f1": 0.6989
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.7102,
+              "accepted_macro_f1": 0.6989
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 155,
+              "rejected": 21,
+              "coverage": 0.8807,
+              "rejection_rate": 0.1193,
+              "accepted_accuracy": 0.7355,
+              "accepted_macro_f1": 0.7173
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 124,
+              "rejected": 52,
+              "coverage": 0.7045,
+              "rejection_rate": 0.2955,
+              "accepted_accuracy": 0.8145,
+              "accepted_macro_f1": 0.7952
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 85,
+              "rejected": 91,
+              "coverage": 0.483,
+              "rejection_rate": 0.517,
+              "accepted_accuracy": 0.9059,
+              "accepted_macro_f1": 0.8864
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 50,
+              "rejected": 126,
+              "coverage": 0.2841,
+              "rejection_rate": 0.7159,
+              "accepted_accuracy": 0.96,
+              "accepted_macro_f1": 0.9409
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 17,
+              "rejected": 159,
+              "coverage": 0.0966,
+              "rejection_rate": 0.9034,
+              "accepted_accuracy": 1.0,
+              "accepted_macro_f1": 0.6
+            }
+          ],
+          "calibrator_meta": {
+            "method": "temperature_scaling",
+            "temperature": 0.8156
+          }
+        },
+        "sigmoid_platt_ovr": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6534,
+            "macro_f1": 0.6363,
+            "uar": 0.6417
+          },
+          "accepted_only": {
+            "accuracy": 0.6534,
+            "uar": 0.6417,
+            "macro_f1": 0.6363,
+            "weighted_f1": 0.6464,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.5882,
+                "recall": 0.9375,
+                "f1": 0.7229
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.7895,
+                "recall": 0.4688,
+                "f1": 0.5882
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.4857,
+                "recall": 0.5312,
+                "f1": 0.5075
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.7255,
+                "recall": 0.7708,
+                "f1": 0.7475
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.8,
+                "recall": 0.5,
+                "f1": 0.6154
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                8,
+                15,
+                7,
+                0,
+                2
+              ],
+              [
+                10,
+                1,
+                17,
+                4,
+                0
+              ],
+              [
+                3,
+                1,
+                5,
+                37,
+                2
+              ],
+              [
+                0,
+                1,
+                5,
+                10,
+                16
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0838,
+              "mce_10bin": 0.2928,
+              "brier_multiclass": 0.4606,
+              "nll_logloss": 0.861,
+              "mean_confidence": 0.5765,
+              "actual_accuracy": 0.6534,
+              "overconfidence_gap": -0.077,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 1,
+                  "mean_conf": 0.2928,
+                  "accuracy": 0.0,
+                  "gap": 0.2928
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 21,
+                  "mean_conf": 0.3571,
+                  "accuracy": 0.381,
+                  "gap": 0.0238
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 34,
+                  "mean_conf": 0.4503,
+                  "accuracy": 0.4412,
+                  "gap": 0.0092
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 38,
+                  "mean_conf": 0.5387,
+                  "accuracy": 0.6053,
+                  "gap": 0.0666
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 39,
+                  "mean_conf": 0.6511,
+                  "accuracy": 0.7179,
+                  "gap": 0.0668
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 38,
+                  "mean_conf": 0.7477,
+                  "accuracy": 0.9474,
+                  "gap": 0.1997
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 5,
+                  "mean_conf": 0.8155,
+                  "accuracy": 1.0,
+                  "gap": 0.1845
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.6534,
+              "speaker_std_accuracy": 0.0942,
+              "ci95_accuracy": [
+                0.5511,
+                0.7273
+              ],
+              "ci95_macro_f1": [
+                0.522,
+                0.7184
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.6607
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7045,
+                  "macro_f1": 0.662
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5,
+                  "macro_f1": 0.4746
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.75,
+                  "macro_f1": 0.7364
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6534,
+              "accepted_macro_f1": 0.6363
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 175,
+              "rejected": 1,
+              "coverage": 0.9943,
+              "rejection_rate": 0.0057,
+              "accepted_accuracy": 0.6571,
+              "accepted_macro_f1": 0.6402
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 154,
+              "rejected": 22,
+              "coverage": 0.875,
+              "rejection_rate": 0.125,
+              "accepted_accuracy": 0.6948,
+              "accepted_macro_f1": 0.6694
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 120,
+              "rejected": 56,
+              "coverage": 0.6818,
+              "rejection_rate": 0.3182,
+              "accepted_accuracy": 0.7667,
+              "accepted_macro_f1": 0.7126
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 82,
+              "rejected": 94,
+              "coverage": 0.4659,
+              "rejection_rate": 0.5341,
+              "accepted_accuracy": 0.8415,
+              "accepted_macro_f1": 0.7524
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 43,
+              "rejected": 133,
+              "coverage": 0.2443,
+              "rejection_rate": 0.7557,
+              "accepted_accuracy": 0.9535,
+              "accepted_macro_f1": 0.7228
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 5,
+              "rejected": 171,
+              "coverage": 0.0284,
+              "rejection_rate": 0.9716,
+              "accepted_accuracy": 1.0,
+              "accepted_macro_f1": 0.4
+            }
+          ],
+          "calibrator_meta": {
+            "method": "sigmoid_platt_ovr"
+          }
+        },
+        "isotonic_ovr": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6875,
+            "macro_f1": 0.6686,
+            "uar": 0.6771
+          },
+          "accepted_only": {
+            "accuracy": 0.6875,
+            "uar": 0.6771,
+            "macro_f1": 0.6686,
+            "weighted_f1": 0.6783,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.6383,
+                "recall": 0.9375,
+                "f1": 0.7595
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.8667,
+                "recall": 0.4062,
+                "f1": 0.5532
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.5556,
+                "recall": 0.625,
+                "f1": 0.5882
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.76,
+                "recall": 0.7917,
+                "f1": 0.7755
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.7143,
+                "recall": 0.625,
+                "f1": 0.6667
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                7,
+                13,
+                8,
+                0,
+                4
+              ],
+              [
+                8,
+                1,
+                20,
+                3,
+                0
+              ],
+              [
+                2,
+                0,
+                4,
+                38,
+                4
+              ],
+              [
+                0,
+                0,
+                3,
+                9,
+                20
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0903,
+              "mce_10bin": 0.2007,
+              "brier_multiclass": 0.4469,
+              "nll_logloss": 1.1118,
+              "mean_confidence": 0.6627,
+              "actual_accuracy": 0.6875,
+              "overconfidence_gap": -0.0248,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 7,
+                  "mean_conf": 0.3708,
+                  "accuracy": 0.5714,
+                  "gap": 0.2007
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 21,
+                  "mean_conf": 0.4437,
+                  "accuracy": 0.4286,
+                  "gap": 0.0152
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 33,
+                  "mean_conf": 0.559,
+                  "accuracy": 0.3939,
+                  "gap": 0.1651
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 33,
+                  "mean_conf": 0.6507,
+                  "accuracy": 0.6667,
+                  "gap": 0.0159
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 49,
+                  "mean_conf": 0.745,
+                  "accuracy": 0.8571,
+                  "gap": 0.1122
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 27,
+                  "mean_conf": 0.844,
+                  "accuracy": 0.9259,
+                  "gap": 0.0819
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 6,
+                  "mean_conf": 0.9183,
+                  "accuracy": 1.0,
+                  "gap": 0.0817
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.6875,
+              "speaker_std_accuracy": 0.0969,
+              "ci95_accuracy": [
+                0.5739,
+                0.7614
+              ],
+              "ci95_macro_f1": [
+                0.542,
+                0.758
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.7085
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7273,
+                  "macro_f1": 0.6846
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5227,
+                  "macro_f1": 0.4859
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.769
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6875,
+              "accepted_macro_f1": 0.6686
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6875,
+              "accepted_macro_f1": 0.6686
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 169,
+              "rejected": 7,
+              "coverage": 0.9602,
+              "rejection_rate": 0.0398,
+              "accepted_accuracy": 0.6923,
+              "accepted_macro_f1": 0.6728
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 148,
+              "rejected": 28,
+              "coverage": 0.8409,
+              "rejection_rate": 0.1591,
+              "accepted_accuracy": 0.7297,
+              "accepted_macro_f1": 0.7046
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 115,
+              "rejected": 61,
+              "coverage": 0.6534,
+              "rejection_rate": 0.3466,
+              "accepted_accuracy": 0.8261,
+              "accepted_macro_f1": 0.7992
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 82,
+              "rejected": 94,
+              "coverage": 0.4659,
+              "rejection_rate": 0.5341,
+              "accepted_accuracy": 0.8902,
+              "accepted_macro_f1": 0.8548
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 33,
+              "rejected": 143,
+              "coverage": 0.1875,
+              "rejection_rate": 0.8125,
+              "accepted_accuracy": 0.9394,
+              "accepted_macro_f1": 0.8167
+            }
+          ],
+          "calibrator_meta": {
+            "method": "isotonic_ovr"
+          }
+        }
+      },
+      "crema_d_exploratory_n8": {
+        "samples": 8,
+        "speakers": [
+          "CREMA_1077",
+          "CREMA_1078"
+        ],
+        "uncalibrated_accuracy": 0.25,
+        "temp_scaled_accuracy": 0.25,
+        "uncalibrated_ece": 0.4527,
+        "temp_scaled_ece": 0.3508,
+        "note": "Underpowered exploratory external check (n=2 speakers, 8 5C clips)."
+      }
+    },
+    "Exp5_Wav2Vec2_Plus_Prosody": {
+      "actors_21_24_calibration_comparison": {
+        "uncalibrated": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.7159,
+            "macro_f1": 0.6991,
+            "uar": 0.7
+          },
+          "accepted_only": {
+            "accuracy": 0.7159,
+            "uar": 0.7,
+            "macro_f1": 0.6991,
+            "weighted_f1": 0.709,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.75,
+                "recall": 0.9375,
+                "f1": 0.8333
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.7308,
+                "recall": 0.5938,
+                "f1": 0.6552
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.5294,
+                "recall": 0.5625,
+                "f1": 0.5455
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.75,
+                "recall": 0.875,
+                "f1": 0.8077
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.85,
+                "recall": 0.5312,
+                "f1": 0.6538
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                19,
+                7,
+                0,
+                3
+              ],
+              [
+                6,
+                5,
+                18,
+                3,
+                0
+              ],
+              [
+                0,
+                0,
+                6,
+                42,
+                0
+              ],
+              [
+                1,
+                0,
+                3,
+                11,
+                17
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.1878,
+              "mce_10bin": 0.2853,
+              "brier_multiclass": 0.4469,
+              "nll_logloss": 0.8372,
+              "mean_confidence": 0.531,
+              "actual_accuracy": 0.7159,
+              "overconfidence_gap": -0.1849,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 1,
+                  "mean_conf": 0.2505,
+                  "accuracy": 0.0,
+                  "gap": 0.2505
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 23,
+                  "mean_conf": 0.3642,
+                  "accuracy": 0.3913,
+                  "gap": 0.0271
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 53,
+                  "mean_conf": 0.4554,
+                  "accuracy": 0.5849,
+                  "gap": 0.1295
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 39,
+                  "mean_conf": 0.5422,
+                  "accuracy": 0.7692,
+                  "gap": 0.227
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 55,
+                  "mean_conf": 0.6539,
+                  "accuracy": 0.9273,
+                  "gap": 0.2734
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 5,
+                  "mean_conf": 0.7147,
+                  "accuracy": 1.0,
+                  "gap": 0.2853
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.7159,
+              "speaker_std_accuracy": 0.1023,
+              "ci95_accuracy": [
+                0.6193,
+                0.8068
+              ],
+              "ci95_macro_f1": [
+                0.6013,
+                0.7971
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6756
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7455
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5682,
+                  "macro_f1": 0.551
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.8409,
+                  "macro_f1": 0.842
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.7159,
+              "accepted_macro_f1": 0.6991
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 175,
+              "rejected": 1,
+              "coverage": 0.9943,
+              "rejection_rate": 0.0057,
+              "accepted_accuracy": 0.72,
+              "accepted_macro_f1": 0.7031
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 152,
+              "rejected": 24,
+              "coverage": 0.8636,
+              "rejection_rate": 0.1364,
+              "accepted_accuracy": 0.7697,
+              "accepted_macro_f1": 0.7447
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 99,
+              "rejected": 77,
+              "coverage": 0.5625,
+              "rejection_rate": 0.4375,
+              "accepted_accuracy": 0.8687,
+              "accepted_macro_f1": 0.7922
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 60,
+              "rejected": 116,
+              "coverage": 0.3409,
+              "rejection_rate": 0.6591,
+              "accepted_accuracy": 0.9333,
+              "accepted_macro_f1": 0.5871
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 5,
+              "rejected": 171,
+              "coverage": 0.0284,
+              "rejection_rate": 0.9716,
+              "accepted_accuracy": 1.0,
+              "accepted_macro_f1": 0.2
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 0,
+              "rejected": 176,
+              "coverage": 0.0,
+              "rejection_rate": 1.0,
+              "accepted_accuracy": 0.0,
+              "accepted_macro_f1": 0.0
+            }
+          ]
+        },
+        "temperature_scaling": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.7159,
+            "macro_f1": 0.6991,
+            "uar": 0.7
+          },
+          "accepted_only": {
+            "accuracy": 0.7159,
+            "uar": 0.7,
+            "macro_f1": 0.6991,
+            "weighted_f1": 0.709,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.75,
+                "recall": 0.9375,
+                "f1": 0.8333
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.7308,
+                "recall": 0.5938,
+                "f1": 0.6552
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.5294,
+                "recall": 0.5625,
+                "f1": 0.5455
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.75,
+                "recall": 0.875,
+                "f1": 0.8077
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.85,
+                "recall": 0.5312,
+                "f1": 0.6538
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                19,
+                7,
+                0,
+                3
+              ],
+              [
+                6,
+                5,
+                18,
+                3,
+                0
+              ],
+              [
+                0,
+                0,
+                6,
+                42,
+                0
+              ],
+              [
+                1,
+                0,
+                3,
+                11,
+                17
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0955,
+              "mce_10bin": 0.278,
+              "brier_multiclass": 0.4025,
+              "nll_logloss": 0.7354,
+              "mean_confidence": 0.65,
+              "actual_accuracy": 0.7159,
+              "overconfidence_gap": -0.066,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 1,
+                  "mean_conf": 0.278,
+                  "accuracy": 0.0,
+                  "gap": 0.278
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 6,
+                  "mean_conf": 0.3765,
+                  "accuracy": 0.3333,
+                  "gap": 0.0432
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 24,
+                  "mean_conf": 0.4513,
+                  "accuracy": 0.5417,
+                  "gap": 0.0904
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 40,
+                  "mean_conf": 0.5517,
+                  "accuracy": 0.5,
+                  "gap": 0.0517
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 30,
+                  "mean_conf": 0.6504,
+                  "accuracy": 0.8,
+                  "gap": 0.1496
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 36,
+                  "mean_conf": 0.7524,
+                  "accuracy": 0.7778,
+                  "gap": 0.0254
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 39,
+                  "mean_conf": 0.8298,
+                  "accuracy": 1.0,
+                  "gap": 0.1702
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.7159,
+              "speaker_std_accuracy": 0.1023,
+              "ci95_accuracy": [
+                0.6193,
+                0.8068
+              ],
+              "ci95_macro_f1": [
+                0.6013,
+                0.7971
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.6818,
+                  "macro_f1": 0.6756
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7455
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5682,
+                  "macro_f1": 0.551
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.8409,
+                  "macro_f1": 0.842
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.7159,
+              "accepted_macro_f1": 0.6991
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 175,
+              "rejected": 1,
+              "coverage": 0.9943,
+              "rejection_rate": 0.0057,
+              "accepted_accuracy": 0.72,
+              "accepted_macro_f1": 0.7031
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 169,
+              "rejected": 7,
+              "coverage": 0.9602,
+              "rejection_rate": 0.0398,
+              "accepted_accuracy": 0.7337,
+              "accepted_macro_f1": 0.7188
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 145,
+              "rejected": 31,
+              "coverage": 0.8239,
+              "rejection_rate": 0.1761,
+              "accepted_accuracy": 0.7655,
+              "accepted_macro_f1": 0.7405
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 105,
+              "rejected": 71,
+              "coverage": 0.5966,
+              "rejection_rate": 0.4034,
+              "accepted_accuracy": 0.8667,
+              "accepted_macro_f1": 0.8104
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 75,
+              "rejected": 101,
+              "coverage": 0.4261,
+              "rejection_rate": 0.5739,
+              "accepted_accuracy": 0.8933,
+              "accepted_macro_f1": 0.6267
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 39,
+              "rejected": 137,
+              "coverage": 0.2216,
+              "rejection_rate": 0.7784,
+              "accepted_accuracy": 1.0,
+              "accepted_macro_f1": 0.6
+            }
+          ],
+          "calibrator_meta": {
+            "method": "temperature_scaling",
+            "temperature": 0.6528
+          }
+        },
+        "sigmoid_platt_ovr": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6989,
+            "macro_f1": 0.6827,
+            "uar": 0.6854
+          },
+          "accepted_only": {
+            "accuracy": 0.6989,
+            "uar": 0.6854,
+            "macro_f1": 0.6827,
+            "weighted_f1": 0.6933,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.7143,
+                "recall": 0.9375,
+                "f1": 0.8108
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.7826,
+                "recall": 0.5625,
+                "f1": 0.6545
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.4878,
+                "recall": 0.625,
+                "f1": 0.5479
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.7692,
+                "recall": 0.8333,
+                "f1": 0.8
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.8333,
+                "recall": 0.4688,
+                "f1": 0.6
+              }
+            },
+            "confusion_matrix": [
+              [
+                30,
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                18,
+                7,
+                0,
+                2
+              ],
+              [
+                6,
+                3,
+                20,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                8,
+                40,
+                0
+              ],
+              [
+                1,
+                0,
+                6,
+                10,
+                15
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0987,
+              "mce_10bin": 0.1986,
+              "brier_multiclass": 0.4457,
+              "nll_logloss": 0.8208,
+              "mean_confidence": 0.6002,
+              "actual_accuracy": 0.6989,
+              "overconfidence_gap": -0.0987,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 7,
+                  "mean_conf": 0.3728,
+                  "accuracy": 0.5714,
+                  "gap": 0.1986
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 36,
+                  "mean_conf": 0.4559,
+                  "accuracy": 0.5,
+                  "gap": 0.0441
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 49,
+                  "mean_conf": 0.5526,
+                  "accuracy": 0.6122,
+                  "gap": 0.0596
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 36,
+                  "mean_conf": 0.6596,
+                  "accuracy": 0.7222,
+                  "gap": 0.0626
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 48,
+                  "mean_conf": 0.7455,
+                  "accuracy": 0.9375,
+                  "gap": 0.192
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.6989,
+              "speaker_std_accuracy": 0.1129,
+              "ci95_accuracy": [
+                0.5909,
+                0.8068
+              ],
+              "ci95_macro_f1": [
+                0.5826,
+                0.7918
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.6364,
+                  "macro_f1": 0.6292
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7955,
+                  "macro_f1": 0.765
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5455,
+                  "macro_f1": 0.5427
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.8182,
+                  "macro_f1": 0.8029
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6989,
+              "accepted_macro_f1": 0.6827
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6989,
+              "accepted_macro_f1": 0.6827
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 169,
+              "rejected": 7,
+              "coverage": 0.9602,
+              "rejection_rate": 0.0398,
+              "accepted_accuracy": 0.7041,
+              "accepted_macro_f1": 0.6849
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 133,
+              "rejected": 43,
+              "coverage": 0.7557,
+              "rejection_rate": 0.2443,
+              "accepted_accuracy": 0.7594,
+              "accepted_macro_f1": 0.7055
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 84,
+              "rejected": 92,
+              "coverage": 0.4773,
+              "rejection_rate": 0.5227,
+              "accepted_accuracy": 0.8452,
+              "accepted_macro_f1": 0.6574
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 48,
+              "rejected": 128,
+              "coverage": 0.2727,
+              "rejection_rate": 0.7273,
+              "accepted_accuracy": 0.9375,
+              "accepted_macro_f1": 0.522
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 0,
+              "rejected": 176,
+              "coverage": 0.0,
+              "rejection_rate": 1.0,
+              "accepted_accuracy": 0.0,
+              "accepted_macro_f1": 0.0
+            }
+          ],
+          "calibrator_meta": {
+            "method": "sigmoid_platt_ovr"
+          }
+        },
+        "isotonic_ovr": {
+          "total_submitted": 176,
+          "accepted_samples": 176,
+          "rejection_rate": 0.0,
+          "all_submitted": {
+            "accuracy": 0.6989,
+            "macro_f1": 0.6998,
+            "uar": 0.6937
+          },
+          "accepted_only": {
+            "accuracy": 0.6989,
+            "uar": 0.6937,
+            "macro_f1": 0.6998,
+            "weighted_f1": 0.7051,
+            "per_class": {
+              "ANG": {
+                "support": 32,
+                "precision": 0.8286,
+                "recall": 0.9062,
+                "f1": 0.8657
+              },
+              "FEA": {
+                "support": 32,
+                "precision": 0.8636,
+                "recall": 0.5938,
+                "f1": 0.7037
+              },
+              "HAP": {
+                "support": 32,
+                "precision": 0.4314,
+                "recall": 0.6875,
+                "f1": 0.5301
+              },
+              "NEU": {
+                "support": 48,
+                "precision": 0.766,
+                "recall": 0.75,
+                "f1": 0.7579
+              },
+              "SAD": {
+                "support": 32,
+                "precision": 0.8095,
+                "recall": 0.5312,
+                "f1": 0.6415
+              }
+            },
+            "confusion_matrix": [
+              [
+                29,
+                1,
+                2,
+                0,
+                0
+              ],
+              [
+                1,
+                19,
+                11,
+                0,
+                1
+              ],
+              [
+                5,
+                2,
+                22,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                10,
+                36,
+                2
+              ],
+              [
+                0,
+                0,
+                6,
+                9,
+                17
+              ]
+            ],
+            "calibration": {
+              "ece_10bin": 0.0716,
+              "mce_10bin": 0.1472,
+              "brier_multiclass": 0.4294,
+              "nll_logloss": 1.5502,
+              "mean_confidence": 0.7116,
+              "actual_accuracy": 0.6989,
+              "overconfidence_gap": 0.0128,
+              "bins": [
+                {
+                  "bin": "0.0-0.1",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.1-0.2",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.2-0.3",
+                  "count": 0,
+                  "mean_conf": null,
+                  "accuracy": null,
+                  "gap": null
+                },
+                {
+                  "bin": "0.3-0.4",
+                  "count": 2,
+                  "mean_conf": 0.3528,
+                  "accuracy": 0.5,
+                  "gap": 0.1472
+                },
+                {
+                  "bin": "0.4-0.5",
+                  "count": 15,
+                  "mean_conf": 0.461,
+                  "accuracy": 0.4667,
+                  "gap": 0.0056
+                },
+                {
+                  "bin": "0.5-0.6",
+                  "count": 24,
+                  "mean_conf": 0.555,
+                  "accuracy": 0.5,
+                  "gap": 0.055
+                },
+                {
+                  "bin": "0.6-0.7",
+                  "count": 31,
+                  "mean_conf": 0.6523,
+                  "accuracy": 0.5161,
+                  "gap": 0.1362
+                },
+                {
+                  "bin": "0.7-0.8",
+                  "count": 41,
+                  "mean_conf": 0.7531,
+                  "accuracy": 0.7073,
+                  "gap": 0.0458
+                },
+                {
+                  "bin": "0.8-0.9",
+                  "count": 56,
+                  "mean_conf": 0.8358,
+                  "accuracy": 0.9107,
+                  "gap": 0.0749
+                },
+                {
+                  "bin": "0.9-1.0",
+                  "count": 7,
+                  "mean_conf": 0.9144,
+                  "accuracy": 1.0,
+                  "gap": 0.0856
+                }
+              ]
+            },
+            "speaker_metrics": {
+              "speaker_count": 4,
+              "speaker_mean_accuracy": 0.6988,
+              "speaker_std_accuracy": 0.0777,
+              "ci95_accuracy": [
+                0.625,
+                0.7727
+              ],
+              "ci95_macro_f1": [
+                0.6425,
+                0.7613
+              ],
+              "per_speaker": {
+                "RAV_21": {
+                  "samples": 44,
+                  "accuracy": 0.6591,
+                  "macro_f1": 0.67
+                },
+                "RAV_22": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7521
+                },
+                "RAV_23": {
+                  "samples": 44,
+                  "accuracy": 0.5909,
+                  "macro_f1": 0.6123
+                },
+                "RAV_24": {
+                  "samples": 44,
+                  "accuracy": 0.7727,
+                  "macro_f1": 0.7553
+                }
+              }
+            }
+          },
+          "coverage_vs_accuracy": [
+            {
+              "threshold": 0.0,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6989,
+              "accepted_macro_f1": 0.6998
+            },
+            {
+              "threshold": 0.3,
+              "accepted": 176,
+              "rejected": 0,
+              "coverage": 1.0,
+              "rejection_rate": 0.0,
+              "accepted_accuracy": 0.6989,
+              "accepted_macro_f1": 0.6998
+            },
+            {
+              "threshold": 0.4,
+              "accepted": 174,
+              "rejected": 2,
+              "coverage": 0.9886,
+              "rejection_rate": 0.0114,
+              "accepted_accuracy": 0.7011,
+              "accepted_macro_f1": 0.7015
+            },
+            {
+              "threshold": 0.5,
+              "accepted": 159,
+              "rejected": 17,
+              "coverage": 0.9034,
+              "rejection_rate": 0.0966,
+              "accepted_accuracy": 0.7233,
+              "accepted_macro_f1": 0.7163
+            },
+            {
+              "threshold": 0.6,
+              "accepted": 135,
+              "rejected": 41,
+              "coverage": 0.767,
+              "rejection_rate": 0.233,
+              "accepted_accuracy": 0.763,
+              "accepted_macro_f1": 0.7466
+            },
+            {
+              "threshold": 0.7,
+              "accepted": 104,
+              "rejected": 72,
+              "coverage": 0.5909,
+              "rejection_rate": 0.4091,
+              "accepted_accuracy": 0.8365,
+              "accepted_macro_f1": 0.8103
+            },
+            {
+              "threshold": 0.8,
+              "accepted": 63,
+              "rejected": 113,
+              "coverage": 0.358,
+              "rejection_rate": 0.642,
+              "accepted_accuracy": 0.9206,
+              "accepted_macro_f1": 0.8514
+            }
+          ],
+          "calibrator_meta": {
+            "method": "isotonic_ovr"
+          }
+        }
+      },
+      "crema_d_exploratory_n8": {
+        "samples": 8,
+        "speakers": [
+          "CREMA_1077",
+          "CREMA_1078"
+        ],
+        "uncalibrated_accuracy": 0.375,
+        "temp_scaled_accuracy": 0.375,
+        "uncalibrated_ece": 0.1501,
+        "temp_scaled_ece": 0.3029,
+        "note": "Underpowered exploratory external check (n=2 speakers, 8 5C clips)."
+      }
+    }
+  },
+  "cpu_performance_benchmark": [
+    {
+      "model": "Prod_Legacy",
+      "load_time_ms": 86.96,
+      "timed_clips": 25,
+      "mean_e2e_ms": 251.97,
+      "median_e2e_ms": 255.32,
+      "p95_e2e_ms": 290.88,
+      "min_e2e_ms": 198.67,
+      "max_e2e_ms": 308.16,
+      "mean_feature_extract_ms": 251.97,
+      "mean_classifier_head_ms": 0.0,
+      "rss_before_load_mb": 181.27,
+      "rss_after_load_mb": 195.95,
+      "rss_after_infer_mb": 199.79,
+      "peak_rss_mb": 211.05,
+      "rss_delta_load_mb": 14.68
+    },
+    {
+      "model": "V3_1_Pilot_Quarantined",
+      "load_time_ms": 3.88,
+      "timed_clips": 25,
+      "mean_e2e_ms": 45.14,
+      "median_e2e_ms": 44.62,
+      "p95_e2e_ms": 51.41,
+      "min_e2e_ms": 38.07,
+      "max_e2e_ms": 53.71,
+      "mean_feature_extract_ms": 45.14,
+      "mean_classifier_head_ms": 0.0,
+      "rss_before_load_mb": 181.15,
+      "rss_after_load_mb": 183.82,
+      "rss_after_infer_mb": 197.25,
+      "peak_rss_mb": 213.17,
+      "rss_delta_load_mb": 2.67
+    },
+    {
+      "model": "Exp4_Wav2Vec2_Probe",
+      "load_time_ms": 12154.53,
+      "timed_clips": 25,
+      "mean_e2e_ms": 617.95,
+      "median_e2e_ms": 623.38,
+      "p95_e2e_ms": 692.67,
+      "min_e2e_ms": 536.24,
+      "max_e2e_ms": 699.24,
+      "mean_feature_extract_ms": 616.13,
+      "mean_classifier_head_ms": 1.82,
+      "rss_before_load_mb": 181.22,
+      "rss_after_load_mb": 499.18,
+      "rss_after_infer_mb": 912.44,
+      "peak_rss_mb": 963.28,
+      "rss_delta_load_mb": 317.96
+    },
+    {
+      "model": "Exp5_Wav2Vec2_Plus_Prosody",
+      "load_time_ms": 8558.82,
+      "timed_clips": 25,
+      "mean_e2e_ms": 640.8,
+      "median_e2e_ms": 626.04,
+      "p95_e2e_ms": 707.28,
+      "min_e2e_ms": 583.23,
+      "max_e2e_ms": 811.0,
+      "mean_feature_extract_ms": 628.28,
+      "mean_classifier_head_ms": 12.52,
+      "rss_before_load_mb": 181.68,
+      "rss_after_load_mb": 500.0,
+      "rss_after_infer_mb": 965.3,
+      "peak_rss_mb": 1041.3,
+      "rss_delta_load_mb": 318.32
+    }
+  ]
+}

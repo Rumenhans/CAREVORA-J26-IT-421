@@ -21,8 +21,14 @@ import com.carevora.repository.ResidentRepository;
 import com.carevora.repository.SocialAuditRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -57,6 +63,12 @@ public class AiMlService {
     private final String aiServiceBaseUrl;
     private RecommendationRepository recommendationRepository;
     private ElderDailyActivityRepository elderDailyActivityRepository;
+    private boolean voicePilotEnabled = false;
+
+    @Value("${application.ai-service.voice-pilot-enabled:false}")
+    public void setVoicePilotEnabled(boolean voicePilotEnabled) {
+        this.voicePilotEnabled = voicePilotEnabled;
+    }
 
     @Autowired(required = false)
     public void setContributingFactorRepository(ContributingFactorRepository contributingFactorRepository) {
@@ -712,5 +724,173 @@ public class AiMlService {
                     ex
             );
         }
+    }
+
+    /**
+     * Trusted server-side proxy for POST /api/ml/analyze-audio after DB VOCAL consent verification.
+     * Raw bytes stay strictly in volatile memory (never written to disk).
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> proxyAnalyzeAudio(
+            Long residentId,
+            byte[] audioBytes,
+            String originalFilename,
+            String speakerProfileJson,
+            String spokenText,
+            boolean pilotOptIn
+    ) {
+        if (residentId == null) {
+            throw new BadRequestException("residentId is required for consent-verified vocal analysis");
+        }
+        if (audioBytes == null || audioBytes.length == 0) {
+            throw new BadRequestException("Recorded audio file is required");
+        }
+        String url = aiServiceBaseUrl + "/api/ml/analyze-audio";
+        HttpHeaders headers = buildTrustedVoiceHeaders(pilotOptIn);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        String safeFilename = (originalFilename != null && !originalFilename.isBlank())
+                ? originalFilename.trim()
+                : "elder_voice_session.wav";
+
+        MultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        ByteArrayResource fileResource = new ByteArrayResource(audioBytes) {
+            @Override
+            public String getFilename() {
+                return safeFilename;
+            }
+        };
+        HttpHeaders filePartHeaders = new HttpHeaders();
+        filePartHeaders.setContentType(MediaType.parseMediaType("audio/wav"));
+        multipart.add("file", new HttpEntity<>(fileResource, filePartHeaders));
+        multipart.add("resident_id", String.valueOf(residentId));
+        if (speakerProfileJson != null && !speakerProfileJson.isBlank()) {
+            multipart.add("speaker_profile", speakerProfileJson);
+        }
+        if (spokenText != null && !spokenText.isBlank()) {
+            multipart.add("spoken_text", spokenText.trim());
+        }
+
+        try {
+            ResponseEntity<Map> resp = restTemplate.postForEntity(
+                    url,
+                    new HttpEntity<>(multipart, headers),
+                    Map.class
+            );
+            Map body = resp.getBody();
+            if (!resp.getStatusCode().is2xxSuccessful() || body == null) {
+                throw new AiServiceException("Voice AI microservice returned an empty payload");
+            }
+            return (Map<String, Object>) body;
+        } catch (HttpClientErrorException ex) {
+            throw new BadRequestException("Voice AI request rejected: " + ex.getResponseBodyAsString());
+        } catch (RestClientException ex) {
+            log.error("Voice AI proxy failure for residentId={}: {}", residentId, ex.getMessage());
+            throw new AiServiceException("Voice AI microservice is unavailable at " + url, ex);
+        }
+    }
+
+    /**
+     * Trusted server-side proxy for POST /api/ml/analyze-audio-json after DB VOCAL consent verification.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> proxyAnalyzeAudioJson(
+            Long residentId,
+            Map<String, Object> payload,
+            boolean pilotOptIn
+    ) {
+        if (residentId == null) {
+            throw new BadRequestException("residentId is required for consent-verified vocal JSON analysis");
+        }
+        String url = aiServiceBaseUrl + "/api/ml/analyze-audio-json";
+        HttpHeaders headers = buildTrustedVoiceHeaders(pilotOptIn);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        Map<String, Object> sanitized = new HashMap<>(payload != null ? payload : Collections.emptyMap());
+        sanitized.put("resident_id", residentId);
+
+        try {
+            ResponseEntity<Map> resp = restTemplate.postForEntity(
+                    url,
+                    new HttpEntity<>(sanitized, headers),
+                    Map.class
+            );
+            Map body = resp.getBody();
+            if (!resp.getStatusCode().is2xxSuccessful() || body == null) {
+                throw new AiServiceException("Voice AI JSON endpoint returned an empty payload");
+            }
+            return (Map<String, Object>) body;
+        } catch (HttpClientErrorException ex) {
+            throw new BadRequestException("Voice AI JSON request rejected: " + ex.getResponseBodyAsString());
+        } catch (RestClientException ex) {
+            log.error("Voice AI JSON proxy failure for residentId={}: {}", residentId, ex.getMessage());
+            throw new AiServiceException("Voice AI microservice is unavailable at " + url, ex);
+        }
+    }
+
+    /**
+     * Trusted server-side proxy for POST /api/ml/enroll-voice after DB VOCAL consent verification.
+     * Raw enrollment bytes remain in RAM only.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> proxyEnrollVoice(
+            Long residentId,
+            byte[] audioBytes,
+            String originalFilename,
+            boolean pilotOptIn
+    ) {
+        if (residentId == null) {
+            throw new BadRequestException("residentId is required for consent-verified voice enrollment");
+        }
+        if (audioBytes == null || audioBytes.length == 0) {
+            throw new BadRequestException("Recorded audio file is required for voice enrollment");
+        }
+        String url = aiServiceBaseUrl + "/api/ml/enroll-voice";
+        HttpHeaders headers = buildTrustedVoiceHeaders(pilotOptIn);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        String safeFilename = (originalFilename != null && !originalFilename.isBlank())
+                ? originalFilename.trim()
+                : "elder_enrollment.wav";
+
+        MultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        ByteArrayResource fileResource = new ByteArrayResource(audioBytes) {
+            @Override
+            public String getFilename() {
+                return safeFilename;
+            }
+        };
+        HttpHeaders filePartHeaders = new HttpHeaders();
+        filePartHeaders.setContentType(MediaType.parseMediaType("audio/wav"));
+        multipart.add("file", new HttpEntity<>(fileResource, filePartHeaders));
+        multipart.add("resident_id", String.valueOf(residentId));
+
+        try {
+            ResponseEntity<Map> resp = restTemplate.postForEntity(
+                    url,
+                    new HttpEntity<>(multipart, headers),
+                    Map.class
+            );
+            Map body = resp.getBody();
+            if (!resp.getStatusCode().is2xxSuccessful() || body == null) {
+                throw new AiServiceException("Voice enrollment endpoint returned an empty payload");
+            }
+            return (Map<String, Object>) body;
+        } catch (HttpClientErrorException ex) {
+            throw new BadRequestException("Voice enrollment rejected: " + ex.getResponseBodyAsString());
+        } catch (RestClientException ex) {
+            log.error("Voice enrollment proxy failure for residentId={}: {}", residentId, ex.getMessage());
+            throw new AiServiceException("Voice enrollment microservice is unavailable at " + url, ex);
+        }
+    }
+
+    private HttpHeaders buildTrustedVoiceHeaders(boolean pilotOptIn) {
+        HttpHeaders headers = new HttpHeaders();
+        // Set strictly by Spring Boot after ResidentAccessControlService + ConsentAndErasureService succeed
+        headers.set("X-Carevora-Consent-Verified", "true");
+        if (voicePilotEnabled && pilotOptIn) {
+            headers.set("X-Carevora-Trusted-Voice-Pilot", "v3_1_p2");
+        }
+        return headers;
     }
 }

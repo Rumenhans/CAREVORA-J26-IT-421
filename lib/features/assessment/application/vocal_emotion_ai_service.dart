@@ -11,8 +11,9 @@ class VocalEmotionResult {
   final double confidence; // 0.0 - 1.0
   final Map<String, double> probabilities;
   final bool isModelInference;
+  final bool isFromBackend;
   final bool isReliable;
-  final String status; // 'success' | 'insufficient_audio' | 'error'
+  final String status; // 'success' | 'insufficient_audio' | 'low_confidence' | 'no_speech' | 'service_offline' | 'error'
   final String statusNote;
 
   const VocalEmotionResult({
@@ -22,6 +23,7 @@ class VocalEmotionResult {
     required this.confidence,
     required this.probabilities,
     this.isModelInference = true,
+    this.isFromBackend = false,
     this.isReliable = true,
     this.status = 'success',
     this.statusNote = '',
@@ -30,12 +32,16 @@ class VocalEmotionResult {
   bool get isBackgroundVoiceIgnored =>
       status == 'background_voice_ignored' || acousticProfile == 'BACKGROUND_VOICE';
 
+  bool get isServiceOffline =>
+      status == 'service_offline' || status == 'error';
+
   factory VocalEmotionResult.insufficientAudio({
     String label = 'Insufficient Audio',
     String status = 'insufficient_audio',
     String note = 'Not enough clear vocal audio to estimate emotion reliably.',
     double confidence = 0.0,
     double score = 0.0,
+    bool isFromBackend = false,
   }) {
     return VocalEmotionResult(
       acousticProfile: 'INSUFFICIENT',
@@ -44,6 +50,7 @@ class VocalEmotionResult {
       confidence: confidence,
       probabilities: const {'INSUFFICIENT': 1.0},
       isModelInference: false,
+      isFromBackend: isFromBackend,
       isReliable: false,
       status: status,
       statusNote: note,
@@ -68,12 +75,15 @@ class SpeakerEnrollmentResult {
 class VocalEmotionAiService {
   final http.Client _client;
   final String _baseUrl;
+  final bool? _forceUseTrustedProxy;
 
   VocalEmotionAiService({
     http.Client? client,
     String? baseUrl,
+    bool? forceUseTrustedProxy,
   })  : _client = client ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.aiServiceBaseUrl;
+        _baseUrl = baseUrl ?? AppConfig.aiServiceBaseUrl,
+        _forceUseTrustedProxy = forceUseTrustedProxy;
 
   static final VocalEmotionAiService _instance = VocalEmotionAiService();
   static VocalEmotionAiService get instance => _instance;
@@ -85,13 +95,27 @@ class VocalEmotionAiService {
   /// falling back to the matching local DSP prosody analyzer when offline.
   /// Never fabricates a Calm fallback for empty or noisy audio.
   static Future<VocalEmotionResult> analyzeAcousticFeatures(
-    Map<String, dynamic> acousticFeatures,
-  ) {
-    return _instance.evaluateAcousticFeatures(acousticFeatures);
+    Map<String, dynamic> acousticFeatures, {
+    int? residentId,
+    String? authToken,
+  }) {
+    return _instance.evaluateAcousticFeatures(
+      acousticFeatures,
+      residentId: residentId,
+      authToken: authToken,
+    );
   }
 
-  static Future<SpeakerEnrollmentResult> enrollElderVoiceBaseline(Uint8List wavBytes) {
-    return _instance.enrollVoiceBaseline(wavBytes);
+  static Future<SpeakerEnrollmentResult> enrollElderVoiceBaseline(
+    Uint8List wavBytes, {
+    int? residentId,
+    String? authToken,
+  }) {
+    return _instance.enrollVoiceBaseline(
+      wavBytes,
+      residentId: residentId,
+      authToken: authToken,
+    );
   }
 
   /// Sends full recorded WAV audio bytes (if available) to `/api/ml/analyze-audio`,
@@ -102,12 +126,16 @@ class VocalEmotionAiService {
     Map<String, dynamic>? acousticFeatures,
     Map<String, dynamic>? speakerProfile,
     String? spokenText,
+    int? residentId,
+    String? authToken,
   }) {
     return _instance.evaluateRecordedAudio(
       wavBytes: wavBytes,
       acousticFeatures: acousticFeatures,
       speakerProfile: speakerProfile,
       spokenText: spokenText,
+      residentId: residentId,
+      authToken: authToken,
     );
   }
 
@@ -126,9 +154,20 @@ class VocalEmotionAiService {
     );
   }
 
+  bool _shouldUseTrustedBackendProxy(int? residentId, String? authToken) {
+    final bool flagEnabled =
+        _forceUseTrustedProxy ?? AppConfig.useTrustedVoiceBackendProxy;
+    return flagEnabled &&
+        residentId != null &&
+        authToken != null &&
+        authToken.trim().isNotEmpty;
+  }
+
   Future<VocalEmotionResult> evaluateAcousticFeatures(
-    Map<String, dynamic> acousticFeatures,
-  ) async {
+    Map<String, dynamic> acousticFeatures, {
+    int? residentId,
+    String? authToken,
+  }) async {
     if (acousticFeatures.isEmpty || acousticFeatures['usable_audio'] == false) {
       return _localFromFeaturesMap(acousticFeatures);
     }
@@ -139,12 +178,24 @@ class VocalEmotionAiService {
 
     if (canTryService) {
       try {
-        final uri = Uri.parse('$_baseUrl/api/ml/analyze-audio-json');
+        final bool useProxy = _shouldUseTrustedBackendProxy(residentId, authToken);
+        final uri = useProxy
+            ? Uri.parse(
+                '${AppConfig.backendBaseUrl}/api/ai/analyze-audio-json?residentId=$residentId&pilot_opt_in=${AppConfig.voicePilotOptIn}',
+              )
+            : Uri.parse('$_baseUrl/api/ml/analyze-audio-json');
+        final headers = <String, String>{'Content-Type': 'application/json'};
+        if (useProxy) {
+          headers['Authorization'] = 'Bearer ${authToken!.trim()}';
+        }
         final response = await _client
             .post(
               uri,
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({'acoustic_features': acousticFeatures}),
+              headers: headers,
+              body: jsonEncode({
+                'acoustic_features': acousticFeatures,
+                if (useProxy) 'resident_id': residentId,
+              }),
             )
             .timeout(const Duration(milliseconds: 900));
 
@@ -154,6 +205,13 @@ class VocalEmotionAiService {
             _lastServiceFailureTime = null;
             return parsed;
           }
+        }
+        if (useProxy && (response.statusCode == 401 || response.statusCode == 403)) {
+          return VocalEmotionResult.insufficientAudio(
+            label: 'Vocal Consent Required',
+            status: 'consent_denied',
+            note: 'Vocal consent is missing or revoked (HTTP ${response.statusCode}).',
+          );
         }
         _lastServiceFailureTime = now;
       } catch (e) {
@@ -165,7 +223,11 @@ class VocalEmotionAiService {
     return _localFromFeaturesMap(acousticFeatures);
   }
 
-  Future<SpeakerEnrollmentResult> enrollVoiceBaseline(Uint8List wavBytes) async {
+  Future<SpeakerEnrollmentResult> enrollVoiceBaseline(
+    Uint8List wavBytes, {
+    int? residentId,
+    String? authToken,
+  }) async {
     if (wavBytes.length <= 64) {
       return const SpeakerEnrollmentResult(
         enrolled: false,
@@ -175,15 +237,23 @@ class VocalEmotionAiService {
       );
     }
     try {
-      final uri = Uri.parse('$_baseUrl/api/ml/enroll-voice');
-      final req = http.MultipartRequest('POST', uri)
-        ..files.add(
-          http.MultipartFile.fromBytes(
-            'file',
-            wavBytes,
-            filename: 'elder_enrollment.wav',
-          ),
-        );
+      final bool useProxy = _shouldUseTrustedBackendProxy(residentId, authToken);
+      final uri = useProxy
+          ? Uri.parse(
+              '${AppConfig.backendBaseUrl}/api/ai/enroll-voice?residentId=$residentId&pilot_opt_in=${AppConfig.voicePilotOptIn}',
+            )
+          : Uri.parse('$_baseUrl/api/ml/enroll-voice');
+      final req = http.MultipartRequest('POST', uri);
+      if (useProxy) {
+        req.headers['Authorization'] = 'Bearer ${authToken!.trim()}';
+      }
+      req.files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          wavBytes,
+          filename: 'elder_enrollment.wav',
+        ),
+      );
       final streamed = await _client.send(req).timeout(const Duration(seconds: 10));
       final resp = await http.Response.fromStream(streamed).timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
@@ -221,23 +291,33 @@ class VocalEmotionAiService {
     Map<String, dynamic>? acousticFeatures,
     Map<String, dynamic>? speakerProfile,
     String? spokenText,
+    int? residentId,
+    String? authToken,
   }) async {
     final now = DateTime.now();
     final bool canTryService = _lastServiceFailureTime == null ||
         now.difference(_lastServiceFailureTime!) > _serviceRetryInterval;
 
-    // 1. Prefer real WAV multipart upload to /api/ml/analyze-audio when bytes exist
+    // 1. Prefer real WAV multipart upload (via Spring Boot DB-consent proxy when enabled)
     if (wavBytes != null && wavBytes.length > 64 && canTryService) {
       try {
-        final uri = Uri.parse('$_baseUrl/api/ml/analyze-audio');
-        final req = http.MultipartRequest('POST', uri)
-          ..files.add(
-            http.MultipartFile.fromBytes(
-              'file',
-              wavBytes,
-              filename: 'elder_voice_session.wav',
-            ),
-          );
+        final bool useProxy = _shouldUseTrustedBackendProxy(residentId, authToken);
+        final uri = useProxy
+            ? Uri.parse(
+                '${AppConfig.backendBaseUrl}/api/ai/analyze-audio?residentId=$residentId&pilot_opt_in=${AppConfig.voicePilotOptIn}',
+              )
+            : Uri.parse('$_baseUrl/api/ml/analyze-audio');
+        final req = http.MultipartRequest('POST', uri);
+        if (useProxy) {
+          req.headers['Authorization'] = 'Bearer ${authToken!.trim()}';
+        }
+        req.files.add(
+          http.MultipartFile.fromBytes(
+            'file',
+            wavBytes,
+            filename: 'elder_voice_session.wav',
+          ),
+        );
         if (speakerProfile != null && speakerProfile['embedding'] != null) {
           req.fields['speaker_profile'] = jsonEncode(speakerProfile);
         }
@@ -254,6 +334,23 @@ class VocalEmotionAiService {
             return parsed;
           }
         }
+        if (resp.statusCode == 401 || resp.statusCode == 403) {
+          return VocalEmotionResult.insufficientAudio(
+            label: 'Vocal Consent Required',
+            status: 'consent_denied',
+            note: 'Vocal consent is missing or revoked (HTTP ${resp.statusCode}).',
+            isFromBackend: true,
+          );
+        }
+        if (resp.statusCode == 422) {
+          _lastServiceFailureTime = null;
+          return VocalEmotionResult.insufficientAudio(
+            label: 'Re-enroll Elder Voice',
+            status: 'invalid_speaker_profile',
+            note: 'Saved voice lock profile is invalid or outdated. Please lock voice again.',
+            isFromBackend: true,
+          );
+        }
         _lastServiceFailureTime = now;
       } catch (e) {
         _lastServiceFailureTime = now;
@@ -265,10 +362,23 @@ class VocalEmotionAiService {
     if (speakerProfile == null &&
         acousticFeatures != null &&
         acousticFeatures.isNotEmpty) {
-      return evaluateAcousticFeatures(acousticFeatures);
+      return evaluateAcousticFeatures(
+        acousticFeatures,
+        residentId: residentId,
+        authToken: authToken,
+      );
+    }
+
+    final bool hasWavUpload = wavBytes != null && wavBytes.length > 64;
+    if (!hasWavUpload && speakerProfile != null) {
+      return VocalEmotionResult.insufficientAudio(
+        status: 'insufficient_audio',
+        note: 'Waiting for recorded elder audio frames.',
+      );
     }
 
     return VocalEmotionResult.insufficientAudio(
+      status: hasWavUpload ? 'service_offline' : 'insufficient_audio',
       note: speakerProfile != null
           ? 'Could not verify the enrolled elder voice. Recorded audio and AI service are required.'
           : 'No recorded audio or usable acoustic features available.',
@@ -361,8 +471,10 @@ class VocalEmotionAiService {
         vocalWellnessScore: score,
         confidence: conf,
         probabilities: parsedProbs.isEmpty ? {profile: conf} : parsedProbs,
-        isModelInference: analysis['model_evaluation']?['used_ravdess_model'] == true ||
+        isModelInference: analysis['model_evaluation']?['used_sinhala_hybrid_model'] == true ||
+            analysis['model_evaluation']?['used_ravdess_model'] == true ||
             analysis['model_evaluation']?['used_synthetic_pca_model'] == true,
+        isFromBackend: true,
         isReliable: isReliable,
         status: status,
         statusNote: (analysis['contributing_insight'] ?? '').toString(),
