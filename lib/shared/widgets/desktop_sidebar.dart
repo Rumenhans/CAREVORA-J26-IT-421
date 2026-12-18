@@ -110,6 +110,12 @@ class DesktopSidebar extends ConsumerWidget {
                   ),
                   _buildNavItem(
                     context,
+                    icon: LucideIcons.smile,
+                    label: 'Emotional Games',
+                    route: '/dashboard/emotional-games',
+                  ),
+                  _buildNavItem(
+                    context,
                     icon: LucideIcons.users,
                     label: strings.isSinhala ? 'සහය ලබා ගැනීම' : strings.stationHelpAndCalls,
                     route: '/dashboard/station-help',
@@ -520,7 +526,7 @@ class DesktopSidebar extends ConsumerWidget {
     String? badge,
   }) {
     final isActive = currentRoute == route ||
-        (route != '/dashboard' && currentRoute.startsWith(route)) ||
+        (route != '/dashboard' && currentRoute.startsWith('$route/')) ||
         (route == '/dashboard/elder-home' &&
             (currentRoute == '/dashboard/elder-meal' ||
                 currentRoute == '/dashboard/elder-reading' ||
@@ -659,6 +665,7 @@ class DesktopSidebar extends ConsumerWidget {
     if (icon == LucideIcons.home) return const Color(0xFF7C3AED);
     if (icon == LucideIcons.user || icon == LucideIcons.users) return const Color(0xFF8B5CF6);
     if (icon == LucideIcons.heart) return const Color(0xFFF43F5E); // vivid pink heart
+    if (icon == LucideIcons.smile || icon == LucideIcons.heartHandshake) return const Color(0xFFEC4899); // joyful rose pink
     if (icon == LucideIcons.brain || icon == LucideIcons.gamepad2) return const Color(0xFFF59E0B); // golden puzzle/game
     if (icon == LucideIcons.activity) return const Color(0xFFE11D48); // magenta pulse wave
     if (icon == LucideIcons.barChart3 || icon == LucideIcons.trendingUp) return const Color(0xFF6366F1); // indigo bar chart
