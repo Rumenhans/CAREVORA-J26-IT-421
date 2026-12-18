@@ -1101,6 +1101,7 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
       borderColor: const Color(0xFFE0E7FF),
       title: isSinhala ? 'පෞද්ගලික තොරතුරු' : 'Personal Identity',
       subtitle: isSinhala ? 'වැඩිහිටියාගේ මූලික විස්තර' : 'Core resident details',
+      minHeight: 205,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1203,6 +1204,7 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
       borderColor: const Color(0xFFCCFBF1),
       title: isSinhala ? 'ගෙදර භාරකරු' : 'Home / Family Guardian',
       subtitle: isSinhala ? 'පවුලේ ප්‍රධාන භාරකරු' : 'Primary family representative',
+      minHeight: 205,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1363,6 +1365,7 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
       borderColor: const Color(0xFFDDD6FE),
       title: isSinhala ? 'වැඩිහිටියා භාර Caregiver' : 'Assigned Caregiver',
       subtitle: isSinhala ? 'දෛනික රැකවරණය භාර නිලධාරියා' : 'Dedicated care specialist',
+      minHeight: 162,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(13),
@@ -1459,6 +1462,7 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
       subtitle: isSinhala
           ? 'වැඩිහිටියාගේ වෘත්තීය අත්දැකීම්'
           : 'Career & occupational heritage',
+      minHeight: 162,
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
@@ -1803,10 +1807,12 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
     required String title,
     required String subtitle,
     Widget? trailingBadge,
+    double? minHeight,
     required Widget child,
   }) {
     return Container(
       width: double.infinity,
+      constraints: minHeight != null ? BoxConstraints(minHeight: minHeight) : null,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: softBg,
