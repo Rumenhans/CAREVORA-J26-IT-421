@@ -288,6 +288,70 @@ class MetabolicHistoryPage {
       );
 }
 
+/// One value read from a medical report, with the report line it came from.
+class MetabolicReportField {
+  final String key; // the form's input key, e.g. fastingGlucose
+  final String label;
+  final double value; // in the form's unit
+  final String unit;
+  final String sourceText;
+  final double? originalValue; // set when the report used another unit (e.g. mmol/L)
+  final String? originalUnit;
+
+  const MetabolicReportField({
+    required this.key,
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.sourceText,
+    this.originalValue,
+    this.originalUnit,
+  });
+
+  bool get wasConverted => originalUnit != null && originalUnit != unit;
+
+  factory MetabolicReportField.fromJson(Map<String, dynamic> json) => MetabolicReportField(
+        key: json['key'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        value: (json['value'] as num?)?.toDouble() ?? 0,
+        unit: json['unit'] as String? ?? '',
+        sourceText: json['sourceText'] as String? ?? '',
+        originalValue: (json['originalValue'] as num?)?.toDouble(),
+        originalUnit: json['originalUnit'] as String?,
+      );
+}
+
+/// What the AI service read from an uploaded medical report. Nothing is stored server-side.
+class MetabolicReportExtraction {
+  /// Form values keyed like the form's inputs (heightCm, fastingGlucose, sex ...), ready for the form.
+  final Map<String, dynamic> values;
+  final List<MetabolicReportField> fields;
+  final List<String> warnings;
+  final String? textSource; // pdf_text | ocr
+  final String? message;
+
+  const MetabolicReportExtraction({
+    required this.values,
+    required this.fields,
+    this.warnings = const [],
+    this.textSource,
+    this.message,
+  });
+
+  bool get isEmpty => values.isEmpty;
+
+  factory MetabolicReportExtraction.fromJson(Map<String, dynamic> json, {String? message}) =>
+      MetabolicReportExtraction(
+        values: (json['values'] as Map?)?.cast<String, dynamic>() ?? const {},
+        fields: (json['fields'] as List? ?? const [])
+            .map((e) => MetabolicReportField.fromJson((e as Map).cast<String, dynamic>()))
+            .toList(),
+        warnings: (json['warnings'] as List? ?? const []).map((e) => e.toString()).toList(),
+        textSource: json['textSource'] as String?,
+        message: message,
+      );
+}
+
 class MetabolicApiException implements Exception {
   final String message;
   final int? statusCode;
@@ -367,6 +431,39 @@ class MetabolicRiskService {
     } catch (e) {
       throw MetabolicApiException('Unable to connect to Carevora server at $baseUrl: $e');
     }
+  }
+
+  /// Reads screening inputs from a medical report (PDF, JPG or PNG) for the form to pre-fill.
+  /// The values are only suggestions: the user reviews them before running the screening.
+  static Future<MetabolicReportExtraction> extractReport({
+    required int residentId,
+    required List<int> bytes,
+    required String filename,
+    String? token,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/residents/$residentId/metabolic-assessments/report-extraction');
+    final request = http.MultipartRequest('POST', uri)
+      // The AI service identifies PDF / PNG / JPG from the file's own bytes.
+      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    if (token != null && token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    http.Response res;
+    try {
+      // OCR of a multi-page scan can take a while, especially on the first request.
+      res = await http.Response.fromStream(await request.send().timeout(const Duration(seconds: 90)));
+    } catch (e) {
+      throw MetabolicApiException('Unable to connect to Carevora server at $baseUrl: $e');
+    }
+    final decoded = _decode(res);
+    if (res.statusCode == 200 && decoded?['success'] == true && decoded?['data'] is Map) {
+      return MetabolicReportExtraction.fromJson((decoded!['data'] as Map).cast<String, dynamic>(),
+          message: decoded['message'] as String?);
+    }
+    final message = res.statusCode == 413
+        ? 'The report is too large (max 10 MB).'
+        : decoded?['message'] as String? ?? 'The report could not be scanned (HTTP ${res.statusCode}).';
+    throw MetabolicApiException(message, statusCode: res.statusCode);
   }
 
   static String _isoDate(DateTime d) =>

@@ -10,9 +10,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +46,21 @@ public class MetabolicAssessmentController {
             accessControlService.assertCanAccessResident(residentId);
         }
         return ResponseEntity.ok(metabolicAssessmentService.submitAssessment(residentId, request));
+    }
+
+    @PostMapping(value = "/api/residents/{residentId}/metabolic-assessments/report-extraction",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Read metabolic form values (labs, vitals, body measurements) from a medical report "
+            + "(PDF, JPG or PNG, max 10 MB). Nothing is saved; review the values before submitting a screening.")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> extractReport(
+            @PathVariable Long residentId,
+            @RequestPart("file") MultipartFile file
+    ) throws IOException {
+        if (accessControlService != null) {
+            accessControlService.assertCanAccessResident(residentId);
+        }
+        return ResponseEntity.ok(metabolicAssessmentService.extractReport(
+                residentId, file.getBytes(), file.getOriginalFilename(), file.getContentType()));
     }
 
     @GetMapping("/api/residents/{residentId}/metabolic-assessments")

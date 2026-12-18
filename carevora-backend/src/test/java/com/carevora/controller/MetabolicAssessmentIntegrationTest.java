@@ -18,6 +18,7 @@ import java.util.Map;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -54,6 +55,29 @@ class MetabolicAssessmentIntegrationTest {
             data.put("results", results);
             return data;
         });
+    }
+
+    @Test
+    void reportExtractionReturnsRecognisedValuesAndEnforcesAccess() throws Exception {
+        when(aiMlService.extractMetabolicReport(any(), any(), any())).thenReturn(Map.of(
+                "values", Map.of("hdl", 38.0, "fastingGlucose", 112.0),
+                "fields", java.util.List.of(),
+                "textSource", "pdf_text"));
+        org.springframework.mock.web.MockMultipartFile report = new org.springframework.mock.web.MockMultipartFile(
+                "file", "lab.pdf", "application/pdf", "%PDF-1.4 report".getBytes());
+
+        mockMvc.perform(multipart("/api/residents/1/metabolic-assessments/report-extraction").file(report)
+                        .header("Authorization", "Bearer " + caregiverToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.values.hdl").value(38.0))
+                .andExpect(jsonPath("$.message").value("Read 2 value(s) from the report"));
+
+        mockMvc.perform(multipart("/api/residents/1/metabolic-assessments/report-extraction").file(report))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(multipart("/api/residents/1/metabolic-assessments/report-extraction").file(report)
+                        .header("Authorization", "Bearer " + caregiverOtherHomeToken))
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -31,6 +31,9 @@ from audio_analyzer import (
 from ralpa_engine import RALPAEngine
 from cognitive_engine import CognitiveEngine, CognitiveValidationError
 from carevora_risk.predictor import RiskPredictor
+from metabolic_report_ocr import (
+    MAX_REPORT_BYTES, OcrUnavailableError, ReportReadError, extract_from_report,
+)
 from face_auth import extract_face_embedding, decode_base64_image
 from behaviour_analyzer import behaviour_router
 
@@ -922,6 +925,27 @@ def predict_metabolic(req: MetabolicRiskRequest):
 def metabolic_model_info():
     predictor = _require_metabolic_predictor()
     return {"success": True, "data": predictor.manifest}
+
+
+@app.post("/api/ml/metabolic/extract-report", tags=["Metabolic Health"],
+          summary="Read metabolic form values (labs, vitals, body measurements) from a medical report")
+async def extract_metabolic_report(file: UploadFile = File(...)):
+    """
+    Reads a lab or check-up report (PDF, PNG or JPG) and returns the values it recognises,
+    keyed by the metabolic form's camelCase input names, converted to the form's units, each
+    with the report line it came from. PDFs with a text layer are read directly; scanned PDFs
+    and photos go through OCR. The file is processed in memory and not stored.
+    """
+    contents = await file.read(MAX_REPORT_BYTES + 1)
+    if len(contents) > MAX_REPORT_BYTES:
+        raise HTTPException(status_code=413, detail="The report is larger than 10 MB.")
+    try:
+        result = await run_in_threadpool(extract_from_report, contents, file.filename)
+    except ReportReadError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except OcrUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {"success": True, "data": result}
 
 
 # ============================================================================

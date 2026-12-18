@@ -51,6 +51,7 @@ public class MetabolicAssessmentService {
 
     private static final Logger log = LoggerFactory.getLogger(MetabolicAssessmentService.class);
     static final int MAX_PAGE_SIZE = 50;
+    static final int MAX_REPORT_BYTES = 10 * 1024 * 1024;
     private static final Map<String, String> OUTCOME_LABELS = Map.of(
             "diabetes", "diabetes",
             "cvd", "cardiovascular disease",
@@ -228,6 +229,30 @@ public class MetabolicAssessmentService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No metabolic screening found for resident with id: " + residentId));
         return ApiResponse.ok(toResponse(latest), "Latest metabolic screening retrieved");
+    }
+
+    /**
+     * Reads metabolic form values from an uploaded medical report via the AI service (text layer
+     * or OCR). Nothing is stored: the caller reviews the values in the form before submitting.
+     */
+    public ApiResponse<Map<String, Object>> extractReport(
+            Long residentId, byte[] reportBytes, String originalFilename, String contentType) {
+        if (reportBytes == null || reportBytes.length == 0) {
+            throw new BadRequestException("Please choose a report file to scan");
+        }
+        if (reportBytes.length > MAX_REPORT_BYTES) {
+            throw new BadRequestException("The report is larger than 10 MB");
+        }
+        Resident resident = findResident(residentId);
+        enforceResidentAccess(resident);
+        Map<String, Object> data = aiMlService.extractMetabolicReport(reportBytes, originalFilename, contentType);
+        Object values = data.get("values");
+        int found = values instanceof Map<?, ?> map ? map.size() : 0;
+        log.info("Metabolic report scanned for residentId={} ({} value(s) recognised)", residentId, found);
+        String message = found == 0
+                ? "No metabolic values were recognised in the report"
+                : "Read " + found + " value(s) from the report";
+        return ApiResponse.ok(data, message);
     }
 
     public ApiResponse<Map<String, Object>> getModelInfo() {

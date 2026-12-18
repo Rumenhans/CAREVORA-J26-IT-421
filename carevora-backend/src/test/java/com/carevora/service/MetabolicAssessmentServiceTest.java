@@ -131,6 +131,30 @@ class MetabolicAssessmentServiceTest {
     }
 
     @Test
+    void reportExtractionForwardsTheFileAndCountsRecognisedValues() {
+        when(residentRepository.findById(1L)).thenReturn(Optional.of(resident));
+        byte[] report = "%PDF-1.4".getBytes();
+        Map<String, Object> data = Map.of("values", Map.of("hdl", 38.0, "ldl", 130.0), "fields", List.of());
+        when(aiMlService.extractMetabolicReport(report, "lab.pdf", "application/pdf")).thenReturn(data);
+
+        ApiResponse<Map<String, Object>> response = service.extractReport(1L, report, "lab.pdf", "application/pdf");
+
+        assertTrue(response.isSuccess());
+        assertSame(data, response.getData());
+        assertEquals("Read 2 value(s) from the report", response.getMessage());
+        verifyNoInteractions(metabolicAssessmentRepository);
+    }
+
+    @Test
+    void reportExtractionRejectsEmptyFilesAndUnknownResidents() {
+        assertThrows(BadRequestException.class, () -> service.extractReport(1L, new byte[0], "x.pdf", null));
+        when(residentRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(ResourceNotFoundException.class,
+                () -> service.extractReport(99L, new byte[]{1}, "x.pdf", "application/pdf"));
+        verifyNoInteractions(aiMlService);
+    }
+
+    @Test
     void unknownResidentIsRejected() {
         when(residentRepository.findById(99L)).thenReturn(Optional.empty());
         assertThrows(ResourceNotFoundException.class,

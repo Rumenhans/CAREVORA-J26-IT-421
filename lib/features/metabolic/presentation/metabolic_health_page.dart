@@ -145,10 +145,17 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
   bool _submitting = false;
   String? _error;
 
-  // Medical report chosen for OCR auto-fill (UI only for now; see [_scanReport]).
+  // Medical report chosen for auto-fill (see [_scanReport]).
   PlatformFile? _reportFile;
   int? _reportBytes;
   bool _scanningReport = false;
+  MetabolicReportExtraction? _reportResult;
+  String? _reportError;
+  // Report warnings found by comparing it with the form (e.g. a different sex or age).
+  List<String> _reportChecks = const [];
+  // Fields last filled from the report; marked "From report" until the user edits them.
+  final Set<String> _reportFilled = {};
+  int _reportApplied = 0; // values the last scan put into the form
 
   // Facility-wide metabolic analytics snapshot (for the Analytics Dashboard section).
   final Map<int, MetabolicAssessmentRecord?> _facilityLatest = {};
@@ -305,6 +312,7 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
       _historyRange = null;
       _historyError = null;
       _error = null;
+      _resetReport();
     });
     _clearForm();
     final profile = _residents.where((r) => r.id == id).firstOrNull;
@@ -428,6 +436,7 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
     }
     _sex = null;
     _smoking = null;
+    _reportFilled.clear();
     _formVersion++;
   }
 
@@ -1786,30 +1795,88 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
     final size = await file.length();
     if (!mounted) return;
     setState(() {
+      _resetReport();
       _reportFile = file;
       _reportBytes = size;
+      if (size != null && size > _maxReportBytes) {
+        _reportError = 'This file is larger than 10 MB. Please choose a smaller file.';
+      }
     });
   }
 
-  void _removeReport() => setState(() {
-        _reportFile = null;
-        _reportBytes = null;
-      });
+  static const _maxReportBytes = 10 * 1024 * 1024;
 
-  /// Placeholder for OCR auto-fill.
-  ///
-  /// TODO(ocr): send `await _reportFile!.readAsBytes()` to the OCR service, map the
-  /// extracted values to the form's input keys (the same keys [_fillForm] reads,
-  /// e.g. heightCm, systolicBp, fastingGlucose), then call `setState(() => _fillForm(values))`.
+  void _resetReport() {
+    _reportFile = null;
+    _reportBytes = null;
+    _reportResult = null;
+    _reportError = null;
+    _reportChecks = const [];
+    _reportFilled.clear();
+    _reportApplied = 0;
+  }
+
+  void _removeReport() => setState(_resetReport);
+
+  /// Sends the report to the server, which reads it (PDF text or OCR) and returns the values it
+  /// recognised; those are filled into the form for the user to check before running the screening.
   Future<void> _scanReport() async {
-    if (_reportFile == null) return;
-    setState(() => _scanningReport = true);
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-    setState(() => _scanningReport = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Report scanning is not available yet. Please enter the values manually.'),
-    ));
+    final file = _reportFile;
+    final residentId = _residentId;
+    if (file == null || residentId == null) return;
+    setState(() {
+      _scanningReport = true;
+      _reportError = null;
+      _reportResult = null;
+      _reportChecks = const [];
+    });
+    try {
+      final bytes = await file.readAsBytes();
+      final result = await MetabolicRiskService.extractReport(
+          residentId: residentId, bytes: bytes, filename: file.name, token: _token);
+      if (!mounted || _reportFile != file || _residentId != residentId) return;
+      _applyReport(result);
+    } on MetabolicApiException catch (e) {
+      if (mounted) setState(() => _reportError = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _reportError = 'The report could not be read: $e');
+    } finally {
+      if (mounted) setState(() => _scanningReport = false);
+    }
+  }
+
+  /// Fills the form with a report's values. Sex and age are cross-checked rather than overwritten
+  /// when the form already has them: a mismatch usually means the report is another person's.
+  void _applyReport(MetabolicReportExtraction result) {
+    final values = Map<String, dynamic>.of(result.values);
+    final checks = <String>[];
+    final reportSex = values.remove('sex');
+    if (reportSex is String) {
+      if (_sex == null) {
+        values['sex'] = reportSex;
+      } else if (_sex != reportSex) {
+        checks.add('The report says the patient is $reportSex, but the form has $_sex. '
+            'Make sure this is the right resident\'s report.');
+      }
+    }
+    final reportAge = values['age'];
+    final formAge = _value('age');
+    if (reportAge is num && formAge != null) {
+      values.remove('age');
+      if ((reportAge - formAge).abs() > 2) {
+        checks.add('The report gives age ${reportAge.toInt()}, but the resident\'s age is ${formAge.toInt()}. '
+            'The resident\'s age was kept.');
+      }
+    }
+    _fillForm(values);
+    setState(() {
+      _reportResult = result;
+      _reportChecks = checks;
+      _reportApplied = values.length;
+      _reportFilled
+        ..clear()
+        ..addAll(values.keys.where(_num.containsKey));
+    });
   }
 
   String _formatBytes(int? bytes) {
@@ -1901,7 +1968,9 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
               ),
               const SizedBox(width: 4),
               ElevatedButton.icon(
-                onPressed: busy ? null : _scanReport,
+                onPressed: busy || _residentId == null || (_reportBytes ?? 0) > _maxReportBytes
+                    ? null
+                    : _scanReport,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -1916,8 +1985,92 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
               ),
             ]),
           ),
+        if (_scanningReport) ...[
+          const SizedBox(height: 10),
+          Text('Reading the report. Scanned pages and photos can take up to a minute.',
+              style: AppTextStyles.caption),
+        ],
+        if (_reportError != null) ...[
+          const SizedBox(height: 12),
+          _reportNotice(LucideIcons.circleAlert, _reportError!, AppColors.riskHigh, AppColors.riskHighBg),
+        ],
+        if (_reportResult != null) ...[
+          const SizedBox(height: 12),
+          _reportSummary(_reportResult!),
+        ],
       ]),
     );
+  }
+
+  Widget _reportNotice(IconData icon, String text, Color color, Color background) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(10)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: AppTextStyles.bodySmall.copyWith(color: AppColors.navy))),
+        ]),
+      );
+
+  String _formatValue(double v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
+
+  Widget _reportSummary(MetabolicReportExtraction result) {
+    final sex = result.values['sex'];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (result.isEmpty)
+        _reportNotice(
+            LucideIcons.info,
+            'No screening values were recognised in this report. Please enter them manually, '
+            'or try a clearer photo or the original PDF.',
+            AppColors.riskModerate,
+            AppColors.riskModerateBg)
+      else ...[
+        _reportNotice(
+            LucideIcons.circleCheck,
+            'Read ${result.values.length} value${result.values.length == 1 ? '' : 's'} from the report and '
+            'filled $_reportApplied into the form. Please check each one against the report before '
+            'running the screening.',
+            AppColors.riskLow,
+            AppColors.riskLowBg),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          if (sex is String) _reportChip('Sex', sex == 'male' ? 'Male' : 'Female', null),
+          for (final f in result.fields)
+            _reportChip(
+              f.label,
+              '${_formatValue(f.value)} ${f.unit}',
+              [
+                if (f.wasConverted && f.originalValue != null)
+                  'Converted from ${_formatValue(f.originalValue!)} ${f.originalUnit}',
+                if (f.sourceText.isNotEmpty) 'Report line: "${f.sourceText}"',
+              ].join('\n'),
+            ),
+        ]),
+      ],
+      for (final w in [..._reportChecks, ...result.warnings]) ...[
+        const SizedBox(height: 8),
+        _reportNotice(LucideIcons.triangleAlert, w, AppColors.riskModerate, AppColors.riskModerateBg),
+      ],
+    ]);
+  }
+
+  Widget _reportChip(String label, String value, String? tooltip) {
+    final chip = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text.rich(TextSpan(children: [
+        TextSpan(text: '$label  ', style: AppTextStyles.caption),
+        TextSpan(
+            text: value,
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.navy, fontWeight: FontWeight.w600)),
+      ])),
+    );
+    return tooltip == null || tooltip.isEmpty ? chip : Tooltip(message: tooltip, child: chip);
   }
 
   Widget _sectionTitle(String text) => Padding(
@@ -1938,9 +2091,14 @@ class _MetabolicHealthPageState extends ConsumerState<MetabolicHealthPage> {
               controller: _num[f.key],
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
+              onChanged: (_) {
+                if (_reportFilled.contains(f.key)) setState(() => _reportFilled.remove(f.key));
+              },
               decoration: InputDecoration(
                 labelText: f.label,
                 suffixText: f.unit,
+                helperText: _reportFilled.contains(f.key) ? 'From report' : null,
+                helperStyle: const TextStyle(color: AppColors.primary, fontSize: 11),
                 isDense: true,
                 filled: true,
                 fillColor: AppColors.surfaceSecondary,

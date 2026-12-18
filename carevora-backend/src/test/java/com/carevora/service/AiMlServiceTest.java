@@ -238,6 +238,54 @@ class AiMlServiceTest {
     }
 
     @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void extractMetabolicReportPostsMultipartFileAndReturnsData() {
+        String url = "http://127.0.0.1:8000/api/ml/metabolic/extract-report";
+        Map<String, Object> data = Map.of("values", Map.of("hdl", 38.0), "fields", List.of(), "textSource", "ocr");
+        when(restTemplate.postForEntity(eq(url), any(), eq(Map.class)))
+                .thenReturn(new ResponseEntity<>(Map.of("success", true, "data", data), HttpStatus.OK));
+
+        byte[] pdf = "%PDF-1.4 report".getBytes();
+        Map<String, Object> result = aiMlService.extractMetabolicReport(pdf, "lab\"report.pdf", "application/pdf");
+
+        assertEquals(Map.of("hdl", 38.0), result.get("values"));
+        ArgumentCaptor<org.springframework.http.HttpEntity> request =
+                ArgumentCaptor.forClass(org.springframework.http.HttpEntity.class);
+        verify(restTemplate).postForEntity(eq(url), request.capture(), eq(Map.class));
+        assertEquals(org.springframework.http.MediaType.MULTIPART_FORM_DATA, request.getValue().getHeaders().getContentType());
+        org.springframework.util.MultiValueMap<String, Object> parts =
+                (org.springframework.util.MultiValueMap<String, Object>) request.getValue().getBody();
+        org.springframework.http.HttpEntity<org.springframework.core.io.ByteArrayResource> filePart =
+                (org.springframework.http.HttpEntity<org.springframework.core.io.ByteArrayResource>) parts.getFirst("file");
+        assertArrayEquals(pdf, filePart.getBody().getByteArray());
+        assertEquals("labreport.pdf", filePart.getBody().getFilename());
+        assertEquals(org.springframework.http.MediaType.APPLICATION_PDF, filePart.getHeaders().getContentType());
+    }
+
+    @Test
+    void extractMetabolicReportSurfacesAiServiceMessages() {
+        String url = "http://127.0.0.1:8000/api/ml/metabolic/extract-report";
+        when(restTemplate.postForEntity(eq(url), any(), eq(Map.class)))
+                .thenThrow(org.springframework.web.client.HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Unprocessable", null, "{\"detail\":\"This PDF is password-protected.\"}".getBytes(), null))
+                .thenThrow(org.springframework.web.client.HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Unavailable", null, "{\"detail\":\"OCR engine is not installed\"}".getBytes(), null))
+                .thenThrow(new org.springframework.web.client.ResourceAccessException("Connection refused"));
+
+        byte[] png = new byte[]{1, 2, 3};
+        var badRequest = assertThrows(com.carevora.exception.BadRequestException.class,
+                () -> aiMlService.extractMetabolicReport(png, "r.png", "image/png"));
+        assertEquals("This PDF is password-protected.", badRequest.getMessage());
+        var unavailable = assertThrows(com.carevora.exception.AiServiceException.class,
+                () -> aiMlService.extractMetabolicReport(png, "r.png", "image/png"));
+        assertEquals("OCR engine is not installed", unavailable.getMessage());
+        assertThrows(com.carevora.exception.AiServiceException.class,
+                () -> aiMlService.extractMetabolicReport(png, "r.png", "image/png"));
+        assertThrows(com.carevora.exception.BadRequestException.class,
+                () -> aiMlService.extractMetabolicReport(new byte[0], "r.png", "image/png"));
+    }
+
+    @Test
     void predictTrajectory_ThrowsAiServiceExceptionWhenFastApiUnavailable_NoFakeFallback() {
         Long residentId = 1L;
         com.carevora.entity.Resident resident = com.carevora.entity.Resident.builder()

@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.slf4j.Logger;
@@ -574,6 +575,75 @@ public class AiMlService {
         } catch (RestClientException ex) {
             throw new AiServiceException("Failed to reach AI microservice at " + metabolicUrl + ": " + ex.getMessage(), ex);
         }
+    }
+
+    /**
+     * Calls FastAPI AI Microservice endpoint POST /api/ml/metabolic/extract-report with a medical
+     * report (PDF, PNG or JPG). Returns the "data" object: recognised form values keyed by the
+     * metabolic form's camelCase input names, per-field provenance and warnings.
+     * The bytes are only forwarded in memory, never stored.
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> extractMetabolicReport(byte[] reportBytes, String originalFilename, String contentType) {
+        if (reportBytes == null || reportBytes.length == 0) {
+            throw new BadRequestException("Report file is required");
+        }
+        String url = aiServiceBaseUrl + "/api/ml/metabolic/extract-report";
+        String safeFilename = (originalFilename != null && !originalFilename.isBlank())
+                ? originalFilename.replaceAll("[\\r\\n\"]", "").trim()
+                : "medical_report";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        HttpHeaders filePartHeaders = new HttpHeaders();
+        MediaType partType;
+        try {
+            partType = contentType != null ? MediaType.parseMediaType(contentType) : MediaType.APPLICATION_OCTET_STREAM;
+        } catch (Exception ex) {
+            partType = MediaType.APPLICATION_OCTET_STREAM;
+        }
+        filePartHeaders.setContentType(partType);
+        ByteArrayResource fileResource = new ByteArrayResource(reportBytes) {
+            @Override
+            public String getFilename() {
+                return safeFilename;
+            }
+        };
+        MultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        multipart.add("file", new HttpEntity<>(fileResource, filePartHeaders));
+
+        try {
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, new HttpEntity<>(multipart, headers), Map.class);
+            Map body = response.getBody();
+            if (!response.getStatusCode().is2xxSuccessful() || body == null
+                    || !Boolean.TRUE.equals(body.get("success")) || !(body.get("data") instanceof Map)) {
+                throw new AiServiceException("AI microservice returned an invalid report extraction response");
+            }
+            return (Map<String, Object>) body.get("data");
+        } catch (HttpClientErrorException ex) {
+            throw new BadRequestException(aiErrorDetail(ex.getResponseBodyAsString(), "The report could not be read."));
+        } catch (HttpServerErrorException ex) {
+            throw new AiServiceException(aiErrorDetail(ex.getResponseBodyAsString(), "Report reading is unavailable."), ex);
+        } catch (RestClientException ex) {
+            throw new AiServiceException("Failed to reach AI microservice at " + url + ": " + ex.getMessage(), ex);
+        }
+    }
+
+    /** The FastAPI {"detail": "..."} message from an error body, or a fallback. */
+    @SuppressWarnings("unchecked")
+    private String aiErrorDetail(String body, String fallback) {
+        if (body == null || body.isBlank()) {
+            return fallback;
+        }
+        try {
+            Object detail = new com.fasterxml.jackson.databind.ObjectMapper().readValue(body, Map.class).get("detail");
+            if (detail instanceof String text && !text.isBlank()) {
+                return text;
+            }
+        } catch (Exception ignored) {
+            // not JSON: fall through
+        }
+        return fallback;
     }
 
     /**
