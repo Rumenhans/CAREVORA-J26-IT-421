@@ -108,6 +108,9 @@ public class Assessment {
     @Column(name = "assessed_at_utc")
     private Instant assessedAtUtc;
 
+    @Column(name = "negative_reasons_json", columnDefinition = "TEXT")
+    private String negativeReasonsJson;
+
     @OneToMany(mappedBy = "assessment", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<AssessmentAnswer> answers = new ArrayList<>();

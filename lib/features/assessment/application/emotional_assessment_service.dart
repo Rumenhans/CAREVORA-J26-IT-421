@@ -360,6 +360,11 @@ class EmotionalAssessmentService {
       'questionnaireVersion': questionnaireVersion,
       'languageCode': languageCode,
       'assessedAtUtc': assessedAtUtc ?? DateTime.now().toUtc().toIso8601String(),
+      if (negativeReasons != null && negativeReasons.isNotEmpty)
+        'negativeReasons': {
+          for (final e in negativeReasons.entries)
+            if (e.value.trim().isNotEmpty) e.key.toString(): e.value.trim(),
+        },
     };
 
     final http.Response res;
@@ -671,9 +676,22 @@ class EmotionalAssessmentService {
     final String riskTier = fusion.riskTier;
 
     final int favorableCount = (qScore / 10.0).round().clamp(0, 10);
-    final Map<String, dynamic> rawReasons = record['negativeReasons'] is Map
-        ? Map<String, dynamic>.from(record['negativeReasons'] as Map)
-        : <String, dynamic>{};
+    final Map<String, dynamic> rawReasons = <String, dynamic>{};
+    if (record['negativeReasons'] is Map) {
+      (record['negativeReasons'] as Map).forEach((k, v) {
+        final key = k.toString().trim();
+        final val = v?.toString().trim() ?? '';
+        if (key.isNotEmpty && val.isNotEmpty) {
+          rawReasons[key] = val;
+        }
+      });
+    }
+    final List<int> adverseQuestionIds = record['adverseQuestionIds'] is List
+        ? (record['adverseQuestionIds'] as List)
+            .map((e) => (e as num?)?.toInt() ?? int.tryParse(e.toString()) ?? 0)
+            .where((id) => id >= 1 && id <= 10)
+            .toList()
+        : <int>[];
 
     return {
       'summaryKey': 'backend_${residentId}_$assessmentId',
@@ -709,6 +727,7 @@ class EmotionalAssessmentService {
       'formulaSummary': fusion.formulaSummary,
       'submitted': true,
       'negativeReasons': rawReasons,
+      if (adverseQuestionIds.isNotEmpty) 'adverseQuestionIds': adverseQuestionIds,
     };
   }
 
@@ -799,13 +818,30 @@ class EmotionalAssessmentService {
       for (final bItem in backendSummaries) {
         final bId = bItem['backendAssessmentId']?.toString();
         if (bId != null && localBackendIds.contains(bId)) {
-          if (bItem['hasSocialAudit'] == true) {
-            final idx = merged.indexWhere(
-              (item) => item['backendAssessmentId']?.toString() == bId,
-            );
-            if (idx != -1 && merged[idx]['hasSocialAudit'] != true) {
-              merged[idx] = bItem;
+          final idx = merged.indexWhere(
+            (item) => item['backendAssessmentId']?.toString() == bId,
+          );
+          if (idx != -1) {
+            final existing = Map<String, dynamic>.from(merged[idx]);
+            final Map<String, dynamic> existingReasons = existing['negativeReasons'] is Map
+                ? Map<String, dynamic>.from(existing['negativeReasons'] as Map)
+                : <String, dynamic>{};
+            final Map<String, dynamic> backendReasons = bItem['negativeReasons'] is Map
+                ? Map<String, dynamic>.from(bItem['negativeReasons'] as Map)
+                : <String, dynamic>{};
+            final Map<String, dynamic> preservedReasons =
+                backendReasons.isNotEmpty ? backendReasons : existingReasons;
+
+            final bool upgradeSocial =
+                bItem['hasSocialAudit'] == true && existing['hasSocialAudit'] != true;
+            final Map<String, dynamic> updated =
+                upgradeSocial ? Map<String, dynamic>.from(bItem) : existing;
+            updated['negativeReasons'] = preservedReasons;
+            if (bItem['adverseQuestionIds'] is List &&
+                (bItem['adverseQuestionIds'] as List).isNotEmpty) {
+              updated['adverseQuestionIds'] = bItem['adverseQuestionIds'];
             }
+            merged[idx] = updated;
           }
           continue;
         }

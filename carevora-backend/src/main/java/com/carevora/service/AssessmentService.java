@@ -23,6 +23,7 @@ import com.carevora.repository.ElderDailyActivityRepository;
 import com.carevora.repository.RecommendationRepository;
 import com.carevora.repository.ResidentRepository;
 import com.carevora.repository.SocialAuditRepository;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -171,6 +173,26 @@ public class AssessmentService {
             } catch (Exception ignored) {}
         }
 
+        Map<String, String> cleanNegativeReasons = new LinkedHashMap<>();
+        if (request.getNegativeReasons() != null && !request.getNegativeReasons().isEmpty()) {
+            for (Map.Entry<String, String> entry : request.getNegativeReasons().entrySet()) {
+                if (entry.getKey() == null || entry.getValue() == null) continue;
+                String digits = entry.getKey().replaceAll("[^0-9]", "");
+                String cleanKey = digits.isEmpty() ? entry.getKey().trim() : digits;
+                String cleanVal = entry.getValue().trim();
+                if (!cleanKey.isEmpty() && !cleanVal.isEmpty()) {
+                    cleanNegativeReasons.put(cleanKey, cleanVal);
+                }
+            }
+        }
+        String negativeReasonsJson = null;
+        if (!cleanNegativeReasons.isEmpty()) {
+            try {
+                ObjectMapper mapper = this.objectMapper != null ? this.objectMapper : new ObjectMapper();
+                negativeReasonsJson = mapper.writeValueAsString(cleanNegativeReasons);
+            } catch (Exception ignored) {}
+        }
+
         String facialMissingReason = actualFacialScore != null
                 ? "NONE"
                 : (request.getFacialMissingReason() != null && !request.getFacialMissingReason().isBlank()
@@ -226,14 +248,21 @@ public class AssessmentService {
                         ? request.getLanguageCode().trim().toLowerCase()
                         : "en")
                 .assessedAtUtc(assessedAtUtc)
+                .negativeReasonsJson(negativeReasonsJson)
                 .build();
 
         List<AssessmentAnswer> answers = new ArrayList<>();
         for (int i = 0; i < request.getAnswers().size(); i++) {
+            String qNumKey = String.valueOf(i + 1);
+            String reasonTxt = cleanNegativeReasons.get(qNumKey);
+            if (reasonTxt != null && reasonTxt.length() > 255) {
+                reasonTxt = reasonTxt.substring(0, 255);
+            }
             answers.add(AssessmentAnswer.builder()
                     .assessment(assessment)
                     .questionId("q" + (i + 1))
                     .selectedIndex(request.getAnswers().get(i))
+                    .answerText(reasonTxt)
                     .build());
         }
         assessment.setAnswers(answers);
@@ -561,6 +590,7 @@ public class AssessmentService {
         return Math.max(0.0, Math.min(1.0, v));
     }
 
+    @Transactional(readOnly = true)
     public ApiResponse<List<AssessmentResponse>> getResidentAssessments(Long residentId) {
         List<Assessment> list = assessmentRepository.findByResidentIdOrderByCreatedAtDesc(residentId);
         List<AssessmentResponse> resList = list.stream().map(a -> {
@@ -572,7 +602,58 @@ public class AssessmentService {
         return ApiResponse.ok(resList);
     }
 
+    private Map<String, String> parseNegativeReasons(Assessment a) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (a.getNegativeReasonsJson() != null && !a.getNegativeReasonsJson().isBlank()) {
+            try {
+                ObjectMapper mapper = this.objectMapper != null ? this.objectMapper : new ObjectMapper();
+                Map<String, String> parsed = mapper.readValue(
+                        a.getNegativeReasonsJson(),
+                        new TypeReference<Map<String, String>>() {}
+                );
+                if (parsed != null) {
+                    for (Map.Entry<String, String> e : parsed.entrySet()) {
+                        if (e.getKey() != null && e.getValue() != null && !e.getValue().trim().isEmpty()) {
+                            result.put(e.getKey().trim(), e.getValue().trim());
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        if (result.isEmpty() && a.getAnswers() != null) {
+            for (AssessmentAnswer ans : a.getAnswers()) {
+                if (ans != null && ans.getAnswerText() != null && !ans.getAnswerText().trim().isEmpty()) {
+                    String qKey = ans.getQuestionId() != null ? ans.getQuestionId().replaceAll("[^0-9]", "") : "";
+                    if (!qKey.isEmpty()) {
+                        result.put(qKey, ans.getAnswerText().trim());
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private List<Integer> extractAdverseQuestionIds(Assessment a) {
+        List<Integer> adverse = new ArrayList<>();
+        if (a.getAnswers() != null) {
+            for (AssessmentAnswer ans : a.getAnswers()) {
+                if (ans != null && Integer.valueOf(1).equals(ans.getSelectedIndex()) && ans.getQuestionId() != null) {
+                    String digits = ans.getQuestionId().replaceAll("[^0-9]", "");
+                    if (!digits.isEmpty()) {
+                        try {
+                            adverse.add(Integer.parseInt(digits));
+                        } catch (NumberFormatException ignored) {}
+                    }
+                }
+            }
+        }
+        adverse.sort(Integer::compareTo);
+        return adverse;
+    }
+
     private AssessmentResponse mapToResponse(Assessment a, List<ContributingFactor> factors, List<Recommendation> recs) {
+        Map<String, String> negativeReasons = parseNegativeReasons(a);
+        List<Integer> adverseQuestionIds = extractAdverseQuestionIds(a);
         return AssessmentResponse.builder()
                 .id(a.getId())
                 .residentId(a.getResident().getId())
@@ -598,6 +679,8 @@ public class AssessmentService {
                 .languageCode(a.getLanguageCode())
                 .assessedAtUtc(a.getAssessedAtUtc() != null ? a.getAssessedAtUtc().toString() : null)
                 .timestamp(a.getCreatedAt())
+                .negativeReasons(negativeReasons)
+                .adverseQuestionIds(adverseQuestionIds)
                 .contributingFactors(factors.stream().map(f -> AssessmentResponse.ContributingFactorDto.builder()
                         .title(f.getTitle())
                         .score(f.getScore())
