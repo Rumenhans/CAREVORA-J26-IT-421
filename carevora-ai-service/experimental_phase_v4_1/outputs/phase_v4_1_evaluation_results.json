@@ -1,0 +1,1418 @@
+{
+  "phase_id": "CAREVORA_PHASE_V4_1_EVALUATION_RESULTS",
+  "elapsed_sec": 444.33,
+  "sinhala_elderly_validation_status": "INSUFFICIENT_DATA_FOR_SINHALA_EMOTION_ACCURACY_VALIDATION",
+  "acoustic_and_sad_neu_18_features": {
+    "sad_vs_neu_separability_18_new_features": {
+      "f1_proxy_mean_hz": {
+        "sad_median": 443.3733,
+        "neu_median": 448.4588,
+        "cohens_d_sad_vs_neu": 0.0445,
+        "ks_stat": 0.0816
+      },
+      "f1_proxy_std_hz": {
+        "sad_median": 103.5208,
+        "neu_median": 105.7079,
+        "cohens_d_sad_vs_neu": -0.1176,
+        "ks_stat": 0.0938
+      },
+      "f2_proxy_mean_hz": {
+        "sad_median": 1604.1794,
+        "neu_median": 1601.2693,
+        "cohens_d_sad_vs_neu": 0.0264,
+        "ks_stat": 0.0625
+      },
+      "f2_proxy_std_hz": {
+        "sad_median": 315.3829,
+        "neu_median": 319.4708,
+        "cohens_d_sad_vs_neu": -0.1965,
+        "ks_stat": 0.1059
+      },
+      "f3_proxy_mean_hz": {
+        "sad_median": 3002.4556,
+        "neu_median": 2993.6221,
+        "cohens_d_sad_vs_neu": 0.1985,
+        "ks_stat": 0.151
+      },
+      "f2_f1_ratio_mean": {
+        "sad_median": 3.9053,
+        "neu_median": 3.8809,
+        "cohens_d_sad_vs_neu": -0.0311,
+        "ks_stat": 0.0955
+      },
+      "h1_h2_glottal_proxy_db": {
+        "sad_median": -1.0121,
+        "neu_median": 1.0409,
+        "cohens_d_sad_vs_neu": -0.6823,
+        "ks_stat": 0.3056
+      },
+      "syllable_nucleus_rate_hz": {
+        "sad_median": 2.2154,
+        "neu_median": 2.1005,
+        "cohens_d_sad_vs_neu": 0.3014,
+        "ks_stat": 0.1806
+      },
+      "speech_articulation_rate_hz": {
+        "sad_median": 5.1025,
+        "neu_median": 4.7619,
+        "cohens_d_sad_vs_neu": 0.443,
+        "ks_stat": 0.2517
+      },
+      "energy_half_delta_db": {
+        "sad_median": -0.4199,
+        "neu_median": -1.5907,
+        "cohens_d_sad_vs_neu": 0.5424,
+        "ks_stat": 0.309
+      },
+      "f0_half_delta_st": {
+        "sad_median": 1.8388,
+        "neu_median": 1.5289,
+        "cohens_d_sad_vs_neu": 0.195,
+        "ks_stat": 0.1424
+      },
+      "centroid_half_delta_hz": {
+        "sad_median": -813.2457,
+        "neu_median": -834.0986,
+        "cohens_d_sad_vs_neu": 0.1092,
+        "ks_stat": 0.1302
+      },
+      "voiced_seg_mean_ms": {
+        "sad_median": 282.25,
+        "neu_median": 277.0833,
+        "cohens_d_sad_vs_neu": -0.1445,
+        "ks_stat": 0.0747
+      },
+      "voiced_seg_max_ms": {
+        "sad_median": 510.0,
+        "neu_median": 540.0,
+        "cohens_d_sad_vs_neu": -0.1754,
+        "ks_stat": 0.099
+      },
+      "frame_energy_entropy": {
+        "sad_median": 0.76,
+        "neu_median": 0.7696,
+        "cohens_d_sad_vs_neu": -0.4261,
+        "ks_stat": 0.1997
+      },
+      "spectral_kurtosis_mean": {
+        "sad_median": 29.6845,
+        "neu_median": 31.4971,
+        "cohens_d_sad_vs_neu": -0.442,
+        "ks_stat": 0.184
+      },
+      "zcr_iqr": {
+        "sad_median": 0.0548,
+        "neu_median": 0.047,
+        "cohens_d_sad_vs_neu": 0.3822,
+        "ks_stat": 0.1962
+      },
+      "low_energy_voiced_ratio": {
+        "sad_median": 0.1339,
+        "neu_median": 0.1076,
+        "cohens_d_sad_vs_neu": 0.2878,
+        "ks_stat": 0.151
+      }
+    },
+    "sinhala_1spk_vs_ravdess_18_new_features": {
+      "f1_proxy_mean_hz": {
+        "rav_median": 462.3475,
+        "sin1_median": 394.3594,
+        "cohens_d": -1.3553
+      },
+      "f1_proxy_std_hz": {
+        "rav_median": 114.5159,
+        "sin1_median": 126.5744,
+        "cohens_d": 0.1521
+      },
+      "f2_proxy_mean_hz": {
+        "rav_median": 1615.6848,
+        "sin1_median": 1624.4187,
+        "cohens_d": 0.2646
+      },
+      "f2_proxy_std_hz": {
+        "rav_median": 328.6712,
+        "sin1_median": 369.0601,
+        "cohens_d": 0.8111
+      },
+      "f3_proxy_mean_hz": {
+        "rav_median": 2998.2644,
+        "sin1_median": 3097.6655,
+        "cohens_d": 0.5866
+      },
+      "f2_f1_ratio_mean": {
+        "rav_median": 3.8555,
+        "sin1_median": 4.5901,
+        "cohens_d": 1.8228
+      },
+      "h1_h2_glottal_proxy_db": {
+        "rav_median": -0.5837,
+        "sin1_median": 11.1673,
+        "cohens_d": 1.7033
+      },
+      "syllable_nucleus_rate_hz": {
+        "rav_median": 2.1891,
+        "sin1_median": 2.4227,
+        "cohens_d": 0.743
+      },
+      "speech_articulation_rate_hz": {
+        "rav_median": 5.0955,
+        "sin1_median": 5.3917,
+        "cohens_d": 0.368
+      },
+      "energy_half_delta_db": {
+        "rav_median": -0.2496,
+        "sin1_median": -0.2889,
+        "cohens_d": -0.0569
+      },
+      "f0_half_delta_st": {
+        "rav_median": 1.9465,
+        "sin1_median": 0.8459,
+        "cohens_d": -0.3287
+      },
+      "centroid_half_delta_hz": {
+        "rav_median": -755.5535,
+        "sin1_median": -13.1968,
+        "cohens_d": 1.9889
+      },
+      "voiced_seg_mean_ms": {
+        "rav_median": 312.25,
+        "sin1_median": 425.1667,
+        "cohens_d": 0.2544
+      },
+      "voiced_seg_max_ms": {
+        "rav_median": 560.0,
+        "sin1_median": 780.0,
+        "cohens_d": 0.5116
+      },
+      "frame_energy_entropy": {
+        "rav_median": 0.7572,
+        "sin1_median": 0.823,
+        "cohens_d": 1.8738
+      },
+      "spectral_kurtosis_mean": {
+        "rav_median": 26.9336,
+        "sin1_median": 34.9202,
+        "cohens_d": 0.9836
+      },
+      "zcr_iqr": {
+        "rav_median": 0.0607,
+        "sin1_median": 0.0391,
+        "cohens_d": -0.6879
+      },
+      "low_energy_voiced_ratio": {
+        "rav_median": 0.1533,
+        "sin1_median": 0.1362,
+        "cohens_d": -0.1166
+      }
+    },
+    "sinhala_tts_vs_ravdess_18_new_features": {
+      "f1_proxy_mean_hz": {
+        "rav_median": 462.3475,
+        "tts_median": 405.0285,
+        "cohens_d": -1.2062
+      },
+      "f1_proxy_std_hz": {
+        "rav_median": 114.5159,
+        "tts_median": 74.9077,
+        "cohens_d": -1.6312
+      },
+      "f2_proxy_mean_hz": {
+        "rav_median": 1615.6848,
+        "tts_median": 1563.7468,
+        "cohens_d": -0.6169
+      },
+      "f2_proxy_std_hz": {
+        "rav_median": 328.6712,
+        "tts_median": 285.556,
+        "cohens_d": -0.7818
+      },
+      "f3_proxy_mean_hz": {
+        "rav_median": 2998.2644,
+        "tts_median": 2933.3042,
+        "cohens_d": -0.6125
+      },
+      "f2_f1_ratio_mean": {
+        "rav_median": 3.8555,
+        "tts_median": 4.0148,
+        "cohens_d": 0.644
+      },
+      "h1_h2_glottal_proxy_db": {
+        "rav_median": -0.5837,
+        "tts_median": 1.7299,
+        "cohens_d": 0.5367
+      },
+      "syllable_nucleus_rate_hz": {
+        "rav_median": 2.1891,
+        "tts_median": 3.4247,
+        "cohens_d": 3.3867
+      },
+      "speech_articulation_rate_hz": {
+        "rav_median": 5.0955,
+        "tts_median": 4.9618,
+        "cohens_d": -0.0512
+      },
+      "energy_half_delta_db": {
+        "rav_median": -0.2496,
+        "tts_median": -2.5077,
+        "cohens_d": -0.9692
+      },
+      "f0_half_delta_st": {
+        "rav_median": 1.9465,
+        "tts_median": 0.3526,
+        "cohens_d": -0.6867
+      },
+      "centroid_half_delta_hz": {
+        "rav_median": -755.5535,
+        "tts_median": 49.7449,
+        "cohens_d": 2.0982
+      },
+      "voiced_seg_mean_ms": {
+        "rav_median": 312.25,
+        "tts_median": 675.8334,
+        "cohens_d": 1.625
+      },
+      "voiced_seg_max_ms": {
+        "rav_median": 560.0,
+        "tts_median": 1235.0,
+        "cohens_d": 1.8497
+      },
+      "frame_energy_entropy": {
+        "rav_median": 0.7572,
+        "tts_median": 0.8733,
+        "cohens_d": 3.3219
+      },
+      "spectral_kurtosis_mean": {
+        "rav_median": 26.9336,
+        "tts_median": 42.7753,
+        "cohens_d": 2.1536
+      },
+      "zcr_iqr": {
+        "rav_median": 0.0607,
+        "tts_median": 0.0286,
+        "cohens_d": -1.0456
+      },
+      "low_energy_voiced_ratio": {
+        "rav_median": 0.1533,
+        "tts_median": 0.1089,
+        "cohens_d": -0.3859
+      }
+    }
+  },
+  "speaker_independent_gkf24": {
+    "models_gkf24": {
+      "Arch_1_V3_9_M3_Baseline_198D": {
+        "n_submitted": 1056,
+        "n_accepted": 1056,
+        "n_uncertain": 0,
+        "n_out_of_domain": 0,
+        "coverage_pct": 100.0,
+        "uncertain_rate_pct": 0.0,
+        "ood_rejection_rate_pct": 0.0,
+        "accepted_accuracy": 0.7737,
+        "all_submitted_exact_accuracy": 0.7737,
+        "wrong_forced_predictions_count": 239,
+        "wrong_forced_predictions_pct_of_all": 22.63,
+        "macro_f1": 0.7725,
+        "uar": 0.774,
+        "speaker_clustered_ci95": {
+          "n_speakers": 24,
+          "n_boot": 2000,
+          "accuracy_ci95": [
+            0.7254,
+            0.8182
+          ],
+          "macro_f1_ci95": [
+            0.7255,
+            0.8177
+          ],
+          "uar_ci95": [
+            0.7274,
+            0.8188
+          ]
+        },
+        "per_class": {
+          "ANG": {
+            "precision": 0.8607,
+            "recall": 0.901,
+            "f1": 0.8804,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "FEA": {
+            "precision": 0.8071,
+            "recall": 0.8281,
+            "f1": 0.8175,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "HAP": {
+            "precision": 0.7865,
+            "recall": 0.7292,
+            "f1": 0.7568,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "NEU": {
+            "precision": 0.8162,
+            "recall": 0.7708,
+            "f1": 0.7929,
+            "support_accepted": 288,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "SAD": {
+            "precision": 0.5913,
+            "recall": 0.6406,
+            "f1": 0.615,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          }
+        },
+        "confusion_matrix_5x5_accepted": [
+          [
+            173,
+            3,
+            8,
+            2,
+            6
+          ],
+          [
+            6,
+            159,
+            3,
+            1,
+            23
+          ],
+          [
+            17,
+            15,
+            140,
+            8,
+            12
+          ],
+          [
+            5,
+            3,
+            14,
+            222,
+            44
+          ],
+          [
+            0,
+            17,
+            13,
+            39,
+            123
+          ]
+        ],
+        "confusion_matrix_5x7_all_submitted": [
+          [
+            173,
+            3,
+            8,
+            2,
+            6,
+            0,
+            0
+          ],
+          [
+            6,
+            159,
+            3,
+            1,
+            23,
+            0,
+            0
+          ],
+          [
+            17,
+            15,
+            140,
+            8,
+            12,
+            0,
+            0
+          ],
+          [
+            5,
+            3,
+            14,
+            222,
+            44,
+            0,
+            0
+          ],
+          [
+            0,
+            17,
+            13,
+            39,
+            123,
+            0,
+            0
+          ]
+        ],
+        "ece_10bin": 0.0308,
+        "mce_10bin": 0.0739,
+        "brier": 0.3324,
+        "nll": 0.6343,
+        "mean_confidence": 0.7641
+      },
+      "Arch_2_V4_1_Lightweight_Acoustic_216D": {
+        "n_submitted": 1056,
+        "n_accepted": 1056,
+        "n_uncertain": 0,
+        "n_out_of_domain": 0,
+        "coverage_pct": 100.0,
+        "uncertain_rate_pct": 0.0,
+        "ood_rejection_rate_pct": 0.0,
+        "accepted_accuracy": 0.6544,
+        "all_submitted_exact_accuracy": 0.6544,
+        "wrong_forced_predictions_count": 365,
+        "wrong_forced_predictions_pct_of_all": 34.56,
+        "macro_f1": 0.6425,
+        "uar": 0.6438,
+        "speaker_clustered_ci95": {
+          "n_speakers": 24,
+          "n_boot": 2000,
+          "accuracy_ci95": [
+            0.607,
+            0.7008
+          ],
+          "macro_f1_ci95": [
+            0.5935,
+            0.6904
+          ],
+          "uar_ci95": [
+            0.593,
+            0.6913
+          ]
+        },
+        "per_class": {
+          "ANG": {
+            "precision": 0.7537,
+            "recall": 0.7969,
+            "f1": 0.7747,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "FEA": {
+            "precision": 0.6173,
+            "recall": 0.6302,
+            "f1": 0.6237,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "HAP": {
+            "precision": 0.5989,
+            "recall": 0.5677,
+            "f1": 0.5829,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "NEU": {
+            "precision": 0.7878,
+            "recall": 0.7604,
+            "f1": 0.7739,
+            "support_accepted": 288,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "SAD": {
+            "precision": 0.4518,
+            "recall": 0.4635,
+            "f1": 0.4576,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          }
+        },
+        "confusion_matrix_5x5_accepted": [
+          [
+            153,
+            15,
+            14,
+            1,
+            9
+          ],
+          [
+            13,
+            121,
+            21,
+            7,
+            30
+          ],
+          [
+            23,
+            27,
+            109,
+            9,
+            24
+          ],
+          [
+            2,
+            4,
+            18,
+            219,
+            45
+          ],
+          [
+            12,
+            29,
+            20,
+            42,
+            89
+          ]
+        ],
+        "confusion_matrix_5x7_all_submitted": [
+          [
+            153,
+            15,
+            14,
+            1,
+            9,
+            0,
+            0
+          ],
+          [
+            13,
+            121,
+            21,
+            7,
+            30,
+            0,
+            0
+          ],
+          [
+            23,
+            27,
+            109,
+            9,
+            24,
+            0,
+            0
+          ],
+          [
+            2,
+            4,
+            18,
+            219,
+            45,
+            0,
+            0
+          ],
+          [
+            12,
+            29,
+            20,
+            42,
+            89,
+            0,
+            0
+          ]
+        ],
+        "ece_10bin": 0.0197,
+        "mce_10bin": 0.1561,
+        "brier": 0.4734,
+        "nll": 0.8882,
+        "mean_confidence": 0.6411
+      },
+      "Arch_3_V4_1_Compact_CNN_BiLSTM": {
+        "n_submitted": 1056,
+        "n_accepted": 1056,
+        "n_uncertain": 0,
+        "n_out_of_domain": 0,
+        "coverage_pct": 100.0,
+        "uncertain_rate_pct": 0.0,
+        "ood_rejection_rate_pct": 0.0,
+        "accepted_accuracy": 0.5672,
+        "all_submitted_exact_accuracy": 0.5672,
+        "wrong_forced_predictions_count": 457,
+        "wrong_forced_predictions_pct_of_all": 43.28,
+        "macro_f1": 0.5515,
+        "uar": 0.5604,
+        "speaker_clustered_ci95": {
+          "n_speakers": 24,
+          "n_boot": 2000,
+          "accuracy_ci95": [
+            0.5199,
+            0.6146
+          ],
+          "macro_f1_ci95": [
+            0.5057,
+            0.5969
+          ],
+          "uar_ci95": [
+            0.5163,
+            0.6035
+          ]
+        },
+        "per_class": {
+          "ANG": {
+            "precision": 0.6681,
+            "recall": 0.7969,
+            "f1": 0.7268,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "FEA": {
+            "precision": 0.5281,
+            "recall": 0.6354,
+            "f1": 0.5768,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "HAP": {
+            "precision": 0.4789,
+            "recall": 0.3542,
+            "f1": 0.4072,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "NEU": {
+            "precision": 0.7121,
+            "recall": 0.6354,
+            "f1": 0.6716,
+            "support_accepted": 288,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "SAD": {
+            "precision": 0.3706,
+            "recall": 0.3802,
+            "f1": 0.3753,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          }
+        },
+        "confusion_matrix_5x5_accepted": [
+          [
+            153,
+            7,
+            19,
+            2,
+            11
+          ],
+          [
+            23,
+            122,
+            24,
+            5,
+            18
+          ],
+          [
+            23,
+            61,
+            68,
+            19,
+            21
+          ],
+          [
+            3,
+            9,
+            19,
+            183,
+            74
+          ],
+          [
+            27,
+            32,
+            12,
+            48,
+            73
+          ]
+        ],
+        "confusion_matrix_5x7_all_submitted": [
+          [
+            153,
+            7,
+            19,
+            2,
+            11,
+            0,
+            0
+          ],
+          [
+            23,
+            122,
+            24,
+            5,
+            18,
+            0,
+            0
+          ],
+          [
+            23,
+            61,
+            68,
+            19,
+            21,
+            0,
+            0
+          ],
+          [
+            3,
+            9,
+            19,
+            183,
+            74,
+            0,
+            0
+          ],
+          [
+            27,
+            32,
+            12,
+            48,
+            73,
+            0,
+            0
+          ]
+        ],
+        "ece_10bin": 0.048,
+        "mce_10bin": 0.0982,
+        "brier": 0.5646,
+        "nll": 1.0883,
+        "mean_confidence": 0.5377
+      },
+      "Arch_4_V4_1_Enhanced_216D_M3_Fusion": {
+        "n_submitted": 1056,
+        "n_accepted": 1056,
+        "n_uncertain": 0,
+        "n_out_of_domain": 0,
+        "coverage_pct": 100.0,
+        "uncertain_rate_pct": 0.0,
+        "ood_rejection_rate_pct": 0.0,
+        "accepted_accuracy": 0.7614,
+        "all_submitted_exact_accuracy": 0.7614,
+        "wrong_forced_predictions_count": 252,
+        "wrong_forced_predictions_pct_of_all": 23.86,
+        "macro_f1": 0.7625,
+        "uar": 0.7642,
+        "speaker_clustered_ci95": {
+          "n_speakers": 24,
+          "n_boot": 2000,
+          "accuracy_ci95": [
+            0.7121,
+            0.8087
+          ],
+          "macro_f1_ci95": [
+            0.7138,
+            0.8072
+          ],
+          "uar_ci95": [
+            0.7177,
+            0.808
+          ]
+        },
+        "per_class": {
+          "ANG": {
+            "precision": 0.8866,
+            "recall": 0.8958,
+            "f1": 0.8912,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "FEA": {
+            "precision": 0.8201,
+            "recall": 0.8073,
+            "f1": 0.8136,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "HAP": {
+            "precision": 0.7128,
+            "recall": 0.724,
+            "f1": 0.7183,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "NEU": {
+            "precision": 0.834,
+            "recall": 0.7326,
+            "f1": 0.78,
+            "support_accepted": 288,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "SAD": {
+            "precision": 0.5644,
+            "recall": 0.6615,
+            "f1": 0.6091,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          }
+        },
+        "confusion_matrix_5x5_accepted": [
+          [
+            172,
+            2,
+            9,
+            1,
+            8
+          ],
+          [
+            3,
+            155,
+            9,
+            1,
+            24
+          ],
+          [
+            17,
+            17,
+            139,
+            8,
+            11
+          ],
+          [
+            2,
+            1,
+            19,
+            211,
+            55
+          ],
+          [
+            0,
+            14,
+            19,
+            32,
+            127
+          ]
+        ],
+        "confusion_matrix_5x7_all_submitted": [
+          [
+            172,
+            2,
+            9,
+            1,
+            8,
+            0,
+            0
+          ],
+          [
+            3,
+            155,
+            9,
+            1,
+            24,
+            0,
+            0
+          ],
+          [
+            17,
+            17,
+            139,
+            8,
+            11,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            19,
+            211,
+            55,
+            0,
+            0
+          ],
+          [
+            0,
+            14,
+            19,
+            32,
+            127,
+            0,
+            0
+          ]
+        ],
+        "ece_10bin": 0.0397,
+        "mce_10bin": 0.287,
+        "brier": 0.3398,
+        "nll": 0.6401,
+        "mean_confidence": 0.7479
+      },
+      "Arch_5_V4_1_Ensemble_Forced_100pct": {
+        "n_submitted": 1056,
+        "n_accepted": 1056,
+        "n_uncertain": 0,
+        "n_out_of_domain": 0,
+        "coverage_pct": 100.0,
+        "uncertain_rate_pct": 0.0,
+        "ood_rejection_rate_pct": 0.0,
+        "accepted_accuracy": 0.7614,
+        "all_submitted_exact_accuracy": 0.7614,
+        "wrong_forced_predictions_count": 252,
+        "wrong_forced_predictions_pct_of_all": 23.86,
+        "macro_f1": 0.7625,
+        "uar": 0.7642,
+        "speaker_clustered_ci95": {
+          "n_speakers": 24,
+          "n_boot": 2000,
+          "accuracy_ci95": [
+            0.7121,
+            0.8087
+          ],
+          "macro_f1_ci95": [
+            0.7138,
+            0.8072
+          ],
+          "uar_ci95": [
+            0.7177,
+            0.808
+          ]
+        },
+        "per_class": {
+          "ANG": {
+            "precision": 0.8866,
+            "recall": 0.8958,
+            "f1": 0.8912,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "FEA": {
+            "precision": 0.8201,
+            "recall": 0.8073,
+            "f1": 0.8136,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "HAP": {
+            "precision": 0.7128,
+            "recall": 0.724,
+            "f1": 0.7183,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "NEU": {
+            "precision": 0.834,
+            "recall": 0.7326,
+            "f1": 0.78,
+            "support_accepted": 288,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          },
+          "SAD": {
+            "precision": 0.5644,
+            "recall": 0.6615,
+            "f1": 0.6091,
+            "support_accepted": 192,
+            "abstained_uncertain": 0,
+            "rejected_ood": 0
+          }
+        },
+        "confusion_matrix_5x5_accepted": [
+          [
+            172,
+            2,
+            9,
+            1,
+            8
+          ],
+          [
+            3,
+            155,
+            9,
+            1,
+            24
+          ],
+          [
+            17,
+            17,
+            139,
+            8,
+            11
+          ],
+          [
+            2,
+            1,
+            19,
+            211,
+            55
+          ],
+          [
+            0,
+            14,
+            19,
+            32,
+            127
+          ]
+        ],
+        "confusion_matrix_5x7_all_submitted": [
+          [
+            172,
+            2,
+            9,
+            1,
+            8,
+            0,
+            0
+          ],
+          [
+            3,
+            155,
+            9,
+            1,
+            24,
+            0,
+            0
+          ],
+          [
+            17,
+            17,
+            139,
+            8,
+            11,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            19,
+            211,
+            55,
+            0,
+            0
+          ],
+          [
+            0,
+            14,
+            19,
+            32,
+            127,
+            0,
+            0
+          ]
+        ],
+        "ece_10bin": 0.0397,
+        "mce_10bin": 0.287,
+        "brier": 0.3398,
+        "nll": 0.6401,
+        "mean_confidence": 0.7479
+      },
+      "Arch_5_V4_1_Confidence_OOD_Ensemble": {
+        "n_submitted": 1056,
+        "n_accepted": 901,
+        "n_uncertain": 148,
+        "n_out_of_domain": 7,
+        "coverage_pct": 85.32,
+        "uncertain_rate_pct": 14.02,
+        "ood_rejection_rate_pct": 0.66,
+        "accepted_accuracy": 0.8235,
+        "all_submitted_exact_accuracy": 0.7027,
+        "wrong_forced_predictions_count": 159,
+        "wrong_forced_predictions_pct_of_all": 15.06,
+        "macro_f1": 0.8201,
+        "uar": 0.8222,
+        "speaker_clustered_ci95": {
+          "n_speakers": 24,
+          "n_boot": 2000,
+          "accuracy_ci95": [
+            0.7781,
+            0.8642
+          ],
+          "macro_f1_ci95": [
+            0.7758,
+            0.8583
+          ],
+          "uar_ci95": [
+            0.7791,
+            0.8587
+          ]
+        },
+        "per_class": {
+          "ANG": {
+            "precision": 0.9111,
+            "recall": 0.9591,
+            "f1": 0.9345,
+            "support_accepted": 171,
+            "abstained_uncertain": 18,
+            "rejected_ood": 3
+          },
+          "FEA": {
+            "precision": 0.8659,
+            "recall": 0.8503,
+            "f1": 0.858,
+            "support_accepted": 167,
+            "abstained_uncertain": 22,
+            "rejected_ood": 3
+          },
+          "HAP": {
+            "precision": 0.8302,
+            "recall": 0.7719,
+            "f1": 0.8,
+            "support_accepted": 171,
+            "abstained_uncertain": 21,
+            "rejected_ood": 0
+          },
+          "NEU": {
+            "precision": 0.8711,
+            "recall": 0.8099,
+            "f1": 0.8394,
+            "support_accepted": 242,
+            "abstained_uncertain": 45,
+            "rejected_ood": 1
+          },
+          "SAD": {
+            "precision": 0.6243,
+            "recall": 0.72,
+            "f1": 0.6687,
+            "support_accepted": 150,
+            "abstained_uncertain": 42,
+            "rejected_ood": 0
+          }
+        },
+        "confusion_matrix_5x5_accepted": [
+          [
+            164,
+            2,
+            3,
+            0,
+            2
+          ],
+          [
+            2,
+            142,
+            4,
+            0,
+            19
+          ],
+          [
+            14,
+            10,
+            132,
+            7,
+            8
+          ],
+          [
+            0,
+            0,
+            10,
+            196,
+            36
+          ],
+          [
+            0,
+            10,
+            10,
+            22,
+            108
+          ]
+        ],
+        "confusion_matrix_5x7_all_submitted": [
+          [
+            164,
+            2,
+            3,
+            0,
+            2,
+            18,
+            3
+          ],
+          [
+            2,
+            142,
+            4,
+            0,
+            19,
+            22,
+            3
+          ],
+          [
+            14,
+            10,
+            132,
+            7,
+            8,
+            21,
+            0
+          ],
+          [
+            0,
+            0,
+            10,
+            196,
+            36,
+            45,
+            1
+          ],
+          [
+            0,
+            10,
+            10,
+            22,
+            108,
+            42,
+            0
+          ]
+        ],
+        "ece_10bin": 0.0397,
+        "mce_10bin": 0.287,
+        "brier": 0.3398,
+        "nll": 0.6401,
+        "mean_confidence": 0.7479
+      }
+    },
+    "ood_cross_domain_summary": {
+      "in_domain_unseen_english_ravdess_false_ood_pct": 0.66,
+      "out_of_domain_sinhala_1spk_human_detected_ood_pct": 89.5,
+      "out_of_domain_sinhala_synth_tts_detected_ood_pct": 100.0,
+      "out_of_domain_synthetic_tonal_nonspeech_detected_ood_pct": 100.0
+    },
+    "fold_selected_hyperparams": [
+      {
+        "fold": 0,
+        "ensemble_weights": [
+          1.0,
+          0.0
+        ],
+        "val_temp": 0.992761,
+        "min_conf": 0.5,
+        "min_margin": 0.12,
+        "ood_mahal_thresh": 7.6405,
+        "ood_recon_thresh": 1.0992
+      },
+      {
+        "fold": 1,
+        "ensemble_weights": [
+          1.0,
+          0.0
+        ],
+        "val_temp": 0.90824,
+        "min_conf": 0.55,
+        "min_margin": 0.15,
+        "ood_mahal_thresh": 7.8351,
+        "ood_recon_thresh": 1.1272
+      },
+      {
+        "fold": 2,
+        "ensemble_weights": [
+          1.0,
+          0.0
+        ],
+        "val_temp": 0.861175,
+        "min_conf": 0.5,
+        "min_margin": 0.12,
+        "ood_mahal_thresh": 7.606,
+        "ood_recon_thresh": 1.1078
+      },
+      {
+        "fold": 3,
+        "ensemble_weights": [
+          1.0,
+          0.0
+        ],
+        "val_temp": 0.947557,
+        "min_conf": 0.5,
+        "min_margin": 0.12,
+        "ood_mahal_thresh": 7.7927,
+        "ood_recon_thresh": 1.0994
+      },
+      {
+        "fold": 4,
+        "ensemble_weights": [
+          1.0,
+          0.0
+        ],
+        "val_temp": 0.999243,
+        "min_conf": 0.5,
+        "min_margin": 0.12,
+        "ood_mahal_thresh": 7.9389,
+        "ood_recon_thresh": 1.14
+      },
+      {
+        "fold": 5,
+        "ensemble_weights": [
+          1.0,
+          0.0
+        ],
+        "val_temp": 0.999526,
+        "min_conf": 0.5,
+        "min_margin": 0.12,
+        "ood_mahal_thresh": 7.7608,
+        "ood_recon_thresh": 1.1089
+      }
+    ]
+  },
+  "synthetic_dev_only_quiet_rir_ablation": {
+    "provenance_warning": "SYNTHETIC_DEV_ONLY_EXPERIMENTS on development-exposed RAVDESS Actors 21-24 (trained strictly on Actors 01-16); NOT virgin external test and NOT real elderly speech. Test audio evaluated raw without test-time gain matching, HPF, or dereverberation.",
+    "train_speakers": "RAV_01..RAV_16 (n=704 clean; +704 synthetic RIR/quiet/noise copies)",
+    "eval_speakers": "RAV_21..RAV_24 (n=176 per condition, development-exposed)",
+    "conditions": {
+      "clean_speech": {
+        "n_clips": 176,
+        "clean_trained_acc": 0.8068,
+        "clean_trained_macro_f1": 0.8079,
+        "clean_trained_sad_recall": 0.8438,
+        "train_only_aug_acc": 0.858,
+        "train_only_aug_macro_f1": 0.8516,
+        "train_only_aug_sad_recall": 0.75
+      },
+      "quiet_-18db": {
+        "n_clips": 176,
+        "clean_trained_acc": 0.7045,
+        "clean_trained_macro_f1": 0.6849,
+        "clean_trained_sad_recall": 0.7812,
+        "train_only_aug_acc": 0.6705,
+        "train_only_aug_macro_f1": 0.6536,
+        "train_only_aug_sad_recall": 0.5
+      },
+      "mild_reverb_025s": {
+        "n_clips": 176,
+        "clean_trained_acc": 0.5852,
+        "clean_trained_macro_f1": 0.5322,
+        "clean_trained_sad_recall": 0.625,
+        "train_only_aug_acc": 0.6648,
+        "train_only_aug_macro_f1": 0.6024,
+        "train_only_aug_sad_recall": 0.0938
+      },
+      "moderate_reverb_045s": {
+        "n_clips": 176,
+        "clean_trained_acc": 0.4545,
+        "clean_trained_macro_f1": 0.3833,
+        "clean_trained_sad_recall": 0.8438,
+        "train_only_aug_acc": 0.6193,
+        "train_only_aug_macro_f1": 0.5627,
+        "train_only_aug_sad_recall": 0.125
+      },
+      "severe_reverb_072s": {
+        "n_clips": 176,
+        "clean_trained_acc": 0.3295,
+        "clean_trained_macro_f1": 0.1971,
+        "clean_trained_sad_recall": 0.625,
+        "train_only_aug_acc": 0.5568,
+        "train_only_aug_macro_f1": 0.4873,
+        "train_only_aug_sad_recall": 0.0312
+      },
+      "pink_noise_15db_snr": {
+        "n_clips": 176,
+        "clean_trained_acc": 0.6648,
+        "clean_trained_macro_f1": 0.6348,
+        "clean_trained_sad_recall": 0.4062,
+        "train_only_aug_acc": 0.6364,
+        "train_only_aug_macro_f1": 0.5797,
+        "train_only_aug_sad_recall": 0.1875
+      }
+    }
+  }
+}

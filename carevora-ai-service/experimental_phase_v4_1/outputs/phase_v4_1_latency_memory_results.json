@@ -1,0 +1,25 @@
+{
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "physical_cores": 10,
+    "logical_cores": 12,
+    "total_ram_gb": 16.84
+  },
+  "n_clips": 30,
+  "mean_audio_recording_duration_ms": 3716.0,
+  "cold_init_ms": 489.48,
+  "warmup_ms": 143.46,
+  "wav48k_median_ms": 245.75,
+  "wav48k_p95_ms": 290.4,
+  "pcm16_16k_median_ms": 241.43,
+  "pcm16_16k_p95_ms": 335.21,
+  "repeated_10_deterministic_exact": true,
+  "repeated_10_confidence_spread": 0.0,
+  "heavy_imports_loaded": [],
+  "rss_before_mb": 164.64,
+  "rss_after_load_mb": 279.8,
+  "rss_steady_mb": 397.56,
+  "peak_rss_mb": 410.09,
+  "artifact_disk_mb": 80.25
+}

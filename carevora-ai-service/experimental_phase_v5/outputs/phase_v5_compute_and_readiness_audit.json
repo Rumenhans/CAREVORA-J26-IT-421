@@ -1,0 +1,103 @@
+{
+  "phase_id": "CAREVORA_PHASE_V5_COMPUTE_AND_READINESS_AUDIT",
+  "timestamp_utc": "2026-12-17T15:01:04.521855+00:00",
+  "compute_and_dependencies": {
+    "hardware": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+      "python_version": "3.13.14",
+      "physical_cores": 10,
+      "logical_cores": 12,
+      "total_ram_gb": 16.84,
+      "available_ram_gb": 4.77,
+      "disk_free_gb": 162.82,
+      "disk_total_gb": 510.92,
+      "cuda_available": false
+    },
+    "packages": {
+      "numpy": "2.5.0",
+      "scipy": "1.18.1",
+      "sklearn": "1.6.1",
+      "librosa": "1.0.0",
+      "torch": "2.14.0+cpu",
+      "torchaudio": "2.11.0+cpu",
+      "transformers": "5.17.0",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.32.0",
+      "joblib": "1.6.0",
+      "psutil": "7.2.2",
+      "soundfile": "0.14.0"
+    },
+    "hf_cache_entries": [
+      ".locks",
+      "CACHEDIR.TAG",
+      "datasets--ehzawad--sinhala-emotion-dataset",
+      "datasets--razahtet--crema-d-audio",
+      "models--superb--wav2vec2-base-superb-er",
+      "models--trpakov--vit-face-expression"
+    ],
+    "v5_backbone_local_cache_status": {
+      "microsoft/wavlm-base-plus": false,
+      "facebook/hubert-base-ls960": false,
+      "facebook/wav2vec2-xls-r-300m": false,
+      "superb/wav2vec2-base-superb-er": true
+    },
+    "backbone_feasibility_assessment": {
+      "microsoft/wavlm-base-plus": {
+        "approx_params_m": 94.7,
+        "approx_disk_mb": 380,
+        "approx_fp32_cpu_ram_gb": 1.4,
+        "locally_cached": false,
+        "download_allowed_without_approval": false,
+        "cpu_frozen_inference_feasible": true,
+        "cpu_partial_finetune_feasible": "BORDERLINE_SLOW_CPU_ONLY"
+      },
+      "facebook/hubert-base-ls960": {
+        "approx_params_m": 94.7,
+        "approx_disk_mb": 380,
+        "approx_fp32_cpu_ram_gb": 1.4,
+        "locally_cached": false,
+        "download_allowed_without_approval": false,
+        "cpu_frozen_inference_feasible": true,
+        "cpu_partial_finetune_feasible": "BORDERLINE_SLOW_CPU_ONLY"
+      },
+      "facebook/wav2vec2-xls-r-300m": {
+        "approx_params_m": 317.4,
+        "approx_disk_mb": 1270,
+        "approx_fp32_cpu_ram_gb": 4.2,
+        "locally_cached": false,
+        "download_allowed_without_approval": false,
+        "cpu_frozen_inference_feasible": "TIGHT_RAM_5GB_AVAIL_GPU_RECOMMENDED",
+        "cpu_partial_finetune_feasible": "NOT_FEASIBLE_ON_CPU_5GB_AVAIL_RAM"
+      }
+    }
+  },
+  "ethics_and_dataset_gate": {
+    "inherited_v4_1_decision": "INSUFFICIENT_DATA_FOR_SINHALA_EMOTION_ACCURACY_VALIDATION",
+    "genuine_sinhala_elderly_clips": 0,
+    "genuine_sinhala_elderly_speakers": 0,
+    "quarantined_local_sinhala_corpora": {
+      "data/sinhala_emotional": {
+        "n_files": 499,
+        "n_unique_speakers": 1,
+        "eligible_for_v5_training_or_accuracy": false,
+        "reason": "SINGLE_SPEAKER_ONLY"
+      },
+      "data/sinhala_multispeaker": {
+        "n_files": 540,
+        "n_unique_speakers": 8,
+        "eligible_for_v5_training_or_accuracy": false,
+        "reason": "SYNTHETIC_EDGE_TTS_ZERO_REAL_HUMANS"
+      }
+    },
+    "ethics_gate": {
+      "erc_irb_approval_status": "NOT_VERIFIED",
+      "signed_approval_docs_found": 0,
+      "genuine_sinhala_elderly_clips": 0,
+      "participant_collection_permitted": false
+    },
+    "blockers_b1_to_b8_status": "NOT_VERIFIED",
+    "v5_training_permitted_now": false,
+    "v5_human_collection_permitted_now": false
+  }
+}

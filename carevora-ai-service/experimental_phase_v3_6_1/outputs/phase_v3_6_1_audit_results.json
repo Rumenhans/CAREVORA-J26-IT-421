@@ -1,0 +1,6835 @@
+{
+  "audit_id": "CAREVORA_PHASE_V3_6_1_EVALUATION_INTEGRITY_AND_ABLATION",
+  "elapsed_sec": 528.43,
+  "clip_manifests": {
+    "clips_40_5c": [
+      {
+        "filename": "03-01-01-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-01-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-03-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-03-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-04-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-04-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-05-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-05-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-06-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-06-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-01-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-01-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-03-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-03-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-04-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-04-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-05-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-05-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-06-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-06-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-01-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-01-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-03-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-03-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-04-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-04-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-05-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-05-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-06-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-06-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-01-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-01-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "NEU"
+      },
+      {
+        "filename": "03-01-03-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-03-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "HAP"
+      },
+      {
+        "filename": "03-01-04-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-04-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "SAD"
+      },
+      {
+        "filename": "03-01-05-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-05-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "ANG"
+      },
+      {
+        "filename": "03-01-06-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "FEA"
+      },
+      {
+        "filename": "03-01-06-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "FEA"
+      }
+    ],
+    "clips_8_dis": [
+      {
+        "filename": "03-01-07-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "DIS"
+      },
+      {
+        "filename": "03-01-07-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "DIS"
+      }
+    ]
+  },
+  "section_1_leakage_audit": {
+    "artifacts": {
+      "v3_3_int8_6l_pruned_sha256": "f2f1176b96d4b05a68179218fbfa0522dd98bcccfd7ee48d011c6f8a00a0365b",
+      "m3_head_6l_sha256": "423c5dcc5b90174d503c99f6c1df863df6989220e0d1bdd5f9fc8a31e6c8dc6d",
+      "m3_w2v_6l_int8_state_sha256": "8300a63114825ded7a1cb7c35959f492fc641fea2104139bb419d44176c2a233",
+      "m3_w2v_6l_int8_onnx_sha256": "a3926a5e8be0036c38fbc6bf30bdebeeaf0c522d03801534716a1039ec112472",
+      "v33_and_v34_head_classes": [
+        "ANG",
+        "FEA",
+        "HAP",
+        "NEU",
+        "SAD"
+      ],
+      "v33_temp": 0.9475489568779993,
+      "v34_temp": 0.9475489568779993,
+      "recomputed_val_actors17_20_temp": 0.9475489569,
+      "temp_abs_diff": 0.0
+    },
+    "serialized_weight_forensics": {
+      "pros_198_scaler_n_samples_seen": 704,
+      "pros_198_pca_n_samples": 704,
+      "w2v_1536_scaler_n_samples_seen": 704,
+      "w2v_1536_pca_n_samples": 704,
+      "expected_actors_01_16_n": 704,
+      "expected_actors_17_20_n": 176,
+      "expected_actors_21_24_n": 176,
+      "pros_mean_max_abs_diff_vs_01_16": 0.0005733316595524229,
+      "pros_mean_max_abs_diff_vs_01_20": 7.628380948847052,
+      "pros_mean_max_abs_diff_vs_01_24": 14.678031921386719,
+      "w2v_mean_max_abs_diff_vs_01_16": 1.193024218082428e-06,
+      "w2v_mean_max_abs_diff_vs_01_20": 0.018573474138975143,
+      "w2v_mean_max_abs_diff_vs_01_24": 0.02874408790111457,
+      "rir_m3_clean_n_samples_seen": 704,
+      "rir_m3_rir_n_samples_seen": 1408,
+      "rir_gate_thresh_val_only": 0.21524
+    },
+    "gkf24_folds": [
+      {
+        "fold": 0,
+        "n_train": 880,
+        "n_test": 176,
+        "test_speakers": [
+          "RAV_06",
+          "RAV_12",
+          "RAV_18",
+          "RAV_24"
+        ],
+        "actors_21_24_in_train": [
+          "RAV_21",
+          "RAV_22",
+          "RAV_23"
+        ],
+        "actors_21_24_in_test": [
+          "RAV_24"
+        ],
+        "train_test_speaker_overlap": []
+      },
+      {
+        "fold": 1,
+        "n_train": 880,
+        "n_test": 176,
+        "test_speakers": [
+          "RAV_05",
+          "RAV_11",
+          "RAV_17",
+          "RAV_23"
+        ],
+        "actors_21_24_in_train": [
+          "RAV_21",
+          "RAV_22",
+          "RAV_24"
+        ],
+        "actors_21_24_in_test": [
+          "RAV_23"
+        ],
+        "train_test_speaker_overlap": []
+      },
+      {
+        "fold": 2,
+        "n_train": 880,
+        "n_test": 176,
+        "test_speakers": [
+          "RAV_04",
+          "RAV_10",
+          "RAV_16",
+          "RAV_22"
+        ],
+        "actors_21_24_in_train": [
+          "RAV_21",
+          "RAV_23",
+          "RAV_24"
+        ],
+        "actors_21_24_in_test": [
+          "RAV_22"
+        ],
+        "train_test_speaker_overlap": []
+      },
+      {
+        "fold": 3,
+        "n_train": 880,
+        "n_test": 176,
+        "test_speakers": [
+          "RAV_03",
+          "RAV_09",
+          "RAV_15",
+          "RAV_21"
+        ],
+        "actors_21_24_in_train": [
+          "RAV_22",
+          "RAV_23",
+          "RAV_24"
+        ],
+        "actors_21_24_in_test": [
+          "RAV_21"
+        ],
+        "train_test_speaker_overlap": []
+      },
+      {
+        "fold": 4,
+        "n_train": 880,
+        "n_test": 176,
+        "test_speakers": [
+          "RAV_02",
+          "RAV_08",
+          "RAV_14",
+          "RAV_20"
+        ],
+        "actors_21_24_in_train": [
+          "RAV_21",
+          "RAV_22",
+          "RAV_23",
+          "RAV_24"
+        ],
+        "actors_21_24_in_test": [],
+        "train_test_speaker_overlap": []
+      },
+      {
+        "fold": 5,
+        "n_train": 880,
+        "n_test": 176,
+        "test_speakers": [
+          "RAV_01",
+          "RAV_07",
+          "RAV_13",
+          "RAV_19"
+        ],
+        "actors_21_24_in_train": [
+          "RAV_21",
+          "RAV_22",
+          "RAV_23",
+          "RAV_24"
+        ],
+        "actors_21_24_in_test": [],
+        "train_test_speaker_overlap": []
+      }
+    ],
+    "speaker_table": [
+      {
+        "speaker_id": "RAV_01",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_02",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_03",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_04",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_05",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_06",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_07",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_08",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_09",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_10",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_11",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_12",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_13",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_14",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_15",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_16",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_train (M3 head + scalers + PCA fit)",
+        "in_m3_head_weights": true,
+        "in_m3_scaler_pca": true,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_17",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_dev (M3 temperature + RIR gate fit)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": true,
+        "in_rir_gate_threshold": true,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_18",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_dev (M3 temperature + RIR gate fit)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": true,
+        "in_rir_gate_threshold": true,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_19",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_dev (M3 temperature + RIR gate fit)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": true,
+        "in_rir_gate_threshold": true,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_20",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_dev (M3 temperature + RIR gate fit)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": true,
+        "in_rir_gate_threshold": true,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "V1_MODEL_2_AND_3_TRAIN_CV"
+      },
+      {
+        "speaker_id": "RAV_21",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_quarantined_eval (V1 exposed; GKF-24 & V3.3-V3.5 eval)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "DEVELOPMENT_EXPOSED_IN_V1_SELECTION"
+      },
+      {
+        "speaker_id": "RAV_22",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_quarantined_eval (V1 exposed; GKF-24 & V3.3-V3.5 eval)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "DEVELOPMENT_EXPOSED_IN_V1_SELECTION"
+      },
+      {
+        "speaker_id": "RAV_23",
+        "gender": "male",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_quarantined_eval (V1 exposed; GKF-24 & V3.3-V3.5 eval)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "DEVELOPMENT_EXPOSED_IN_V1_SELECTION"
+      },
+      {
+        "speaker_id": "RAV_24",
+        "gender": "female",
+        "clips_5c": 44,
+        "clips_dis": 8,
+        "clips_6c": 52,
+        "fixed_split_role": "v2_quarantined_eval (V1 exposed; GKF-24 & V3.3-V3.5 eval)",
+        "in_m3_head_weights": false,
+        "in_m3_scaler_pca": false,
+        "in_m3_temp_calibration": false,
+        "in_rir_gate_threshold": false,
+        "in_gkf24_arch_selection": true,
+        "v1_exposure": "DEVELOPMENT_EXPOSED_IN_V1_SELECTION"
+      }
+    ]
+  },
+  "section_2_paired_ablation_orig_1x_n40": {
+    "scale_factor": 1.0,
+    "attenuation_db": 0.0,
+    "metrics_by_arm": {
+      "A_orig": {
+        "n_total": 40,
+        "correct_count": 31,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.775,
+        "macro_f1": 0.7814,
+        "uar": 0.775,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333,
+            "support": 8,
+            "predicted_count": 7
+          },
+          "FEA": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "HAP": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 8,
+            "predicted_count": 8
+          },
+          "NEU": {
+            "precision": 0.7143,
+            "recall": 0.625,
+            "f1": 0.6667,
+            "support": 8,
+            "predicted_count": 7
+          },
+          "SAD": {
+            "precision": 0.5833,
+            "recall": 0.875,
+            "f1": 0.7,
+            "support": 8,
+            "predicted_count": 12
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            7,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            0,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            5,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            7,
+            0
+          ]
+        ]
+      },
+      "B_gain": {
+        "n_total": 40,
+        "correct_count": 26,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.65,
+        "macro_f1": 0.6572,
+        "uar": 0.65,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "FEA": {
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.6154,
+            "support": 8,
+            "predicted_count": 5
+          },
+          "HAP": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6,
+            "support": 8,
+            "predicted_count": 12
+          },
+          "NEU": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "support": 8,
+            "predicted_count": 9
+          },
+          "SAD": {
+            "precision": 0.625,
+            "recall": 0.625,
+            "f1": 0.625,
+            "support": 8,
+            "predicted_count": 8
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            2,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            5,
+            0
+          ]
+        ]
+      },
+      "C_hp": {
+        "n_total": 40,
+        "correct_count": 29,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.725,
+        "macro_f1": 0.731,
+        "uar": 0.725,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "FEA": {
+            "precision": 0.8333,
+            "recall": 0.625,
+            "f1": 0.7143,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "HAP": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "support": 8,
+            "predicted_count": 8
+          },
+          "NEU": {
+            "precision": 0.7143,
+            "recall": 0.625,
+            "f1": 0.6667,
+            "support": 8,
+            "predicted_count": 7
+          },
+          "SAD": {
+            "precision": 0.5385,
+            "recall": 0.875,
+            "f1": 0.6667,
+            "support": 8,
+            "predicted_count": 13
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            5,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            7,
+            0
+          ]
+        ]
+      },
+      "D_gain_hp": {
+        "n_total": 40,
+        "correct_count": 26,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.65,
+        "macro_f1": 0.6572,
+        "uar": 0.65,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "FEA": {
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.6154,
+            "support": 8,
+            "predicted_count": 5
+          },
+          "HAP": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6,
+            "support": 8,
+            "predicted_count": 12
+          },
+          "NEU": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "support": 8,
+            "predicted_count": 9
+          },
+          "SAD": {
+            "precision": 0.625,
+            "recall": 0.625,
+            "f1": 0.625,
+            "support": 8,
+            "predicted_count": 8
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            2,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            5,
+            0
+          ]
+        ]
+      },
+      "E_new_engine": {
+        "n_total": 40,
+        "correct_count": 28,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.7,
+        "macro_f1": 0.708,
+        "uar": 0.7,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333,
+            "support": 8,
+            "predicted_count": 7
+          },
+          "FEA": {
+            "precision": 1.0,
+            "recall": 0.625,
+            "f1": 0.7692,
+            "support": 8,
+            "predicted_count": 5
+          },
+          "HAP": {
+            "precision": 0.6667,
+            "recall": 0.75,
+            "f1": 0.7059,
+            "support": 8,
+            "predicted_count": 9
+          },
+          "NEU": {
+            "precision": 0.5455,
+            "recall": 0.75,
+            "f1": 0.6316,
+            "support": 8,
+            "predicted_count": 11
+          },
+          "SAD": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 8,
+            "predicted_count": 8
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "DIS",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            7,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            4,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "flips_vs_A": {
+      "B_gain": {
+        "both_right": 24,
+        "both_wrong": 7,
+        "degraded_count": 7,
+        "improved_count": 2,
+        "net_delta_clips": -5,
+        "degraded_clips": [
+          {
+            "file": "03-01-01-01-01-01-21.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-06-01-01-02-22.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-01-01-01-01-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-01-23.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "B_gain": "NEU"
+          },
+          {
+            "file": "03-01-05-01-01-01-23.wav",
+            "gt": "ANG",
+            "A": "ANG",
+            "B_gain": "FEA"
+          },
+          {
+            "file": "03-01-06-01-01-02-23.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-24.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "B_gain": "NEU"
+          }
+        ],
+        "improved_clips": [
+          {
+            "file": "03-01-01-01-01-01-24.wav",
+            "gt": "NEU",
+            "A": "SAD",
+            "B_gain": "NEU"
+          },
+          {
+            "file": "03-01-01-01-01-02-24.wav",
+            "gt": "NEU",
+            "A": "SAD",
+            "B_gain": "NEU"
+          }
+        ]
+      },
+      "C_hp": {
+        "both_right": 29,
+        "both_wrong": 9,
+        "degraded_count": 2,
+        "improved_count": 0,
+        "net_delta_clips": -2,
+        "degraded_clips": [
+          {
+            "file": "03-01-06-01-01-02-22.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "C_hp": "SAD"
+          },
+          {
+            "file": "03-01-05-01-01-01-23.wav",
+            "gt": "ANG",
+            "A": "ANG",
+            "C_hp": "FEA"
+          }
+        ],
+        "improved_clips": []
+      },
+      "D_gain_hp": {
+        "both_right": 24,
+        "both_wrong": 7,
+        "degraded_count": 7,
+        "improved_count": 2,
+        "net_delta_clips": -5,
+        "degraded_clips": [
+          {
+            "file": "03-01-01-01-01-01-21.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-06-01-01-02-22.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-01-01-01-01-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-01-23.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "D_gain_hp": "NEU"
+          },
+          {
+            "file": "03-01-05-01-01-01-23.wav",
+            "gt": "ANG",
+            "A": "ANG",
+            "D_gain_hp": "FEA"
+          },
+          {
+            "file": "03-01-06-01-01-02-23.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-24.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "D_gain_hp": "NEU"
+          }
+        ],
+        "improved_clips": [
+          {
+            "file": "03-01-01-01-01-01-24.wav",
+            "gt": "NEU",
+            "A": "SAD",
+            "D_gain_hp": "NEU"
+          },
+          {
+            "file": "03-01-01-01-01-02-24.wav",
+            "gt": "NEU",
+            "A": "SAD",
+            "D_gain_hp": "NEU"
+          }
+        ]
+      },
+      "E_new_engine": {
+        "both_right": 25,
+        "both_wrong": 6,
+        "degraded_count": 6,
+        "improved_count": 3,
+        "net_delta_clips": -3,
+        "degraded_clips": [
+          {
+            "file": "03-01-01-01-01-01-21.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-01-21.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "E_new_engine": "NEU"
+          },
+          {
+            "file": "03-01-04-01-01-02-21.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "E_new_engine": "NEU"
+          },
+          {
+            "file": "03-01-06-01-01-02-22.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "E_new_engine": "SAD"
+          },
+          {
+            "file": "03-01-04-01-01-01-23.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "E_new_engine": "NEU"
+          },
+          {
+            "file": "03-01-05-01-01-01-23.wav",
+            "gt": "ANG",
+            "A": "ANG",
+            "E_new_engine": "HAP"
+          }
+        ],
+        "improved_clips": [
+          {
+            "file": "03-01-05-01-01-02-23.wav",
+            "gt": "ANG",
+            "A": "HAP",
+            "E_new_engine": "ANG"
+          },
+          {
+            "file": "03-01-01-01-01-01-24.wav",
+            "gt": "NEU",
+            "A": "SAD",
+            "E_new_engine": "NEU"
+          },
+          {
+            "file": "03-01-01-01-01-02-24.wav",
+            "gt": "NEU",
+            "A": "SAD",
+            "E_new_engine": "NEU"
+          }
+        ]
+      }
+    },
+    "per_clip_rows": [
+      {
+        "filename": "03-01-01-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.505,
+          "active_rms": 0.01634
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.4209,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.5157,
+          "active_rms": 0.01628
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.3895,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.39,
+          "probs": {
+            "ANG": 0.0878,
+            "DIS": 0.0519,
+            "FEA": 0.0206,
+            "HAP": 0.3817,
+            "NEU": 0.319,
+            "SAD": 0.139
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.4999,
+          "active_rms": 0.01592
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.6062,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.5912,
+          "active_rms": 0.01584
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.4796,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.047,
+            "DIS": 0.2473,
+            "FEA": 0.0254,
+            "HAP": 0.1931,
+            "NEU": 0.3544,
+            "SAD": 0.1327
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.8206,
+          "active_rms": 0.02008
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.8387,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.7973,
+          "active_rms": 0.02001
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.7246,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.49,
+          "probs": {
+            "ANG": 0.047,
+            "DIS": 0.0519,
+            "FEA": 0.0147,
+            "HAP": 0.4718,
+            "NEU": 0.3439,
+            "SAD": 0.0706
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.956,
+          "active_rms": 0.02272
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9702,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.9505,
+          "active_rms": 0.02266
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.9603,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.85,
+          "probs": {
+            "ANG": 0.0289,
+            "DIS": 0.0214,
+            "FEA": 0.021,
+            "HAP": 0.7887,
+            "NEU": 0.0519,
+            "SAD": 0.0881
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7207,
+          "active_rms": 0.00782
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.5449,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7487,
+          "active_rms": 0.00778
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.6434,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0564,
+            "DIS": 0.2473,
+            "FEA": 0.0278,
+            "HAP": 0.1643,
+            "NEU": 0.2553,
+            "SAD": 0.2489
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7399,
+          "active_rms": 0.00715
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.4347,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.538,
+          "active_rms": 0.00706
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.466,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0702,
+            "DIS": 0.0201,
+            "FEA": 0.0316,
+            "HAP": 0.2555,
+            "NEU": 0.3356,
+            "SAD": 0.2871
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8_RIR"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.9543,
+          "active_rms": 0.07731
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.9486,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.9431,
+          "active_rms": 0.07724
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.9452,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.92,
+          "probs": {
+            "ANG": 0.8524,
+            "DIS": 0.014,
+            "FEA": 0.0253,
+            "HAP": 0.0781,
+            "NEU": 0.0144,
+            "SAD": 0.0158
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.8263,
+          "active_rms": 0.07167
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.8777,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.8155,
+          "active_rms": 0.0716
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.8748,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.87,
+          "probs": {
+            "ANG": 0.8057,
+            "DIS": 0.0273,
+            "FEA": 0.0314,
+            "HAP": 0.0794,
+            "NEU": 0.0279,
+            "SAD": 0.0283
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.4674,
+          "active_rms": 0.02031
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.4543,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.4166,
+          "active_rms": 0.02026
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.4255,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.55,
+          "probs": {
+            "ANG": 0.1793,
+            "DIS": 0.0279,
+            "FEA": 0.1829,
+            "HAP": 0.0767,
+            "NEU": 0.0403,
+            "SAD": 0.493
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.5452,
+          "active_rms": 0.02047
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.544,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.6361,
+          "active_rms": 0.02041
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.6599,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.6,
+          "probs": {
+            "ANG": 0.1652,
+            "DIS": 0.0279,
+            "FEA": 0.0576,
+            "HAP": 0.1411,
+            "NEU": 0.0729,
+            "SAD": 0.5352
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.9075,
+          "active_rms": 0.00566
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.828,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.8278,
+          "active_rms": 0.00565
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7389,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.75,
+          "probs": {
+            "ANG": 0.0169,
+            "DIS": 0.0572,
+            "FEA": 0.0251,
+            "HAP": 0.0264,
+            "NEU": 0.6848,
+            "SAD": 0.1896
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.9145,
+          "active_rms": 0.00689
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.7986,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.9263,
+          "active_rms": 0.00688
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7486,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.62,
+          "probs": {
+            "ANG": 0.0253,
+            "DIS": 0.0183,
+            "FEA": 0.0494,
+            "HAP": 0.1473,
+            "NEU": 0.5593,
+            "SAD": 0.2005
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.7351,
+          "active_rms": 0.00995
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.8112,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.6374,
+          "active_rms": 0.00994
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.7469,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.66,
+          "probs": {
+            "ANG": 0.0269,
+            "DIS": 0.0521,
+            "FEA": 0.0729,
+            "HAP": 0.5927,
+            "NEU": 0.078,
+            "SAD": 0.1773
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.9261,
+          "active_rms": 0.01013
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9605,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.9292,
+          "active_rms": 0.01012
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.9608,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.79,
+          "probs": {
+            "ANG": 0.0222,
+            "DIS": 0.0183,
+            "FEA": 0.0231,
+            "HAP": 0.7261,
+            "NEU": 0.0521,
+            "SAD": 0.1583
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.8091,
+          "active_rms": 0.00753
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.5559,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.8206,
+          "active_rms": 0.00752
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.6223,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.79,
+          "probs": {
+            "ANG": 0.0355,
+            "DIS": 0.0572,
+            "FEA": 0.0225,
+            "HAP": 0.0316,
+            "NEU": 0.1258,
+            "SAD": 0.7274
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.6687,
+          "active_rms": 0.00903
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.5301,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.6691,
+          "active_rms": 0.00902
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.5489,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.5,
+          "probs": {
+            "ANG": 0.025,
+            "DIS": 0.1502,
+            "FEA": 0.0179,
+            "HAP": 0.0442,
+            "NEU": 0.2937,
+            "SAD": 0.469
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.8716,
+          "active_rms": 0.0149
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.8972,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.8455,
+          "active_rms": 0.01489
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.8678,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.75,
+          "probs": {
+            "ANG": 0.6882,
+            "DIS": 0.0183,
+            "FEA": 0.0246,
+            "HAP": 0.0348,
+            "NEU": 0.0415,
+            "SAD": 0.1926
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.6862,
+          "active_rms": 0.01545
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.8111,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.6421,
+          "active_rms": 0.01544
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.7965,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.69,
+          "probs": {
+            "ANG": 0.6315,
+            "DIS": 0.0183,
+            "FEA": 0.0223,
+            "HAP": 0.074,
+            "NEU": 0.0553,
+            "SAD": 0.1987
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.481,
+          "active_rms": 0.01699
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.3404,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "FEA",
+          "conf": 0.4232,
+          "active_rms": 0.01698
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.3176,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.49,
+          "probs": {
+            "ANG": 0.0511,
+            "DIS": 0.0807,
+            "FEA": 0.4495,
+            "HAP": 0.124,
+            "NEU": 0.0953,
+            "SAD": 0.1994
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.2738,
+          "active_rms": 0.01977
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.3297,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.3243,
+          "active_rms": 0.01976
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.2949,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.137,
+            "DIS": 0.202,
+            "FEA": 0.1831,
+            "HAP": 0.1785,
+            "NEU": 0.0613,
+            "SAD": 0.2382
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.6036,
+          "active_rms": 0.01307
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.5528,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.6215,
+          "active_rms": 0.01303
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.504,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.51,
+          "probs": {
+            "ANG": 0.0165,
+            "DIS": 0.0572,
+            "FEA": 0.0185,
+            "HAP": 0.2737,
+            "NEU": 0.4711,
+            "SAD": 0.1629
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.8018,
+          "active_rms": 0.01504
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9299,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.6976,
+          "active_rms": 0.015
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.936,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.61,
+          "probs": {
+            "ANG": 0.0277,
+            "DIS": 0.0807,
+            "FEA": 0.0277,
+            "HAP": 0.5504,
+            "NEU": 0.2179,
+            "SAD": 0.0957
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.9303,
+          "active_rms": 0.01566
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.8965,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.9089,
+          "active_rms": 0.01564
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.852,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.62,
+          "probs": {
+            "ANG": 0.0321,
+            "DIS": 0.0207,
+            "FEA": 0.1381,
+            "HAP": 0.553,
+            "NEU": 0.0935,
+            "SAD": 0.1626
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.8817,
+          "active_rms": 0.02511
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9334,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.9272,
+          "active_rms": 0.02508
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.9418,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.73,
+          "probs": {
+            "ANG": 0.1006,
+            "DIS": 0.0207,
+            "FEA": 0.1008,
+            "HAP": 0.6648,
+            "NEU": 0.0235,
+            "SAD": 0.0897
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.6753,
+          "active_rms": 0.00747
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.7309,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.6362,
+          "active_rms": 0.00741
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7148,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.59,
+          "probs": {
+            "ANG": 0.0208,
+            "DIS": 0.0572,
+            "FEA": 0.0186,
+            "HAP": 0.1212,
+            "NEU": 0.54,
+            "SAD": 0.2423
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7398,
+          "active_rms": 0.00835
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.4756,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7548,
+          "active_rms": 0.00827
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.5072,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.55,
+          "probs": {
+            "ANG": 0.0176,
+            "DIS": 0.1433,
+            "FEA": 0.0578,
+            "HAP": 0.1406,
+            "NEU": 0.152,
+            "SAD": 0.4887
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.394,
+          "active_rms": 0.03922
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.3956,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "FEA",
+          "conf": 0.4076,
+          "active_rms": 0.03919
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.3914,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.2654,
+            "DIS": 0.0207,
+            "FEA": 0.249,
+            "HAP": 0.2896,
+            "NEU": 0.0675,
+            "SAD": 0.1079
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.5013,
+          "active_rms": 0.0406
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.4977,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.448,
+          "active_rms": 0.04057
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.5227,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.41,
+          "probs": {
+            "ANG": 0.3901,
+            "DIS": 0.0134,
+            "FEA": 0.2982,
+            "HAP": 0.2119,
+            "NEU": 0.019,
+            "SAD": 0.0674
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.6594,
+          "active_rms": 0.0156
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.6688,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "FEA",
+          "conf": 0.6104,
+          "active_rms": 0.01555
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.6012,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.47,
+          "probs": {
+            "ANG": 0.1728,
+            "DIS": 0.0207,
+            "FEA": 0.4224,
+            "HAP": 0.1474,
+            "NEU": 0.0527,
+            "SAD": 0.184
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.5185,
+          "active_rms": 0.00904
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.5256,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "FEA",
+          "conf": 0.4739,
+          "active_rms": 0.00899
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.5295,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0244,
+            "DIS": 0.0183,
+            "FEA": 0.3591,
+            "HAP": 0.2103,
+            "NEU": 0.0425,
+            "SAD": 0.3455
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7502,
+          "active_rms": 0.00692
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.5457,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7275,
+          "active_rms": 0.00691
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.4875,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.58,
+          "probs": {
+            "ANG": 0.02,
+            "DIS": 0.0572,
+            "FEA": 0.0437,
+            "HAP": 0.0424,
+            "NEU": 0.5346,
+            "SAD": 0.3021
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.4952,
+          "active_rms": 0.00643
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.5324,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.5156,
+          "active_rms": 0.00643
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.5097,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.45,
+          "probs": {
+            "ANG": 0.0369,
+            "DIS": 0.1854,
+            "FEA": 0.0501,
+            "HAP": 0.0418,
+            "NEU": 0.4223,
+            "SAD": 0.2635
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7358,
+          "active_rms": 0.0095
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.6213,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7346,
+          "active_rms": 0.00949
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.4815,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.53,
+          "probs": {
+            "ANG": 0.077,
+            "DIS": 0.0183,
+            "FEA": 0.0347,
+            "HAP": 0.3023,
+            "NEU": 0.0766,
+            "SAD": 0.4912
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.4644,
+          "active_rms": 0.00903
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.6285,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.5889,
+          "active_rms": 0.00902
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.5912,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0308,
+            "DIS": 0.2352,
+            "FEA": 0.0234,
+            "HAP": 0.2,
+            "NEU": 0.3151,
+            "SAD": 0.1954
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.792,
+          "active_rms": 0.00542
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.7514,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.8032,
+          "active_rms": 0.00542
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7524,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.63,
+          "probs": {
+            "ANG": 0.0319,
+            "DIS": 0.0183,
+            "FEA": 0.0208,
+            "HAP": 0.0201,
+            "NEU": 0.5832,
+            "SAD": 0.3257
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7833,
+          "active_rms": 0.00397
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.6034,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.6797,
+          "active_rms": 0.00396
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.5389,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0301,
+            "DIS": 0.2464,
+            "FEA": 0.0648,
+            "HAP": 0.0808,
+            "NEU": 0.2862,
+            "SAD": 0.2916
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.7533,
+          "active_rms": 0.04137
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.6982,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.7997,
+          "active_rms": 0.04137
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.7313,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.66,
+          "probs": {
+            "ANG": 0.5949,
+            "DIS": 0.2362,
+            "FEA": 0.0232,
+            "HAP": 0.0996,
+            "NEU": 0.0229,
+            "SAD": 0.0232
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.6719,
+          "active_rms": 0.04604
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.6154,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.6173,
+          "active_rms": 0.04604
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.6318,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.61,
+          "probs": {
+            "ANG": 0.5497,
+            "DIS": 0.2412,
+            "FEA": 0.0368,
+            "HAP": 0.0629,
+            "NEU": 0.0233,
+            "SAD": 0.0861
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.8522,
+          "active_rms": 0.03571
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.8531,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "FEA",
+          "conf": 0.8348,
+          "active_rms": 0.03571
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.8421,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.74,
+          "probs": {
+            "ANG": 0.1476,
+            "DIS": 0.0273,
+            "FEA": 0.6742,
+            "HAP": 0.0554,
+            "NEU": 0.0281,
+            "SAD": 0.0673
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.5141,
+          "active_rms": 0.03044
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.4754,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "FEA",
+          "conf": 0.5726,
+          "active_rms": 0.03042
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.6015,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.6,
+          "probs": {
+            "ANG": 0.1542,
+            "DIS": 0.0166,
+            "FEA": 0.5405,
+            "HAP": 0.1668,
+            "NEU": 0.0179,
+            "SAD": 0.104
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      }
+    ]
+  },
+  "section_2_paired_ablation_quiet_008x_n40": {
+    "scale_factor": 0.08,
+    "attenuation_db": -21.94,
+    "metrics_by_arm": {
+      "A_orig": {
+        "n_total": 40,
+        "correct_count": 14,
+        "rejected_count": 3,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.35,
+        "macro_f1": 0.3191,
+        "uar": 0.35,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.375,
+            "f1": 0.5455,
+            "support": 8,
+            "predicted_count": 3
+          },
+          "FEA": {
+            "precision": 1.0,
+            "recall": 0.125,
+            "f1": 0.2222,
+            "support": 8,
+            "predicted_count": 1
+          },
+          "HAP": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 8,
+            "predicted_count": 1
+          },
+          "NEU": {
+            "precision": 0.3529,
+            "recall": 0.75,
+            "f1": 0.48,
+            "support": 8,
+            "predicted_count": 17
+          },
+          "SAD": {
+            "precision": 0.2667,
+            "recall": 0.5,
+            "f1": 0.3478,
+            "support": 8,
+            "predicted_count": 15
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            1,
+            3,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            6,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            4,
+            1
+          ]
+        ]
+      },
+      "B_gain": {
+        "n_total": 40,
+        "correct_count": 26,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.65,
+        "macro_f1": 0.6572,
+        "uar": 0.65,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "FEA": {
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.6154,
+            "support": 8,
+            "predicted_count": 5
+          },
+          "HAP": {
+            "precision": 0.5,
+            "recall": 0.75,
+            "f1": 0.6,
+            "support": 8,
+            "predicted_count": 12
+          },
+          "NEU": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "support": 8,
+            "predicted_count": 9
+          },
+          "SAD": {
+            "precision": 0.625,
+            "recall": 0.625,
+            "f1": 0.625,
+            "support": 8,
+            "predicted_count": 8
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            2,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            5,
+            0
+          ]
+        ]
+      },
+      "C_hp": {
+        "n_total": 40,
+        "correct_count": 12,
+        "rejected_count": 3,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.3,
+        "macro_f1": 0.2564,
+        "uar": 0.3,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.375,
+            "f1": 0.5455,
+            "support": 8,
+            "predicted_count": 3
+          },
+          "FEA": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 8,
+            "predicted_count": 0
+          },
+          "HAP": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 8,
+            "predicted_count": 1
+          },
+          "NEU": {
+            "precision": 0.3125,
+            "recall": 0.625,
+            "f1": 0.4167,
+            "support": 8,
+            "predicted_count": 16
+          },
+          "SAD": {
+            "precision": 0.2353,
+            "recall": 0.5,
+            "f1": 0.32,
+            "support": 8,
+            "predicted_count": 17
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            1,
+            3,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            4,
+            1
+          ]
+        ]
+      },
+      "D_gain_hp": {
+        "n_total": 40,
+        "correct_count": 26,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.65,
+        "macro_f1": 0.6561,
+        "uar": 0.65,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "FEA": {
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.6154,
+            "support": 8,
+            "predicted_count": 5
+          },
+          "HAP": {
+            "precision": 0.5455,
+            "recall": 0.75,
+            "f1": 0.6316,
+            "support": 8,
+            "predicted_count": 11
+          },
+          "NEU": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "support": 8,
+            "predicted_count": 9
+          },
+          "SAD": {
+            "precision": 0.5556,
+            "recall": 0.625,
+            "f1": 0.5882,
+            "support": 8,
+            "predicted_count": 9
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            2,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            6,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            5,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            5,
+            0
+          ]
+        ]
+      },
+      "E_new_engine": {
+        "n_total": 40,
+        "correct_count": 22,
+        "rejected_count": 0,
+        "out_of_set_dis_count": 0,
+        "accuracy": 0.55,
+        "macro_f1": 0.548,
+        "uar": 0.55,
+        "per_class": {
+          "ANG": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "FEA": {
+            "precision": 0.6,
+            "recall": 0.375,
+            "f1": 0.4615,
+            "support": 8,
+            "predicted_count": 5
+          },
+          "HAP": {
+            "precision": 0.6667,
+            "recall": 0.5,
+            "f1": 0.5714,
+            "support": 8,
+            "predicted_count": 6
+          },
+          "NEU": {
+            "precision": 0.4375,
+            "recall": 0.875,
+            "f1": 0.5833,
+            "support": 8,
+            "predicted_count": 16
+          },
+          "SAD": {
+            "precision": 0.2857,
+            "recall": 0.25,
+            "f1": 0.2667,
+            "support": 8,
+            "predicted_count": 7
+          }
+        },
+        "cm_rows": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "cm_cols": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD",
+          "DIS",
+          "REJECTED"
+        ],
+        "confusion_matrix": [
+          [
+            6,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            1,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            7,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            4,
+            2,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "flips_vs_A": {
+      "B_gain": {
+        "both_right": 10,
+        "both_wrong": 10,
+        "degraded_count": 4,
+        "improved_count": 16,
+        "net_delta_clips": 12,
+        "degraded_clips": [
+          {
+            "file": "03-01-01-01-01-01-21.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-01-01-01-01-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-01-01-01-02-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-01-23.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "B_gain": "NEU"
+          }
+        ],
+        "improved_clips": [
+          {
+            "file": "03-01-03-01-01-01-21.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-21.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-05-01-01-02-21.wav",
+            "gt": "ANG",
+            "A": "HAP",
+            "B_gain": "ANG"
+          },
+          {
+            "file": "03-01-01-01-01-01-22.wav",
+            "gt": "NEU",
+            "A": "REJECTED",
+            "B_gain": "NEU"
+          },
+          {
+            "file": "03-01-03-01-01-01-22.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-22.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-22.wav",
+            "gt": "SAD",
+            "A": "NEU",
+            "B_gain": "SAD"
+          },
+          {
+            "file": "03-01-05-01-01-01-22.wav",
+            "gt": "ANG",
+            "A": "NEU",
+            "B_gain": "ANG"
+          },
+          {
+            "file": "03-01-05-01-01-02-22.wav",
+            "gt": "ANG",
+            "A": "NEU",
+            "B_gain": "ANG"
+          },
+          {
+            "file": "03-01-06-01-01-01-22.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "B_gain": "FEA"
+          },
+          {
+            "file": "03-01-03-01-01-01-23.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-23.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "B_gain": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-23.wav",
+            "gt": "SAD",
+            "A": "NEU",
+            "B_gain": "SAD"
+          },
+          {
+            "file": "03-01-01-01-01-02-24.wav",
+            "gt": "NEU",
+            "A": "REJECTED",
+            "B_gain": "NEU"
+          },
+          {
+            "file": "03-01-06-01-01-01-24.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "B_gain": "FEA"
+          },
+          {
+            "file": "03-01-06-01-01-02-24.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "B_gain": "FEA"
+          }
+        ]
+      },
+      "C_hp": {
+        "both_right": 12,
+        "both_wrong": 26,
+        "degraded_count": 2,
+        "improved_count": 0,
+        "net_delta_clips": -2,
+        "degraded_clips": [
+          {
+            "file": "03-01-01-01-01-01-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "C_hp": "SAD"
+          },
+          {
+            "file": "03-01-06-01-01-01-23.wav",
+            "gt": "FEA",
+            "A": "FEA",
+            "C_hp": "SAD"
+          }
+        ],
+        "improved_clips": []
+      },
+      "D_gain_hp": {
+        "both_right": 10,
+        "both_wrong": 10,
+        "degraded_count": 4,
+        "improved_count": 16,
+        "net_delta_clips": 12,
+        "degraded_clips": [
+          {
+            "file": "03-01-01-01-01-01-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-01-01-01-02-23.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-01-23.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "D_gain_hp": "NEU"
+          },
+          {
+            "file": "03-01-01-01-01-01-24.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "D_gain_hp": "SAD"
+          }
+        ],
+        "improved_clips": [
+          {
+            "file": "03-01-03-01-01-01-21.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-21.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-05-01-01-02-21.wav",
+            "gt": "ANG",
+            "A": "HAP",
+            "D_gain_hp": "ANG"
+          },
+          {
+            "file": "03-01-01-01-01-01-22.wav",
+            "gt": "NEU",
+            "A": "REJECTED",
+            "D_gain_hp": "NEU"
+          },
+          {
+            "file": "03-01-03-01-01-01-22.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-22.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-22.wav",
+            "gt": "SAD",
+            "A": "NEU",
+            "D_gain_hp": "SAD"
+          },
+          {
+            "file": "03-01-05-01-01-01-22.wav",
+            "gt": "ANG",
+            "A": "NEU",
+            "D_gain_hp": "ANG"
+          },
+          {
+            "file": "03-01-05-01-01-02-22.wav",
+            "gt": "ANG",
+            "A": "NEU",
+            "D_gain_hp": "ANG"
+          },
+          {
+            "file": "03-01-06-01-01-01-22.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "D_gain_hp": "FEA"
+          },
+          {
+            "file": "03-01-03-01-01-01-23.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-23.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "D_gain_hp": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-23.wav",
+            "gt": "SAD",
+            "A": "NEU",
+            "D_gain_hp": "SAD"
+          },
+          {
+            "file": "03-01-01-01-01-02-24.wav",
+            "gt": "NEU",
+            "A": "REJECTED",
+            "D_gain_hp": "NEU"
+          },
+          {
+            "file": "03-01-06-01-01-01-24.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "D_gain_hp": "FEA"
+          },
+          {
+            "file": "03-01-06-01-01-02-24.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "D_gain_hp": "FEA"
+          }
+        ]
+      },
+      "E_new_engine": {
+        "both_right": 10,
+        "both_wrong": 14,
+        "degraded_count": 4,
+        "improved_count": 12,
+        "net_delta_clips": 8,
+        "degraded_clips": [
+          {
+            "file": "03-01-04-01-01-01-21.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-21.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-01-23.wav",
+            "gt": "SAD",
+            "A": "SAD",
+            "E_new_engine": "NEU"
+          },
+          {
+            "file": "03-01-01-01-01-01-24.wav",
+            "gt": "NEU",
+            "A": "NEU",
+            "E_new_engine": "SAD"
+          }
+        ],
+        "improved_clips": [
+          {
+            "file": "03-01-03-01-01-02-21.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-05-01-01-02-21.wav",
+            "gt": "ANG",
+            "A": "HAP",
+            "E_new_engine": "ANG"
+          },
+          {
+            "file": "03-01-01-01-01-01-22.wav",
+            "gt": "NEU",
+            "A": "REJECTED",
+            "E_new_engine": "NEU"
+          },
+          {
+            "file": "03-01-03-01-01-02-22.wav",
+            "gt": "HAP",
+            "A": "NEU",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-05-01-01-01-22.wav",
+            "gt": "ANG",
+            "A": "NEU",
+            "E_new_engine": "ANG"
+          },
+          {
+            "file": "03-01-05-01-01-02-22.wav",
+            "gt": "ANG",
+            "A": "NEU",
+            "E_new_engine": "ANG"
+          },
+          {
+            "file": "03-01-06-01-01-01-22.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "E_new_engine": "FEA"
+          },
+          {
+            "file": "03-01-03-01-01-01-23.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-03-01-01-02-23.wav",
+            "gt": "HAP",
+            "A": "SAD",
+            "E_new_engine": "HAP"
+          },
+          {
+            "file": "03-01-04-01-01-02-23.wav",
+            "gt": "SAD",
+            "A": "NEU",
+            "E_new_engine": "SAD"
+          },
+          {
+            "file": "03-01-06-01-01-02-23.wav",
+            "gt": "FEA",
+            "A": "SAD",
+            "E_new_engine": "FEA"
+          },
+          {
+            "file": "03-01-01-01-01-02-24.wav",
+            "gt": "NEU",
+            "A": "REJECTED",
+            "E_new_engine": "NEU"
+          }
+        ]
+      }
+    },
+    "per_clip_rows": [
+      {
+        "filename": "03-01-01-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.6768,
+          "active_rms": 0.00137
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.4121,
+          "active_rms": 0.03617
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.6855,
+          "active_rms": 0.00136
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.3884,
+          "active_rms": 0.03633
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.55,
+          "probs": {
+            "ANG": 0.0668,
+            "DIS": 0.0519,
+            "FEA": 0.0197,
+            "HAP": 0.2622,
+            "NEU": 0.5052,
+            "SAD": 0.0943
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.8634,
+          "active_rms": 0.00133
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.5685,
+          "active_rms": 0.03645
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.7807,
+          "active_rms": 0.00132
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.4916,
+          "active_rms": 0.03645
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.59,
+          "probs": {
+            "ANG": 0.0461,
+            "DIS": 0.062,
+            "FEA": 0.0231,
+            "HAP": 0.1643,
+            "NEU": 0.5261,
+            "SAD": 0.1784
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.8983,
+          "active_rms": 0.00161
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.8387,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.9017,
+          "active_rms": 0.0016
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.7246,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.62,
+          "probs": {
+            "ANG": 0.0468,
+            "DIS": 0.0519,
+            "FEA": 0.0318,
+            "HAP": 0.2217,
+            "NEU": 0.5572,
+            "SAD": 0.0906
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.7335,
+          "active_rms": 0.00182
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9702,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.7549,
+          "active_rms": 0.00181
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.9603,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.41,
+          "probs": {
+            "ANG": 0.0434,
+            "DIS": 0.0519,
+            "FEA": 0.0162,
+            "HAP": 0.4059,
+            "NEU": 0.4052,
+            "SAD": 0.0775
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.4812,
+          "active_rms": 0.00067
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.584,
+          "active_rms": 0.03568
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.6271,
+          "active_rms": 0.00066
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.6571,
+          "active_rms": 0.03587
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0421,
+            "DIS": 0.2473,
+            "FEA": 0.0313,
+            "HAP": 0.2826,
+            "NEU": 0.2027,
+            "SAD": 0.1941
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.6244,
+          "active_rms": 0.00063
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.419,
+          "active_rms": 0.03469
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.6123,
+          "active_rms": 0.00062
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.4847,
+          "active_rms": 0.03488
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.43,
+          "probs": {
+            "ANG": 0.0414,
+            "DIS": 0.2473,
+            "FEA": 0.0392,
+            "HAP": 0.4,
+            "NEU": 0.1625,
+            "SAD": 0.1095
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.7312,
+          "active_rms": 0.00618
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.9486,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.7318,
+          "active_rms": 0.00618
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.9452,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.92,
+          "probs": {
+            "ANG": 0.859,
+            "DIS": 0.014,
+            "FEA": 0.0253,
+            "HAP": 0.0711,
+            "NEU": 0.0146,
+            "SAD": 0.0161
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "HAP",
+          "conf": 0.5851,
+          "active_rms": 0.00573
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.8777,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "HAP",
+          "conf": 0.6087,
+          "active_rms": 0.00573
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.8748,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.84,
+          "probs": {
+            "ANG": 0.7749,
+            "DIS": 0.0273,
+            "FEA": 0.0331,
+            "HAP": 0.0815,
+            "NEU": 0.0479,
+            "SAD": 0.0354
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-21.wav",
+        "actor": "Actor_21",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.6982,
+          "active_rms": 0.00163
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.4543,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7076,
+          "active_rms": 0.00162
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.4255,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.75,
+          "probs": {
+            "ANG": 0.1333,
+            "DIS": 0.0183,
+            "FEA": 0.0298,
+            "HAP": 0.0485,
+            "NEU": 0.0863,
+            "SAD": 0.6838
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-21.wav",
+        "actor": "Actor_21",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7624,
+          "active_rms": 0.00165
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.5481,
+          "active_rms": 0.03765
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7355,
+          "active_rms": 0.00165
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.6151,
+          "active_rms": 0.03771
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.41,
+          "probs": {
+            "ANG": 0.1138,
+            "DIS": 0.1044,
+            "FEA": 0.0364,
+            "HAP": 0.1095,
+            "NEU": 0.2468,
+            "SAD": 0.3891
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "REJECTED",
+          "conf": 0.0,
+          "active_rms": 0.00052
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.8087,
+          "active_rms": 0.02945
+        },
+        "C_hp": {
+          "pred": "REJECTED",
+          "conf": 0.0,
+          "active_rms": 0.00051
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7789,
+          "active_rms": 0.02937
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.75,
+          "probs": {
+            "ANG": 0.0172,
+            "DIS": 0.0572,
+            "FEA": 0.0408,
+            "HAP": 0.0278,
+            "NEU": 0.6882,
+            "SAD": 0.1687
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.8622,
+          "active_rms": 0.00064
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.8141,
+          "active_rms": 0.03273
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.8671,
+          "active_rms": 0.00063
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.767,
+          "active_rms": 0.03303
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.68,
+          "probs": {
+            "ANG": 0.0254,
+            "DIS": 0.0183,
+            "FEA": 0.067,
+            "HAP": 0.071,
+            "NEU": 0.6216,
+            "SAD": 0.1968
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7953,
+          "active_rms": 0.00083
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.8093,
+          "active_rms": 0.03641
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.8032,
+          "active_rms": 0.00083
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.7544,
+          "active_rms": 0.03635
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0364,
+            "DIS": 0.0521,
+            "FEA": 0.0966,
+            "HAP": 0.1787,
+            "NEU": 0.3656,
+            "SAD": 0.2706
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.7606,
+          "active_rms": 0.00086
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9582,
+          "active_rms": 0.03567
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.7763,
+          "active_rms": 0.00086
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.9617,
+          "active_rms": 0.03581
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0256,
+            "DIS": 0.0164,
+            "FEA": 0.0666,
+            "HAP": 0.3703,
+            "NEU": 0.327,
+            "SAD": 0.1942
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.7344,
+          "active_rms": 0.00066
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.6086,
+          "active_rms": 0.03486
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.7336,
+          "active_rms": 0.00066
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.6704,
+          "active_rms": 0.03469
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.4,
+          "probs": {
+            "ANG": 0.0633,
+            "DIS": 0.1433,
+            "FEA": 0.0333,
+            "HAP": 0.0321,
+            "NEU": 0.3383,
+            "SAD": 0.3899
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.629,
+          "active_rms": 0.00076
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.5104,
+          "active_rms": 0.03629
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.6943,
+          "active_rms": 0.00075
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.5711,
+          "active_rms": 0.0364
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.68,
+          "probs": {
+            "ANG": 0.0207,
+            "DIS": 0.0572,
+            "FEA": 0.021,
+            "HAP": 0.0222,
+            "NEU": 0.6146,
+            "SAD": 0.2642
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.7204,
+          "active_rms": 0.00125
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.8946,
+          "active_rms": 0.03628
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.7248,
+          "active_rms": 0.00125
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.8607,
+          "active_rms": 0.0362
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.57,
+          "probs": {
+            "ANG": 0.5244,
+            "DIS": 0.0183,
+            "FEA": 0.0331,
+            "HAP": 0.0403,
+            "NEU": 0.1366,
+            "SAD": 0.2473
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.383,
+          "active_rms": 0.00128
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.8122,
+          "active_rms": 0.03663
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.4829,
+          "active_rms": 0.00128
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.8012,
+          "active_rms": 0.03677
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.3012,
+            "DIS": 0.1795,
+            "FEA": 0.026,
+            "HAP": 0.0798,
+            "NEU": 0.1859,
+            "SAD": 0.2275
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-22.wav",
+        "actor": "Actor_22",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.6288,
+          "active_rms": 0.00136
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.3404,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.601,
+          "active_rms": 0.00136
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.3176,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0538,
+            "DIS": 0.1434,
+            "FEA": 0.2855,
+            "HAP": 0.0821,
+            "NEU": 0.1822,
+            "SAD": 0.253
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-22.wav",
+        "actor": "Actor_22",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.6265,
+          "active_rms": 0.00158
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.3297,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.513,
+          "active_rms": 0.00158
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.2949,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0723,
+            "DIS": 0.1433,
+            "FEA": 0.1316,
+            "HAP": 0.0993,
+            "NEU": 0.2851,
+            "SAD": 0.2684
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.4693,
+          "active_rms": 0.00112
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.5249,
+          "active_rms": 0.03554
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.4906,
+          "active_rms": 0.00111
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.4975,
+          "active_rms": 0.03582
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.52,
+          "probs": {
+            "ANG": 0.021,
+            "DIS": 0.0572,
+            "FEA": 0.0206,
+            "HAP": 0.2537,
+            "NEU": 0.4815,
+            "SAD": 0.166
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.6435,
+          "active_rms": 0.00127
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9446,
+          "active_rms": 0.03605
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.5563,
+          "active_rms": 0.00126
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.8898,
+          "active_rms": 0.03607
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.51,
+          "probs": {
+            "ANG": 0.0311,
+            "DIS": 0.0572,
+            "FEA": 0.0273,
+            "HAP": 0.2614,
+            "NEU": 0.4699,
+            "SAD": 0.153
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.4403,
+          "active_rms": 0.00133
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.8697,
+          "active_rms": 0.03568
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.4999,
+          "active_rms": 0.00133
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.8543,
+          "active_rms": 0.0357
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0411,
+            "DIS": 0.0148,
+            "FEA": 0.1165,
+            "HAP": 0.3265,
+            "NEU": 0.3184,
+            "SAD": 0.1826
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.445,
+          "active_rms": 0.00208
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.9302,
+          "active_rms": 0.03665
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.4231,
+          "active_rms": 0.00208
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.9366,
+          "active_rms": 0.0366
+        },
+        "E_new_engine": {
+          "pred": "HAP",
+          "status": "success",
+          "conf": 0.4,
+          "probs": {
+            "ANG": 0.0821,
+            "DIS": 0.0183,
+            "FEA": 0.0689,
+            "HAP": 0.3836,
+            "NEU": 0.2706,
+            "SAD": 0.1766
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.555,
+          "active_rms": 0.00066
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.7511,
+          "active_rms": 0.03438
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.5804,
+          "active_rms": 0.00066
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7365,
+          "active_rms": 0.03412
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.56,
+          "probs": {
+            "ANG": 0.0216,
+            "DIS": 0.0572,
+            "FEA": 0.0244,
+            "HAP": 0.1062,
+            "NEU": 0.5144,
+            "SAD": 0.2761
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.5968,
+          "active_rms": 0.00073
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.4958,
+          "active_rms": 0.0348
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.6187,
+          "active_rms": 0.00073
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.4859,
+          "active_rms": 0.03463
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.39,
+          "probs": {
+            "ANG": 0.0195,
+            "DIS": 0.1433,
+            "FEA": 0.0314,
+            "HAP": 0.206,
+            "NEU": 0.2337,
+            "SAD": 0.366
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.2676,
+          "active_rms": 0.00328
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.3978,
+          "active_rms": 0.0363
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.2954,
+          "active_rms": 0.00328
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.4054,
+          "active_rms": 0.03629
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.2419,
+            "DIS": 0.0148,
+            "FEA": 0.2789,
+            "HAP": 0.2439,
+            "NEU": 0.0619,
+            "SAD": 0.1585
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.3945,
+          "active_rms": 0.00331
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.4982,
+          "active_rms": 0.03723
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.3915,
+          "active_rms": 0.00332
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.5119,
+          "active_rms": 0.03718
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.2481,
+            "DIS": 0.0107,
+            "FEA": 0.2798,
+            "HAP": 0.2396,
+            "NEU": 0.1046,
+            "SAD": 0.1173
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-23.wav",
+        "actor": "Actor_23",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "FEA",
+          "conf": 0.365,
+          "active_rms": 0.00131
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.663,
+          "active_rms": 0.03619
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.3588,
+          "active_rms": 0.00131
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.5833,
+          "active_rms": 0.03621
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.42,
+          "probs": {
+            "ANG": 0.0939,
+            "DIS": 0.0183,
+            "FEA": 0.4069,
+            "HAP": 0.0575,
+            "NEU": 0.1011,
+            "SAD": 0.3224
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-23.wav",
+        "actor": "Actor_23",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.4798,
+          "active_rms": 0.00081
+        },
+        "B_gain": {
+          "pred": "HAP",
+          "conf": 0.5128,
+          "active_rms": 0.03392
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.4997,
+          "active_rms": 0.00081
+        },
+        "D_gain_hp": {
+          "pred": "HAP",
+          "conf": 0.4447,
+          "active_rms": 0.03373
+        },
+        "E_new_engine": {
+          "pred": "FEA",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0311,
+            "DIS": 0.0183,
+            "FEA": 0.3332,
+            "HAP": 0.131,
+            "NEU": 0.1593,
+            "SAD": 0.3272
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.696,
+          "active_rms": 0.00064
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.4743,
+          "active_rms": 0.03295
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.703,
+          "active_rms": 0.00063
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.4517,
+          "active_rms": 0.03323
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.4,
+          "probs": {
+            "ANG": 0.0234,
+            "DIS": 0.1472,
+            "FEA": 0.0626,
+            "HAP": 0.0628,
+            "NEU": 0.3202,
+            "SAD": 0.3838
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-01-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "NEU",
+        "A_orig": {
+          "pred": "REJECTED",
+          "conf": 0.0,
+          "active_rms": 0.00061
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.5966,
+          "active_rms": 0.03222
+        },
+        "C_hp": {
+          "pred": "REJECTED",
+          "conf": 0.0,
+          "active_rms": 0.0006
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.5076,
+          "active_rms": 0.03236
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.47,
+          "probs": {
+            "ANG": 0.0391,
+            "DIS": 0.0572,
+            "FEA": 0.0834,
+            "HAP": 0.1078,
+            "NEU": 0.4394,
+            "SAD": 0.273
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.6451,
+          "active_rms": 0.00085
+        },
+        "B_gain": {
+          "pred": "SAD",
+          "conf": 0.6221,
+          "active_rms": 0.03395
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.6078,
+          "active_rms": 0.00084
+        },
+        "D_gain_hp": {
+          "pred": "SAD",
+          "conf": 0.5674,
+          "active_rms": 0.03417
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.0611,
+            "DIS": 0.1465,
+            "FEA": 0.0562,
+            "HAP": 0.1165,
+            "NEU": 0.3542,
+            "SAD": 0.2655
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-03-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "HAP",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.799,
+          "active_rms": 0.00076
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.623,
+          "active_rms": 0.03597
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.8011,
+          "active_rms": 0.00076
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.567,
+          "active_rms": 0.03603
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.4,
+          "probs": {
+            "ANG": 0.0357,
+            "DIS": 0.2352,
+            "FEA": 0.0309,
+            "HAP": 0.1413,
+            "NEU": 0.3709,
+            "SAD": 0.186
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "NEU",
+          "conf": 0.7025,
+          "active_rms": 0.00055
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.7597,
+          "active_rms": 0.0282
+        },
+        "C_hp": {
+          "pred": "NEU",
+          "conf": 0.671,
+          "active_rms": 0.00054
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.7591,
+          "active_rms": 0.02817
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.62,
+          "probs": {
+            "ANG": 0.0281,
+            "DIS": 0.0183,
+            "FEA": 0.0238,
+            "HAP": 0.0251,
+            "NEU": 0.5751,
+            "SAD": 0.3296
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-04-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "SAD",
+        "A_orig": {
+          "pred": "REJECTED",
+          "conf": 0.0,
+          "active_rms": 0.00041
+        },
+        "B_gain": {
+          "pred": "NEU",
+          "conf": 0.5397,
+          "active_rms": 0.02064
+        },
+        "C_hp": {
+          "pred": "REJECTED",
+          "conf": 0.0,
+          "active_rms": 0.00041
+        },
+        "D_gain_hp": {
+          "pred": "NEU",
+          "conf": 0.5286,
+          "active_rms": 0.02061
+        },
+        "E_new_engine": {
+          "pred": "NEU",
+          "status": "success",
+          "conf": 0.5,
+          "probs": {
+            "ANG": 0.0313,
+            "DIS": 0.0211,
+            "FEA": 0.0915,
+            "HAP": 0.0261,
+            "NEU": 0.4804,
+            "SAD": 0.3496
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.5798,
+          "active_rms": 0.00331
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.6982,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.4893,
+          "active_rms": 0.00331
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.7313,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.67,
+          "probs": {
+            "ANG": 0.6077,
+            "DIS": 0.1968,
+            "FEA": 0.0227,
+            "HAP": 0.0474,
+            "NEU": 0.0464,
+            "SAD": 0.0789
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-05-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "ANG",
+        "A_orig": {
+          "pred": "ANG",
+          "conf": 0.602,
+          "active_rms": 0.00368
+        },
+        "B_gain": {
+          "pred": "ANG",
+          "conf": 0.6154,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "ANG",
+          "conf": 0.6601,
+          "active_rms": 0.00368
+        },
+        "D_gain_hp": {
+          "pred": "ANG",
+          "conf": 0.6318,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "ANG",
+          "status": "success",
+          "conf": 0.51,
+          "probs": {
+            "ANG": 0.473,
+            "DIS": 0.2411,
+            "FEA": 0.0397,
+            "HAP": 0.0573,
+            "NEU": 0.0975,
+            "SAD": 0.0914
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-01-24.wav",
+        "actor": "Actor_24",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.5208,
+          "active_rms": 0.00286
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.8531,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.5607,
+          "active_rms": 0.00286
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.8421,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.38,
+          "probs": {
+            "ANG": 0.1724,
+            "DIS": 0.2024,
+            "FEA": 0.2513,
+            "HAP": 0.0919,
+            "NEU": 0.0239,
+            "SAD": 0.2582
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      },
+      {
+        "filename": "03-01-06-01-01-02-24.wav",
+        "actor": "Actor_24",
+        "gt": "FEA",
+        "A_orig": {
+          "pred": "SAD",
+          "conf": 0.4404,
+          "active_rms": 0.00244
+        },
+        "B_gain": {
+          "pred": "FEA",
+          "conf": 0.4754,
+          "active_rms": 0.038
+        },
+        "C_hp": {
+          "pred": "SAD",
+          "conf": 0.4919,
+          "active_rms": 0.00243
+        },
+        "D_gain_hp": {
+          "pred": "FEA",
+          "conf": 0.6015,
+          "active_rms": 0.038
+        },
+        "E_new_engine": {
+          "pred": "SAD",
+          "status": "success",
+          "conf": 0.39,
+          "probs": {
+            "ANG": 0.2292,
+            "DIS": 0.0166,
+            "FEA": 0.2035,
+            "HAP": 0.167,
+            "NEU": 0.0195,
+            "SAD": 0.3642
+          },
+          "active_model": "M3_Wav2Vec2_6L_ONNX_INT8"
+        }
+      }
+    ]
+  },
+  "section_2_supplementary_full_actors21_24_1x_n176": {
+    "A_orig": {
+      "n_total": 176,
+      "accuracy": 0.8125,
+      "macro_f1": 0.8158,
+      "uar": 0.8208,
+      "rejected_count": 0
+    },
+    "B_gain": {
+      "n_total": 176,
+      "accuracy": 0.7727,
+      "macro_f1": 0.7782,
+      "uar": 0.7771,
+      "rejected_count": 0
+    },
+    "C_hp": {
+      "n_total": 176,
+      "accuracy": 0.8125,
+      "macro_f1": 0.8137,
+      "uar": 0.8167,
+      "rejected_count": 0
+    },
+    "D_gain_hp": {
+      "n_total": 176,
+      "accuracy": 0.7841,
+      "macro_f1": 0.7899,
+      "uar": 0.7875,
+      "rejected_count": 0
+    }
+  },
+  "section_3_dis_audit": {
+    "m3_supported_classes": [
+      "ANG",
+      "FEA",
+      "HAP",
+      "NEU",
+      "SAD"
+    ],
+    "m3_supports_dis": false,
+    "ravdess_code_07_true_label": "Disgust (RAVDESS modality code 07; mapped to 'Confused' in CAREVORA UI)",
+    "primary_8_clips_orig_1x": {
+      "n_clips": 8,
+      "scale_factor": 1.0,
+      "m3_orig_pred_counts": {
+        "ANG": 5,
+        "HAP": 2,
+        "SAD": 1
+      },
+      "ravdess_6c_pred_counts": {
+        "ANG": 3,
+        "HAP": 2,
+        "FEA": 1,
+        "DIS": 2
+      },
+      "new_engine_pred_counts": {
+        "ANG": 7,
+        "HAP": 1
+      },
+      "m3_maps_dis_to_ang_count": 5,
+      "new_engine_maps_dis_to_ang_count": 7,
+      "new_engine_correct_dis_count": 0,
+      "ravdess_6c_correct_dis_count": 2,
+      "rows": [
+        {
+          "filename": "03-01-07-01-01-01-21.wav",
+          "actor": "Actor_21",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.9527,
+            "FEA": 0.0041,
+            "HAP": 0.0317,
+            "NEU": 0.0031,
+            "SAD": 0.0085
+          },
+          "ravdess_6c_pred": "ANG",
+          "ravdess_6c_dis_prob": 0.2442,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.7876,
+            "DIS": 0.0135,
+            "FEA": 0.0163,
+            "HAP": 0.1106,
+            "NEU": 0.0154,
+            "SAD": 0.0566
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.9029,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.0514,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-21.wav",
+          "actor": "Actor_21",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.9587,
+            "FEA": 0.0052,
+            "HAP": 0.0257,
+            "NEU": 0.0021,
+            "SAD": 0.0083
+          },
+          "ravdess_6c_pred": "ANG",
+          "ravdess_6c_dis_prob": 0.2395,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.8015,
+            "DIS": 0.0161,
+            "FEA": 0.0211,
+            "HAP": 0.1197,
+            "NEU": 0.0184,
+            "SAD": 0.0232
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.9633,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.0611,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-01-22.wav",
+          "actor": "Actor_22",
+          "m3_orig_pred": "HAP",
+          "m3_orig_probs": {
+            "ANG": 0.1836,
+            "FEA": 0.0154,
+            "HAP": 0.444,
+            "NEU": 0.0297,
+            "SAD": 0.3273
+          },
+          "ravdess_6c_pred": "HAP",
+          "ravdess_6c_dis_prob": 0.0181,
+          "new_engine_pred": "HAP",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.2183,
+            "DIS": 0.2022,
+            "FEA": 0.0306,
+            "HAP": 0.2767,
+            "NEU": 0.0359,
+            "SAD": 0.2363
+          },
+          "ve_internal_m3_pred": "SAD",
+          "ve_internal_m3_top_prob": 0.4416,
+          "ve_m3_entropy_high_triggered": true,
+          "ve_prosody_dis_prior": 0.307,
+          "ve_dis_hesitation_triggered": true,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-22.wav",
+          "actor": "Actor_22",
+          "m3_orig_pred": "HAP",
+          "m3_orig_probs": {
+            "ANG": 0.2754,
+            "FEA": 0.0041,
+            "HAP": 0.5074,
+            "NEU": 0.1148,
+            "SAD": 0.0983
+          },
+          "ravdess_6c_pred": "HAP",
+          "ravdess_6c_dis_prob": 0.0015,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.4156,
+            "DIS": 0.0279,
+            "FEA": 0.03,
+            "HAP": 0.2321,
+            "NEU": 0.1292,
+            "SAD": 0.1651
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.3619,
+          "ve_m3_entropy_high_triggered": true,
+          "ve_prosody_dis_prior": 0.1062,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-01-23.wav",
+          "actor": "Actor_23",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.6266,
+            "FEA": 0.1969,
+            "HAP": 0.0632,
+            "NEU": 0.042,
+            "SAD": 0.0713
+          },
+          "ravdess_6c_pred": "FEA",
+          "ravdess_6c_dis_prob": 0.0013,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.375,
+            "DIS": 0.0273,
+            "FEA": 0.3267,
+            "HAP": 0.0764,
+            "NEU": 0.0554,
+            "SAD": 0.1392
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.7357,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.1038,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-23.wav",
+          "actor": "Actor_23",
+          "m3_orig_pred": "SAD",
+          "m3_orig_probs": {
+            "ANG": 0.2626,
+            "FEA": 0.0845,
+            "HAP": 0.0212,
+            "NEU": 0.0397,
+            "SAD": 0.592
+          },
+          "ravdess_6c_pred": "DIS",
+          "ravdess_6c_dis_prob": 0.8352,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.2861,
+            "DIS": 0.1668,
+            "FEA": 0.2337,
+            "HAP": 0.0388,
+            "NEU": 0.049,
+            "SAD": 0.2256
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.4092,
+          "ve_m3_entropy_high_triggered": true,
+          "ve_prosody_dis_prior": 0.1038,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-01-24.wav",
+          "actor": "Actor_24",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.6755,
+            "FEA": 0.0024,
+            "HAP": 0.2246,
+            "NEU": 0.0357,
+            "SAD": 0.0618
+          },
+          "ravdess_6c_pred": "ANG",
+          "ravdess_6c_dis_prob": 0.2399,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.5917,
+            "DIS": 0.0279,
+            "FEA": 0.0283,
+            "HAP": 0.1486,
+            "NEU": 0.0605,
+            "SAD": 0.143
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.7137,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.1062,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-24.wav",
+          "actor": "Actor_24",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.6172,
+            "FEA": 0.001,
+            "HAP": 0.0344,
+            "NEU": 0.0277,
+            "SAD": 0.3197
+          },
+          "ravdess_6c_pred": "DIS",
+          "ravdess_6c_dis_prob": 0.8129,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.7201,
+            "DIS": 0.0207,
+            "FEA": 0.0206,
+            "HAP": 0.0458,
+            "NEU": 0.0418,
+            "SAD": 0.1511
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.7566,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.0786,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        }
+      ]
+    },
+    "primary_8_clips_quiet_008x": {
+      "n_clips": 8,
+      "scale_factor": 0.08,
+      "m3_orig_pred_counts": {
+        "ANG": 3,
+        "SAD": 3,
+        "NEU": 2
+      },
+      "ravdess_6c_pred_counts": {
+        "ANG": 3,
+        "HAP": 2,
+        "FEA": 1,
+        "DIS": 2
+      },
+      "new_engine_pred_counts": {
+        "ANG": 6,
+        "DIS": 1,
+        "NEU": 1
+      },
+      "m3_maps_dis_to_ang_count": 3,
+      "new_engine_maps_dis_to_ang_count": 6,
+      "new_engine_correct_dis_count": 1,
+      "ravdess_6c_correct_dis_count": 2,
+      "rows": [
+        {
+          "filename": "03-01-07-01-01-01-21.wav",
+          "actor": "Actor_21",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.7444,
+            "FEA": 0.0081,
+            "HAP": 0.0326,
+            "NEU": 0.0655,
+            "SAD": 0.1495
+          },
+          "ravdess_6c_pred": "ANG",
+          "ravdess_6c_dis_prob": 0.2445,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.7039,
+            "DIS": 0.0161,
+            "FEA": 0.021,
+            "HAP": 0.191,
+            "NEU": 0.0332,
+            "SAD": 0.0349
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.9029,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.0611,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-21.wav",
+          "actor": "Actor_21",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.8191,
+            "FEA": 0.0092,
+            "HAP": 0.0263,
+            "NEU": 0.0505,
+            "SAD": 0.0949
+          },
+          "ravdess_6c_pred": "ANG",
+          "ravdess_6c_dis_prob": 0.2399,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.7535,
+            "DIS": 0.021,
+            "FEA": 0.0296,
+            "HAP": 0.0982,
+            "NEU": 0.0546,
+            "SAD": 0.0431
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.9633,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.0799,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-01-22.wav",
+          "actor": "Actor_22",
+          "m3_orig_pred": "SAD",
+          "m3_orig_probs": {
+            "ANG": 0.0287,
+            "FEA": 0.0159,
+            "HAP": 0.0217,
+            "NEU": 0.2292,
+            "SAD": 0.7046
+          },
+          "ravdess_6c_pred": "HAP",
+          "ravdess_6c_dis_prob": 0.0227,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.2488,
+            "DIS": 0.2051,
+            "FEA": 0.0378,
+            "HAP": 0.0873,
+            "NEU": 0.2067,
+            "SAD": 0.2143
+          },
+          "ve_internal_m3_pred": "SAD",
+          "ve_internal_m3_top_prob": 0.3939,
+          "ve_m3_entropy_high_triggered": true,
+          "ve_prosody_dis_prior": 0.307,
+          "ve_dis_hesitation_triggered": true,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-22.wav",
+          "actor": "Actor_22",
+          "m3_orig_pred": "ANG",
+          "m3_orig_probs": {
+            "ANG": 0.4075,
+            "FEA": 0.0087,
+            "HAP": 0.0306,
+            "NEU": 0.3453,
+            "SAD": 0.208
+          },
+          "ravdess_6c_pred": "HAP",
+          "ravdess_6c_dis_prob": 0.0236,
+          "new_engine_pred": "DIS",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.1989,
+            "DIS": 0.294,
+            "FEA": 0.0221,
+            "HAP": 0.0467,
+            "NEU": 0.1729,
+            "SAD": 0.2655
+          },
+          "ve_internal_m3_pred": "HAP",
+          "ve_internal_m3_top_prob": 0.365,
+          "ve_m3_entropy_high_triggered": true,
+          "ve_prosody_dis_prior": 0.307,
+          "ve_dis_hesitation_triggered": true,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-01-23.wav",
+          "actor": "Actor_23",
+          "m3_orig_pred": "SAD",
+          "m3_orig_probs": {
+            "ANG": 0.0369,
+            "FEA": 0.0865,
+            "HAP": 0.0125,
+            "NEU": 0.3117,
+            "SAD": 0.5524
+          },
+          "ravdess_6c_pred": "FEA",
+          "ravdess_6c_dis_prob": 0.0014,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.2942,
+            "DIS": 0.1986,
+            "FEA": 0.0933,
+            "HAP": 0.1051,
+            "NEU": 0.188,
+            "SAD": 0.1208
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.7776,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.3014,
+          "ve_dis_hesitation_triggered": true,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-23.wav",
+          "actor": "Actor_23",
+          "m3_orig_pred": "SAD",
+          "m3_orig_probs": {
+            "ANG": 0.0336,
+            "FEA": 0.0971,
+            "HAP": 0.0178,
+            "NEU": 0.3231,
+            "SAD": 0.5284
+          },
+          "ravdess_6c_pred": "DIS",
+          "ravdess_6c_dis_prob": 0.8436,
+          "new_engine_pred": "NEU",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.1863,
+            "DIS": 0.1675,
+            "FEA": 0.1628,
+            "HAP": 0.0989,
+            "NEU": 0.2015,
+            "SAD": 0.183
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.4422,
+          "ve_m3_entropy_high_triggered": true,
+          "ve_prosody_dis_prior": 0.1062,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-01-24.wav",
+          "actor": "Actor_24",
+          "m3_orig_pred": "NEU",
+          "m3_orig_probs": {
+            "ANG": 0.1552,
+            "FEA": 0.0062,
+            "HAP": 0.0526,
+            "NEU": 0.594,
+            "SAD": 0.1919
+          },
+          "ravdess_6c_pred": "ANG",
+          "ravdess_6c_dis_prob": 0.2413,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.4514,
+            "DIS": 0.0279,
+            "FEA": 0.03,
+            "HAP": 0.1763,
+            "NEU": 0.1365,
+            "SAD": 0.1778
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.7137,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.1062,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        },
+        {
+          "filename": "03-01-07-01-01-02-24.wav",
+          "actor": "Actor_24",
+          "m3_orig_pred": "NEU",
+          "m3_orig_probs": {
+            "ANG": 0.3805,
+            "FEA": 0.0074,
+            "HAP": 0.0161,
+            "NEU": 0.3844,
+            "SAD": 0.2117
+          },
+          "ravdess_6c_pred": "DIS",
+          "ravdess_6c_dis_prob": 0.8142,
+          "new_engine_pred": "ANG",
+          "new_engine_status": "success",
+          "new_engine_probs": {
+            "ANG": 0.3412,
+            "DIS": 0.1649,
+            "FEA": 0.0293,
+            "HAP": 0.0403,
+            "NEU": 0.2686,
+            "SAD": 0.1556
+          },
+          "ve_internal_m3_pred": "ANG",
+          "ve_internal_m3_top_prob": 0.7566,
+          "ve_m3_entropy_high_triggered": false,
+          "ve_prosody_dis_prior": 0.1062,
+          "ve_dis_hesitation_triggered": false,
+          "ve_gate_ok": true
+        }
+      ]
+    },
+    "supplementary_32_clips_orig_1x_summary": {
+      "n_clips": 32,
+      "scale_factor": 1.0,
+      "m3_orig_pred_counts": {
+        "ANG": 20,
+        "HAP": 5,
+        "SAD": 7
+      },
+      "ravdess_6c_pred_counts": {
+        "ANG": 13,
+        "HAP": 7,
+        "DIS": 11,
+        "FEA": 1
+      },
+      "new_engine_pred_counts": {
+        "ANG": 23,
+        "HAP": 5,
+        "SAD": 3,
+        "FEA": 1
+      },
+      "m3_maps_dis_to_ang_count": 20,
+      "new_engine_maps_dis_to_ang_count": 23,
+      "new_engine_correct_dis_count": 0,
+      "ravdess_6c_correct_dis_count": 11
+    },
+    "legacy_ravdess_6c_false_dis_on_40_non_dis_clips": {
+      "count": 6,
+      "rate": 0.15,
+      "by_true_class": {
+        "SAD": 3,
+        "FEA": 1,
+        "ANG": 1,
+        "HAP": 1
+      }
+    }
+  },
+  "section_4_audio_processing_audit": {
+    "m3_training_actors_01_16_active_rms_by_class": {
+      "ANG": {
+        "n": 128,
+        "mean": 0.07301,
+        "median": 0.05091,
+        "p10": 0.01507,
+        "p90": 0.15504
+      },
+      "FEA": {
+        "n": 128,
+        "mean": 0.04264,
+        "median": 0.02677,
+        "p10": 0.00795,
+        "p90": 0.09458
+      },
+      "HAP": {
+        "n": 128,
+        "mean": 0.03441,
+        "median": 0.02518,
+        "p10": 0.00969,
+        "p90": 0.06635
+      },
+      "NEU": {
+        "n": 192,
+        "mean": 0.00749,
+        "median": 0.00643,
+        "p10": 0.00269,
+        "p90": 0.01309
+      },
+      "SAD": {
+        "n": 128,
+        "mean": 0.0132,
+        "median": 0.00898,
+        "p10": 0.00305,
+        "p90": 0.02909
+      }
+    },
+    "gain_matching_dynamics": {
+      "orig_1x": {
+        "min_gain": 0.492,
+        "median_gain": 2.493,
+        "max_gain": 9.575,
+        "clips_hitting_tanh_limiter_gt_085": 0
+      },
+      "quiet_008x": {
+        "min_gain": 6.144,
+        "median_gain": 29.795,
+        "max_gain": 65.0,
+        "clips_hitting_tanh_limiter_gt_085": 0
+      }
+    },
+    "shifts_at_orig_1x": {
+      "A_orig": {
+        "valid_n": 40,
+        "mean_active_rms_by_class": {
+          "ANG": 0.04332,
+          "FEA": 0.02104,
+          "HAP": 0.01527,
+          "NEU": 0.01078,
+          "SAD": 0.00709
+        },
+        "pros198_mean_abs_z_from_train": 0.6579,
+        "w2v1536_mean_abs_z_from_train": 0.787,
+        "w2v_cosine_sim_vs_arm_A": 1.0,
+        "w2v_l2_dist_vs_arm_A": 0.0,
+        "key_feature_shifts_vs_arm_A": {}
+      },
+      "B_gain": {
+        "valid_n": 40,
+        "mean_active_rms_by_class": {
+          "ANG": 0.038,
+          "FEA": 0.038,
+          "HAP": 0.038,
+          "NEU": 0.038,
+          "SAD": 0.038
+        },
+        "pros198_mean_abs_z_from_train": 0.659,
+        "w2v1536_mean_abs_z_from_train": 0.801,
+        "w2v_cosine_sim_vs_arm_A": 0.98971,
+        "w2v_l2_dist_vs_arm_A": 1.0067,
+        "key_feature_shifts_vs_arm_A": {
+          "f0_mean_hz": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "f0_median_hz": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "f0_iqr_semitones": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "f0_cv": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "f0_jitter": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "f0_slope_hz_per_sec": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "harmonicity_mean": {
+            "mean_signed_delta": -0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "spectral_centroid_mean_hz": {
+            "mean_signed_delta": -0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "spectral_flatness_mean": {
+            "mean_signed_delta": -0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "high_freq_ratio_mean": {
+            "mean_signed_delta": -0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "rms_log10_mean": {
+            "mean_signed_delta": 0.01536,
+            "mean_abs_delta": 0.01536,
+            "mean_abs_z_shift": 0.179
+          },
+          "crest_factor": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "pause_ratio_v33": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "low_high_ratio_db": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "spectral_tilt_slope": {
+            "mean_signed_delta": -0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "subband_100_300_ratio": {
+            "mean_signed_delta": 0.0,
+            "mean_abs_delta": 0.0,
+            "mean_abs_z_shift": 0.0
+          },
+          "raw_act_rms_log10_v33": {
+            "mean_signed_delta": 0.3985,
+            "mean_abs_delta": 0.43584,
+            "mean_abs_z_shift": 0.9155
+          }
+        }
+      },
+      "C_hp": {
+        "valid_n": 40,
+        "mean_active_rms_by_class": {
+          "ANG": 0.04329,
+          "FEA": 0.02101,
+          "HAP": 0.01525,
+          "NEU": 0.01075,
+          "SAD": 0.00705
+        },
+        "pros198_mean_abs_z_from_train": 0.6591,
+        "w2v1536_mean_abs_z_from_train": 0.7942,
+        "w2v_cosine_sim_vs_arm_A": 0.99891,
+        "w2v_l2_dist_vs_arm_A": 0.3675,
+        "key_feature_shifts_vs_arm_A": {
+          "f0_mean_hz": {
+            "mean_signed_delta": 0.39125,
+            "mean_abs_delta": 0.7191,
+            "mean_abs_z_shift": 0.0117
+          },
+          "f0_median_hz": {
+            "mean_signed_delta": 0.13729,
+            "mean_abs_delta": 0.21091,
+            "mean_abs_z_shift": 0.003
+          },
+          "f0_iqr_semitones": {
+            "mean_signed_delta": 0.01493,
+            "mean_abs_delta": 0.0481,
+            "mean_abs_z_shift": 0.0272
+          },
+          "f0_cv": {
+            "mean_signed_delta": 0.0018,
+            "mean_abs_delta": 0.00642,
+            "mean_abs_z_shift": 0.0662
+          },
+          "f0_jitter": {
+            "mean_signed_delta": -0.00036,
+            "mean_abs_delta": 0.00469,
+            "mean_abs_z_shift": 0.0999
+          },
+          "f0_slope_hz_per_sec": {
+            "mean_signed_delta": -0.19117,
+            "mean_abs_delta": 1.22732,
+            "mean_abs_z_shift": 0.0367
+          },
+          "harmonicity_mean": {
+            "mean_signed_delta": -0.00087,
+            "mean_abs_delta": 0.00118,
+            "mean_abs_z_shift": 0.0181
+          },
+          "spectral_centroid_mean_hz": {
+            "mean_signed_delta": 3.48063,
+            "mean_abs_delta": 3.85694,
+            "mean_abs_z_shift": 0.0157
+          },
+          "spectral_flatness_mean": {
+            "mean_signed_delta": 0.0003,
+            "mean_abs_delta": 0.00039,
+            "mean_abs_z_shift": 0.0254
+          },
+          "high_freq_ratio_mean": {
+            "mean_signed_delta": 0.00101,
+            "mean_abs_delta": 0.00126,
+            "mean_abs_z_shift": 0.0209
+          },
+          "rms_log10_mean": {
+            "mean_signed_delta": -0.00047,
+            "mean_abs_delta": 0.00191,
+            "mean_abs_z_shift": 0.0223
+          },
+          "crest_factor": {
+            "mean_signed_delta": 0.26449,
+            "mean_abs_delta": 0.39481,
+            "mean_abs_z_shift": 0.1931
+          },
+          "pause_ratio_v33": {
+            "mean_signed_delta": 0.0007,
+            "mean_abs_delta": 0.00109,
+            "mean_abs_z_shift": 0.0227
+          },
+          "low_high_ratio_db": {
+            "mean_signed_delta": -0.03478,
+            "mean_abs_delta": 0.03478,
+            "mean_abs_z_shift": 0.0047
+          },
+          "spectral_tilt_slope": {
+            "mean_signed_delta": 0.00367,
+            "mean_abs_delta": 0.00367,
+            "mean_abs_z_shift": 0.0051
+          },
+          "subband_100_300_ratio": {
+            "mean_signed_delta": -0.00194,
+            "mean_abs_delta": 0.00197,
+            "mean_abs_z_shift": 0.0127
+          },
+          "raw_act_rms_log10_v33": {
+            "mean_signed_delta": -0.00041,
+            "mean_abs_delta": 0.00144,
+            "mean_abs_z_shift": 0.003
+          }
+        }
+      },
+      "D_gain_hp": {
+        "valid_n": 40,
+        "mean_active_rms_by_class": {
+          "ANG": 0.038,
+          "FEA": 0.038,
+          "HAP": 0.038,
+          "NEU": 0.038,
+          "SAD": 0.038
+        },
+        "pros198_mean_abs_z_from_train": 0.6602,
+        "w2v1536_mean_abs_z_from_train": 0.8038,
+        "w2v_cosine_sim_vs_arm_A": 0.98913,
+        "w2v_l2_dist_vs_arm_A": 1.0586,
+        "key_feature_shifts_vs_arm_A": {
+          "f0_mean_hz": {
+            "mean_signed_delta": 0.39125,
+            "mean_abs_delta": 0.7191,
+            "mean_abs_z_shift": 0.0117
+          },
+          "f0_median_hz": {
+            "mean_signed_delta": 0.13729,
+            "mean_abs_delta": 0.21091,
+            "mean_abs_z_shift": 0.003
+          },
+          "f0_iqr_semitones": {
+            "mean_signed_delta": 0.01493,
+            "mean_abs_delta": 0.0481,
+            "mean_abs_z_shift": 0.0272
+          },
+          "f0_cv": {
+            "mean_signed_delta": 0.0018,
+            "mean_abs_delta": 0.00642,
+            "mean_abs_z_shift": 0.0662
+          },
+          "f0_jitter": {
+            "mean_signed_delta": -0.00036,
+            "mean_abs_delta": 0.00469,
+            "mean_abs_z_shift": 0.0999
+          },
+          "f0_slope_hz_per_sec": {
+            "mean_signed_delta": -0.19117,
+            "mean_abs_delta": 1.22732,
+            "mean_abs_z_shift": 0.0367
+          },
+          "harmonicity_mean": {
+            "mean_signed_delta": -0.00087,
+            "mean_abs_delta": 0.00118,
+            "mean_abs_z_shift": 0.0181
+          },
+          "spectral_centroid_mean_hz": {
+            "mean_signed_delta": 3.48063,
+            "mean_abs_delta": 3.85694,
+            "mean_abs_z_shift": 0.0157
+          },
+          "spectral_flatness_mean": {
+            "mean_signed_delta": 0.0003,
+            "mean_abs_delta": 0.00039,
+            "mean_abs_z_shift": 0.0254
+          },
+          "high_freq_ratio_mean": {
+            "mean_signed_delta": 0.00101,
+            "mean_abs_delta": 0.00126,
+            "mean_abs_z_shift": 0.0209
+          },
+          "rms_log10_mean": {
+            "mean_signed_delta": 0.01493,
+            "mean_abs_delta": 0.01645,
+            "mean_abs_z_shift": 0.1917
+          },
+          "crest_factor": {
+            "mean_signed_delta": 0.26449,
+            "mean_abs_delta": 0.39481,
+            "mean_abs_z_shift": 0.1931
+          },
+          "pause_ratio_v33": {
+            "mean_signed_delta": 0.0007,
+            "mean_abs_delta": 0.00109,
+            "mean_abs_z_shift": 0.0227
+          },
+          "low_high_ratio_db": {
+            "mean_signed_delta": -0.03478,
+            "mean_abs_delta": 0.03478,
+            "mean_abs_z_shift": 0.0047
+          },
+          "spectral_tilt_slope": {
+            "mean_signed_delta": 0.00367,
+            "mean_abs_delta": 0.00367,
+            "mean_abs_z_shift": 0.0051
+          },
+          "subband_100_300_ratio": {
+            "mean_signed_delta": -0.00194,
+            "mean_abs_delta": 0.00197,
+            "mean_abs_z_shift": 0.0127
+          },
+          "raw_act_rms_log10_v33": {
+            "mean_signed_delta": 0.39849,
+            "mean_abs_delta": 0.43589,
+            "mean_abs_z_shift": 0.9156
+          }
+        }
+      }
+    },
+    "shifts_at_quiet_008x": {
+      "A_orig": {
+        "valid_n": 37,
+        "mean_active_rms_by_class": {
+          "ANG": 0.00351,
+          "FEA": 0.0017,
+          "HAP": 0.00127,
+          "NEU": 0.00094,
+          "SAD": 0.00063
+        },
+        "pros198_mean_abs_z_from_train": 0.6997,
+        "w2v1536_mean_abs_z_from_train": 1.0602,
+        "w2v_cosine_sim_vs_arm_A": 1.0,
+        "w2v_l2_dist_vs_arm_A": 0.0,
+        "key_feature_shifts_vs_arm_A": {}
+      },
+      "B_gain": {
+        "valid_n": 40,
+        "mean_active_rms_by_class": {
+          "ANG": 0.03731,
+          "FEA": 0.03722,
+          "HAP": 0.03629,
+          "NEU": 0.03394,
+          "SAD": 0.03244
+        },
+        "pros198_mean_abs_z_from_train": 0.6586,
+        "w2v1536_mean_abs_z_from_train": 0.7988,
+        "w2v_cosine_sim_vs_arm_A": 0.93198,
+        "w2v_l2_dist_vs_arm_A": 2.9333,
+        "key_feature_shifts_vs_arm_A": {
+          "f0_mean_hz": {
+            "mean_signed_delta": -0.28805,
+            "mean_abs_delta": 0.29249,
+            "mean_abs_z_shift": 0.0048
+          },
+          "f0_median_hz": {
+            "mean_signed_delta": -0.03695,
+            "mean_abs_delta": 0.03695,
+            "mean_abs_z_shift": 0.0005
+          },
+          "f0_iqr_semitones": {
+            "mean_signed_delta": -0.03686,
+            "mean_abs_delta": 0.03686,
+            "mean_abs_z_shift": 0.0208
+          },
+          "f0_cv": {
+            "mean_signed_delta": 0.00126,
+            "mean_abs_delta": 0.00155,
+            "mean_abs_z_shift": 0.016
+          },
+          "f0_jitter": {
+            "mean_signed_delta": 0.00077,
+            "mean_abs_delta": 0.00125,
+            "mean_abs_z_shift": 0.0266
+          },
+          "f0_slope_hz_per_sec": {
+            "mean_signed_delta": 0.17175,
+            "mean_abs_delta": 0.34058,
+            "mean_abs_z_shift": 0.0102
+          },
+          "harmonicity_mean": {
+            "mean_signed_delta": -0.00273,
+            "mean_abs_delta": 0.0029,
+            "mean_abs_z_shift": 0.0444
+          },
+          "spectral_centroid_mean_hz": {
+            "mean_signed_delta": 5.81431,
+            "mean_abs_delta": 6.80008,
+            "mean_abs_z_shift": 0.0277
+          },
+          "spectral_flatness_mean": {
+            "mean_signed_delta": 0.0011,
+            "mean_abs_delta": 0.0012,
+            "mean_abs_z_shift": 0.0783
+          },
+          "high_freq_ratio_mean": {
+            "mean_signed_delta": 0.00194,
+            "mean_abs_delta": 0.00221,
+            "mean_abs_z_shift": 0.0368
+          },
+          "rms_log10_mean": {
+            "mean_signed_delta": 0.46468,
+            "mean_abs_delta": 0.46468,
+            "mean_abs_z_shift": 5.415
+          },
+          "crest_factor": {
+            "mean_signed_delta": 0.07612,
+            "mean_abs_delta": 0.07612,
+            "mean_abs_z_shift": 0.0372
+          },
+          "pause_ratio_v33": {
+            "mean_signed_delta": -0.00273,
+            "mean_abs_delta": 0.00273,
+            "mean_abs_z_shift": 0.0571
+          },
+          "low_high_ratio_db": {
+            "mean_signed_delta": -0.0043,
+            "mean_abs_delta": 0.0043,
+            "mean_abs_z_shift": 0.0006
+          },
+          "spectral_tilt_slope": {
+            "mean_signed_delta": 0.002,
+            "mean_abs_delta": 0.002,
+            "mean_abs_z_shift": 0.0028
+          },
+          "subband_100_300_ratio": {
+            "mean_signed_delta": 1e-05,
+            "mean_abs_delta": 1e-05,
+            "mean_abs_z_shift": 0.0001
+          },
+          "raw_act_rms_log10_v33": {
+            "mean_signed_delta": 1.44708,
+            "mean_abs_delta": 1.44708,
+            "mean_abs_z_shift": 3.0396
+          }
+        }
+      },
+      "C_hp": {
+        "valid_n": 37,
+        "mean_active_rms_by_class": {
+          "ANG": 0.0035,
+          "FEA": 0.0017,
+          "HAP": 0.00127,
+          "NEU": 0.00093,
+          "SAD": 0.00063
+        },
+        "pros198_mean_abs_z_from_train": 0.7016,
+        "w2v1536_mean_abs_z_from_train": 1.064,
+        "w2v_cosine_sim_vs_arm_A": 0.99899,
+        "w2v_l2_dist_vs_arm_A": 0.3624,
+        "key_feature_shifts_vs_arm_A": {
+          "f0_mean_hz": {
+            "mean_signed_delta": 0.3509,
+            "mean_abs_delta": 0.69873,
+            "mean_abs_z_shift": 0.0114
+          },
+          "f0_median_hz": {
+            "mean_signed_delta": 0.14683,
+            "mean_abs_delta": 0.20831,
+            "mean_abs_z_shift": 0.003
+          },
+          "f0_iqr_semitones": {
+            "mean_signed_delta": 0.0183,
+            "mean_abs_delta": 0.04761,
+            "mean_abs_z_shift": 0.0269
+          },
+          "f0_cv": {
+            "mean_signed_delta": 0.0024,
+            "mean_abs_delta": 0.00641,
+            "mean_abs_z_shift": 0.066
+          },
+          "f0_jitter": {
+            "mean_signed_delta": 1e-05,
+            "mean_abs_delta": 0.00466,
+            "mean_abs_z_shift": 0.0993
+          },
+          "f0_slope_hz_per_sec": {
+            "mean_signed_delta": -0.13773,
+            "mean_abs_delta": 1.193,
+            "mean_abs_z_shift": 0.0357
+          },
+          "harmonicity_mean": {
+            "mean_signed_delta": -0.00089,
+            "mean_abs_delta": 0.0012,
+            "mean_abs_z_shift": 0.0184
+          },
+          "spectral_centroid_mean_hz": {
+            "mean_signed_delta": 3.54178,
+            "mean_abs_delta": 3.8077,
+            "mean_abs_z_shift": 0.0155
+          },
+          "spectral_flatness_mean": {
+            "mean_signed_delta": 0.00027,
+            "mean_abs_delta": 0.00035,
+            "mean_abs_z_shift": 0.0232
+          },
+          "high_freq_ratio_mean": {
+            "mean_signed_delta": 0.00102,
+            "mean_abs_delta": 0.00126,
+            "mean_abs_z_shift": 0.021
+          },
+          "rms_log10_mean": {
+            "mean_signed_delta": -0.00087,
+            "mean_abs_delta": 0.00164,
+            "mean_abs_z_shift": 0.0192
+          },
+          "crest_factor": {
+            "mean_signed_delta": 0.25954,
+            "mean_abs_delta": 0.39803,
+            "mean_abs_z_shift": 0.1947
+          },
+          "pause_ratio_v33": {
+            "mean_signed_delta": 0.0008,
+            "mean_abs_delta": 0.00109,
+            "mean_abs_z_shift": 0.0227
+          },
+          "low_high_ratio_db": {
+            "mean_signed_delta": -0.03551,
+            "mean_abs_delta": 0.03551,
+            "mean_abs_z_shift": 0.0048
+          },
+          "spectral_tilt_slope": {
+            "mean_signed_delta": 0.00379,
+            "mean_abs_delta": 0.00379,
+            "mean_abs_z_shift": 0.0052
+          },
+          "subband_100_300_ratio": {
+            "mean_signed_delta": -0.00195,
+            "mean_abs_delta": 0.00199,
+            "mean_abs_z_shift": 0.0128
+          },
+          "raw_act_rms_log10_v33": {
+            "mean_signed_delta": -0.00049,
+            "mean_abs_delta": 0.00148,
+            "mean_abs_z_shift": 0.0031
+          }
+        }
+      },
+      "D_gain_hp": {
+        "valid_n": 40,
+        "mean_active_rms_by_class": {
+          "ANG": 0.0373,
+          "FEA": 0.03721,
+          "HAP": 0.03633,
+          "NEU": 0.03408,
+          "SAD": 0.03242
+        },
+        "pros198_mean_abs_z_from_train": 0.6599,
+        "w2v1536_mean_abs_z_from_train": 0.8017,
+        "w2v_cosine_sim_vs_arm_A": 0.93178,
+        "w2v_l2_dist_vs_arm_A": 2.9369,
+        "key_feature_shifts_vs_arm_A": {
+          "f0_mean_hz": {
+            "mean_signed_delta": 0.09113,
+            "mean_abs_delta": 0.92917,
+            "mean_abs_z_shift": 0.0151
+          },
+          "f0_median_hz": {
+            "mean_signed_delta": 0.11148,
+            "mean_abs_delta": 0.26496,
+            "mean_abs_z_shift": 0.0038
+          },
+          "f0_iqr_semitones": {
+            "mean_signed_delta": -0.02072,
+            "mean_abs_delta": 0.06209,
+            "mean_abs_z_shift": 0.0351
+          },
+          "f0_cv": {
+            "mean_signed_delta": 0.00359,
+            "mean_abs_delta": 0.00799,
+            "mean_abs_z_shift": 0.0824
+          },
+          "f0_jitter": {
+            "mean_signed_delta": 0.00069,
+            "mean_abs_delta": 0.00594,
+            "mean_abs_z_shift": 0.1266
+          },
+          "f0_slope_hz_per_sec": {
+            "mean_signed_delta": 0.05686,
+            "mean_abs_delta": 1.437,
+            "mean_abs_z_shift": 0.043
+          },
+          "harmonicity_mean": {
+            "mean_signed_delta": -0.00368,
+            "mean_abs_delta": 0.00399,
+            "mean_abs_z_shift": 0.061
+          },
+          "spectral_centroid_mean_hz": {
+            "mean_signed_delta": 9.4391,
+            "mean_abs_delta": 9.71993,
+            "mean_abs_z_shift": 0.0396
+          },
+          "spectral_flatness_mean": {
+            "mean_signed_delta": 0.00141,
+            "mean_abs_delta": 0.00152,
+            "mean_abs_z_shift": 0.0995
+          },
+          "high_freq_ratio_mean": {
+            "mean_signed_delta": 0.00299,
+            "mean_abs_delta": 0.00325,
+            "mean_abs_z_shift": 0.0542
+          },
+          "rms_log10_mean": {
+            "mean_signed_delta": 0.46416,
+            "mean_abs_delta": 0.46416,
+            "mean_abs_z_shift": 5.409
+          },
+          "crest_factor": {
+            "mean_signed_delta": 0.33988,
+            "mean_abs_delta": 0.44603,
+            "mean_abs_z_shift": 0.2182
+          },
+          "pause_ratio_v33": {
+            "mean_signed_delta": -0.00191,
+            "mean_abs_delta": 0.00356,
+            "mean_abs_z_shift": 0.0744
+          },
+          "low_high_ratio_db": {
+            "mean_signed_delta": -0.03974,
+            "mean_abs_delta": 0.03974,
+            "mean_abs_z_shift": 0.0054
+          },
+          "spectral_tilt_slope": {
+            "mean_signed_delta": 0.00577,
+            "mean_abs_delta": 0.00577,
+            "mean_abs_z_shift": 0.008
+          },
+          "subband_100_300_ratio": {
+            "mean_signed_delta": -0.00193,
+            "mean_abs_delta": 0.00197,
+            "mean_abs_z_shift": 0.0127
+          },
+          "raw_act_rms_log10_v33": {
+            "mean_signed_delta": 1.44746,
+            "mean_abs_delta": 1.44746,
+            "mean_abs_z_shift": 3.0404
+          }
+        }
+      }
+    }
+  }
+}

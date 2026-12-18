@@ -1,0 +1,198 @@
+{
+  "phase_id": "CAREVORA_PHASE_V4_1_SAFETY_MANIFEST",
+  "stage": "post",
+  "timestamp_utc": "2026-12-17T14:49:22.567637+00:00",
+  "production_config": {
+    "DEFAULT_VOICE_PIPELINE": "legacy",
+    "pilot_enabled": false,
+    "defaults_safe": true
+  },
+  "protected_production_files_checked": 16,
+  "all_protected_production_hashes_match": true,
+  "v3_9_frozen_files_checked": 13,
+  "all_v3_9_frozen_hashes_match": true,
+  "ethics_gate": {
+    "erc_irb_approval_status": "NOT_VERIFIED",
+    "signed_approval_docs_found": 0,
+    "genuine_sinhala_elderly_clips": 0,
+    "participant_collection_permitted": false
+  },
+  "protected_checks": [
+    {
+      "file": "carevora-ai-service/audio_analyzer.py",
+      "expected_sha256": "F6DB5F259C7C1F02BAEA068F753A8B06B64CE5F91A6AFD97A7852BC2022116C7",
+      "actual_sha256": "f6db5f259c7c1f02baea068f753a8b06b64ce5f91a6afd97a7852bc2022116c7",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/main.py",
+      "expected_sha256": "2ADF6067A6F8176BAD5E47B382B29577C93B19039932CCFC6AC0E6A374FDF635",
+      "actual_sha256": "2adf6067a6f8176bad5e47b382b29577c93b19039932ccfc6ac0e6a374fdf635",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/pilot_voice_config.json",
+      "expected_sha256": "D2CDBA0A6FB9AD65D6843626872AFAEC74FD3240F4FD5FF423B805DDA4D9A617",
+      "actual_sha256": "d2cdba0a6fb9ad65d6843626872afaec74fd3240f4fd5ff423b805dda4d9a617",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/carevora_vocal_model.joblib",
+      "expected_sha256": "5DE3753C81F247858B1A4250A20FAF8CB19BF747A8682449AF66D0A22659B5BD",
+      "actual_sha256": "5de3753c81f247858b1a4250a20faf8cb19bf747a8682449af66d0a22659b5bd",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/carevora_vocal_ravdess_model.joblib",
+      "expected_sha256": "5CFCE6932ECEF4D3866FCA4D5BA0A4A5AAEC83F72C6371679B5BB9DE44A4BB79",
+      "actual_sha256": "5cfce6932ecef4d3866fca4d5ba0a4a5aaec83f72c6371679b5bb9de44a4bb79",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/carevora_vocal_sinhala_model.joblib",
+      "expected_sha256": "DA77FD7B2A05710B4E668E0D15C48E49E5E046DEDA9188FE3773AEBD2D457CEA",
+      "actual_sha256": "da77fd7b2a05710b4e668e0d15c48e49e5e046deda9188fe3773aebd2d457cea",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/carevora_high_risk_model.joblib",
+      "expected_sha256": "3FBB37673EFEB61C24A3A0BF896F2B1008EE56BA5C0A7E1D206BFF060B0D383C",
+      "actual_sha256": "3fbb37673efeb61c24a3a0bf896f2b1008ee56ba5c0a7e1d206bff060b0d383c",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/carevora_trajectory_model.joblib",
+      "expected_sha256": "3258CB263CC51C2C5B05538DAF1DCA3042E462C9DED6610EC9A026344CCF56BB",
+      "actual_sha256": "3258cb263cc51c2c5b05538daf1dca3042e462c9ded6610ec9a026344ccf56bb",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/carevora_cognitive_model.joblib",
+      "expected_sha256": "CD844046D7953594AA3476D71F2F9791E0A1CBC18BCA0B53C42AAD5C3E807236",
+      "actual_sha256": "cd844046d7953594aa3476d71f2f9791e0a1cbc18bca0b53c42aad5c3e807236",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/models/face_detection_yunet_2023mar.onnx",
+      "expected_sha256": "8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4",
+      "actual_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/clean_seed_emotion.pth",
+      "expected_sha256": "9CA95CD5CDC25BCA58786590BC93A18383419B1EC87B13A3EE162BBE1E9A8573",
+      "actual_sha256": "9ca95cd5cdc25bca58786590bc93a18383419b1ec87b13a3ee162bbe1e9a8573",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/emotion_model.pth",
+      "expected_sha256": "5B320E3A5ABA0390C0D2FF758167297EED1C1C99D4488C4FAC553B295B90012A",
+      "actual_sha256": "5b320e3a5aba0390c0d2ff758167297eed1c1c99d4488c4fac553b295b90012a",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/emotion_model_checkpoint.pth",
+      "expected_sha256": "0A494AD1AF12F834151560E121C9CE62E6D34CC742ABCEA773D05296CB279CB3",
+      "actual_sha256": "0a494ad1af12f834151560e121c9ce62e6d34cc742abcea773d05296cb279cb3",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/emotion_model_synthetic.pth",
+      "expected_sha256": "C0B414C97ADCB3915E4C14DA73CB59D388A9E59C68267E2F5A2722F7970A1EF7",
+      "actual_sha256": "c0b414c97adcb3915e4c14da73cb59d388a9e59c68267e2f5a2722f7970a1ef7",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/emotion_synthetic_calibrator.joblib",
+      "expected_sha256": "F4AC4557F9E470930C888BD20AD2DB4B661AE33A03E001F6A7575A253E3C43B6",
+      "actual_sha256": "f4ac4557f9e470930c888bd20ad2db4b661ae33a03e001f6a7575a253e3c43b6",
+      "match": true
+    },
+    {
+      "file": "carevora-ai-service/resnet18_emotion_synthetic.pth",
+      "expected_sha256": "E08186942310BF704730C938F802B711E3CCFB43B25F4B27C74E3F377B023D95",
+      "actual_sha256": "e08186942310bf704730c938f802b711e3ccfb43b25f4b27c74e3f377b023d95",
+      "match": true
+    }
+  ],
+  "v3_9_checks": [
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_fast_voice_engine.py",
+      "expected_sha256": "c4d49ad257ee18589184b5fda3949ff4bf618985b425172bdd6e63b4f4e5ae04",
+      "actual_sha256": "c4d49ad257ee18589184b5fda3949ff4bf618985b425172bdd6e63b4f4e5ae04",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/run_phase_v3_9_benchmarks.py",
+      "expected_sha256": "2a0ecaa7cdab2b4aba3a016c67f80340ea4c4c3cee06f230337a37a7f2d0d31f",
+      "actual_sha256": "2a0ecaa7cdab2b4aba3a016c67f80340ea4c4c3cee06f230337a37a7f2d0d31f",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/artifacts/m3_w2v_6l_int8_opt.onnx",
+      "expected_sha256": "fa933e2384579e443ff4599d19e756d5376bb4fc1fd01ffe11ad801ced39a9ba",
+      "actual_sha256": "fa933e2384579e443ff4599d19e756d5376bb4fc1fd01ffe11ad801ced39a9ba",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/outputs/phase_v3_9_benchmark_results.json",
+      "expected_sha256": "011d7882fbe3330c5af7d50d43a95f6f25354d04f70f7eb1c9a1f39f7cecc106",
+      "actual_sha256": "011d7882fbe3330c5af7d50d43a95f6f25354d04f70f7eb1c9a1f39f7cecc106",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_model_comparison.md",
+      "expected_sha256": "779854f7b00128748e07040b9dba5dc9448cca44b0c6b60e4aa45e04655b3e5f",
+      "actual_sha256": "779854f7b00128748e07040b9dba5dc9448cca44b0c6b60e4aa45e04655b3e5f",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_accuracy_report.md",
+      "expected_sha256": "85b7c75c14d556508664690c53369bfa7a4163f59624cee5b640d920606c19c0",
+      "actual_sha256": "85b7c75c14d556508664690c53369bfa7a4163f59624cee5b640d920606c19c0",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_latency_benchmark.md",
+      "expected_sha256": "75e1164dba3a2874ed6a06137198f18ef0ce7affeb99f97a161f4a08d34746d5",
+      "actual_sha256": "75e1164dba3a2874ed6a06137198f18ef0ce7affeb99f97a161f4a08d34746d5",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_confidence_calibration_report.md",
+      "expected_sha256": "9cca30685eb9731021f3cf12cf13c67a87e895150b97df7772e6be7d0ca6a437",
+      "actual_sha256": "9cca30685eb9731021f3cf12cf13c67a87e895150b97df7772e6be7d0ca6a437",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_sinhala_compatibility_report.md",
+      "expected_sha256": "0a429f85c4559aa93bc8b35b2da3ecf7b9ff3a012200d202a3152e0b7c2631dc",
+      "actual_sha256": "0a429f85c4559aa93bc8b35b2da3ecf7b9ff3a012200d202a3152e0b7c2631dc",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_9/phase_v3_9_integration_readiness.md",
+      "expected_sha256": "b9b76d2980ce841c648e193c981d5501f75f022aebab01b480318f205e70858a",
+      "actual_sha256": "b9b76d2980ce841c648e193c981d5501f75f022aebab01b480318f205e70858a",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_5/artifacts/m3_w2v_6l_int8.onnx",
+      "expected_sha256": "a3926a5e8be0036c38fbc6bf30bdebeeaf0c522d03801534716a1039ec112472",
+      "actual_sha256": "a3926a5e8be0036c38fbc6bf30bdebeeaf0c522d03801534716a1039ec112472",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_4/artifacts/m3_head_6l.joblib",
+      "expected_sha256": "423c5dcc5b90174d503c99f6c1df863df6989220e0d1bdd5f9fc8a31e6c8dc6d",
+      "actual_sha256": "423c5dcc5b90174d503c99f6c1df863df6989220e0d1bdd5f9fc8a31e6c8dc6d",
+      "match": true
+    },
+    {
+      "relative_path": "experimental_phase_v3_4/artifacts/m1_fast_5c.joblib",
+      "expected_sha256": "cdbc6d5893de67f76cf89f4c7101f023ab9cc2391e517f458ab974fbe552bb5a",
+      "actual_sha256": "cdbc6d5893de67f76cf89f4c7101f023ab9cc2391e517f458ab974fbe552bb5a",
+      "match": true
+    }
+  ]
+}

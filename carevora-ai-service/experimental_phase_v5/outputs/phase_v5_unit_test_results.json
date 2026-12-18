@@ -1,0 +1,18 @@
+{
+  "phase_id": "CAREVORA_PHASE_V5_UNIT_TESTS",
+  "tests_run": 8,
+  "failures": 0,
+  "errors": 0,
+  "all_passed": true,
+  "test_names": [
+    "test_01_backbone_registry_and_download_approval_guard",
+    "test_02_acoustic_extractor_84d_and_50hz_sequence_plus_qc",
+    "test_03_hybrid_fusion_architectures_e2_to_e5_contracts_and_gradients",
+    "test_04_uncertainty_temperature_scaling_and_mahalanobis_ood",
+    "test_05_krippendorff_alpha_3_annotators_and_missing_ratings",
+    "test_06_dataset_eligibility_neu_vs_calm_quarantine_and_zero_leakage",
+    "test_07_classifier_ethics_guard_untrained_guard_and_training_gate",
+    "test_08_evaluation_engine_all_section7_metrics_and_production_isolation"
+  ],
+  "executed_at_utc": "2026-12-17T15:11:14.453454+00:00"
+}

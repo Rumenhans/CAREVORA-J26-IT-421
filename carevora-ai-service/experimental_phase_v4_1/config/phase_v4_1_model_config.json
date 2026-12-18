@@ -1,0 +1,52 @@
+{
+  "phase_id": "CAREVORA_PHASE_V4_1_SINHALA_VOICE_RESEARCH_ENGINE",
+  "status": "ISOLATED_OFFLINE_RESEARCH_ONLY_NOT_DEPLOYED",
+  "production_safety": {
+    "required_default_voice_pipeline": "legacy",
+    "required_pilot_enabled": false,
+    "production_files_modified": false,
+    "v3_9_frozen_files_modified": false
+  },
+  "taxonomy": {
+    "classes_5": ["ANG", "FEA", "HAP", "NEU", "SAD"],
+    "non_emotion_system_outcomes": ["UNCERTAIN", "OUT_OF_DOMAIN", "NO_SPEECH", "INVALID_AUDIO"],
+    "dis_and_confusion_excluded": true
+  },
+  "audio_preprocessing": {
+    "target_sample_rate_hz": 16000,
+    "channels": 1,
+    "encoding": "pcm_s16le",
+    "dc_offset_removal_only": true,
+    "test_time_gain_matching_allowed": false,
+    "test_time_65hz_hpf_allowed": false,
+    "min_duration_sec": 0.45
+  },
+  "feature_engineering": {
+    "v3_9_base_acoustic_dim": 198,
+    "v4_1_added_sinhala_sad_neu_dim": 18,
+    "total_acoustic_dim": 216,
+    "ssl_embedding_dim": 1536,
+    "cnn_bilstm_frame_seq_shape": [200, 44]
+  },
+  "ood_and_calibration": {
+    "ood_method": "PCA_32_Whitened_Mahalanobis_Plus_Orthogonal_Recon_RMSE",
+    "ood_fit_scope": "train_fold_only",
+    "ood_threshold_scope": "unseen_inner_val_speakers_99pct_x_1_10",
+    "temperature_scaling_scope": "inner_val_oof_only",
+    "uncertainty_threshold_scope": "inner_val_oof_only"
+  },
+  "random_seed": 42,
+  "multilingual_backbone_readiness": {
+    "currently_cached_backbone": "m3_w2v_6l_int8_en_baseline (superb/wav2vec2-base-superb-er)",
+    "large_unneeded_downloads_performed": false,
+    "future_post_erc_sinhala_candidates": [
+      "facebook/wav2vec2-xls-r-300m (Apache-2.0)",
+      "openai/whisper-small encoder (MIT)"
+    ]
+  },
+  "ethics_gate": {
+    "erc_irb_approval_status": "NOT_VERIFIED",
+    "genuine_sinhala_elderly_clips_available": 0,
+    "participant_collection_permitted": false
+  }
+}

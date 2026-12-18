@@ -1,0 +1,113 @@
+{
+  "phase_id": "CAREVORA_PHASE_V3_7_SINHALA_VOICE_REDESIGN",
+  "status": "ISOLATED_RESEARCH_DESIGN_AND_FRAMEWORK_ONLY",
+  "production_safety": {
+    "required_default_voice_pipeline": "legacy",
+    "required_pilot_enabled": false,
+    "production_files_modified": false,
+    "production_deployment_permitted": false
+  },
+  "ethics_readiness": {
+    "erc_irb_approval_status": "NOT_VERIFIED",
+    "signed_approval_letter_on_disk": false,
+    "care_home_site_authorization_on_disk": false,
+    "participant_facing_collection_permitted": false,
+    "draft_documents_located": [
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/01_sinhala_elderly_recording_protocol.md",
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/02_participant_information_sheet_draft.md",
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/03_informed_consent_form_template.md",
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/04_audio_recording_and_qc_instructions.md",
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/05_emotion_annotation_manual.md",
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/06_dataset_metadata_schema.json",
+      "carevora-ai-service/experimental_phase_v3_4/sinhala_collection_docs/07_anonymization_storage_retention_and_ethics_checklist.md",
+      "phase_v2_elderly_validation_protocol.md"
+    ]
+  },
+  "v3_6_1_established_findings": {
+    "m3_orig_40clip_accuracy": 0.775,
+    "m3_gain_matched_40clip_accuracy": 0.65,
+    "m3_high_pass_40clip_accuracy": 0.725,
+    "new_engine_orig_40clip_accuracy": 0.70,
+    "new_engine_quiet_40clip_accuracy": 0.55,
+    "new_engine_sad_recall_orig": 0.50,
+    "new_engine_sad_recall_quiet": 0.25,
+    "m3_classes": ["ANG", "FEA", "HAP", "NEU", "SAD"],
+    "m3_supports_dis": false,
+    "ravdess_code_07_true_label": "Disgust_NOT_Elderly_Confusion",
+    "actors_21_24_status": "DEVELOPMENT_EXPOSED_NOT_VIRGIN_LOCKED_TEST",
+    "genuine_sinhala_elderly_clips_available": 0
+  },
+  "taxonomy": {
+    "core_5_classes": ["ANG", "FEA", "HAP", "NEU", "SAD"],
+    "annotation_allowed_labels": ["ANG", "FEA", "HAP", "NEU", "SAD", "MIXED", "UNCERTAIN"],
+    "dis_prohibited_as_confusion": true,
+    "separate_confusion_track_status": "DESIGN_ONLY_REQUIRES_SEPARATE_APPROVED_SINHALA_DATA"
+  },
+  "audio_policy": {
+    "primary_reference_condition": "original_16k_mono_dc_removed_only",
+    "arbitrary_gain_matching_allowed_on_primary": false,
+    "arbitrary_high_pass_allowed_on_primary": false,
+    "target_sample_rate_hz": 16000
+  },
+  "data_sufficiency_gates": {
+    "min_total_independent_speakers": 20,
+    "min_speakers_per_split": {
+      "train": 10,
+      "val": 5,
+      "locked_test": 5
+    },
+    "min_clips_per_core_class_in_eval_split": 15,
+    "min_inter_rater_kappa": 0.65,
+    "action_on_below_threshold": "REPORT_INSUFFICIENT_DATA"
+  },
+  "candidate_models": [
+    {
+      "id": "M3_Baseline_6L_ONNX_5C",
+      "family": "Wav2Vec2-SUPERB-ER 6L INT8 ONNX + 198D Prosody Baseline",
+      "license": "Apache-2.0 (backbone) / CAREVORA internal head",
+      "commercial_compatible": true,
+      "sinhala_pretrained": false,
+      "local_artifact_path": "carevora-ai-service/experimental_phase_v3_5/artifacts/m3_w2v_6l_int8.onnx"
+    },
+    {
+      "id": "Lightweight_Acoustic_Prosodic_Baseline",
+      "family": "198-Dim Acoustic/Prosodic Calibrated Classifier (M1 Architecture)",
+      "license": "BSD-3-Clause (NumPy/SciPy/scikit-learn)",
+      "commercial_compatible": true,
+      "sinhala_pretrained": false,
+      "local_artifact_path": "carevora-ai-service/experimental_phase_v3_4/artifacts/m1_fast_5c.joblib"
+    },
+    {
+      "id": "Sinhala_SSL_XLS_R_300M",
+      "family": "facebook/wav2vec2-xls-r-300m (128 languages including Sinhala)",
+      "hf_repo_id": "facebook/wav2vec2-xls-r-300m",
+      "license": "Apache-2.0",
+      "commercial_compatible": true,
+      "sinhala_pretrained": true
+    },
+    {
+      "id": "Sinhala_SSL_Whisper_Small_Encoder",
+      "family": "openai/whisper-small encoder (multilingual including Sinhala)",
+      "hf_repo_id": "openai/whisper-small",
+      "license": "MIT",
+      "commercial_compatible": true,
+      "sinhala_pretrained": true
+    },
+    {
+      "id": "Sinhala_SSL_MMS_300M_AcademicOnly",
+      "family": "facebook/mms-300m (1,400+ languages including Sinhala)",
+      "hf_repo_id": "facebook/mms-300m",
+      "license": "CC-BY-NC-4.0",
+      "commercial_compatible": false,
+      "license_note": "NON-COMMERCIAL ONLY: eligible for academic benchmarking only, NOT commercial deployment.",
+      "sinhala_pretrained": true
+    },
+    {
+      "id": "Multimodal_Voice_Feature_Fusion",
+      "family": "Acoustic SSL + Prosodic + Optional Sinhala ASR/Disfluency Fusion",
+      "license": "Depends on selected Apache-2.0/MIT backbone + approved ASR",
+      "commercial_compatible": true,
+      "gated_on_sufficient_sinhala_data": true
+    }
+  ]
+}
