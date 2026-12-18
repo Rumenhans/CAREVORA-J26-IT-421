@@ -1644,11 +1644,21 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       final siName = SinhalaNameTransliterator.toSinhala(r.name, fallback: r.name).toLowerCase();
       final idStr = r.id.toString();
       final roomStr = r.roomNo.toLowerCase();
+      final conditionsStr = (r.medicalConditions ?? '').toLowerCase();
+      final guardianStr = (r.homeGuardianName ?? '').toLowerCase();
+      final emergencyStr = '${r.emergencyContactName ?? ''} ${r.emergencyContactPhone ?? ''}'.toLowerCase();
+      final caregiverStr = r.caregiverName.toLowerCase();
+      final occupationStr = (r.pastOccupation ?? '').toLowerCase();
       return enName.contains(q) ||
           siName.contains(q) ||
           idStr == q ||
           idStr.contains(q) ||
-          roomStr.contains(q);
+          roomStr.contains(q) ||
+          conditionsStr.contains(q) ||
+          guardianStr.contains(q) ||
+          emergencyStr.contains(q) ||
+          caregiverStr.contains(q) ||
+          occupationStr.contains(q);
     }).toList();
 
     return Column(
@@ -1723,8 +1733,8 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                         ),
                         decoration: InputDecoration(
                           hintText: isSi
-                              ? 'නම, කාමර අංකය හෝ හැඳුනුම්පත අනුව සොයන්න...'
-                              : 'Search residents by name, room number, or ID...',
+                              ? 'නම, කාමර අංකය, රෝගී තත්ත්ව, භාරකරු හෝ හැඳුනුම්පත අනුව සොයන්න...'
+                              : 'Search by name, room, medical condition, guardian, or ID...',
                           hintStyle: const TextStyle(
                             fontSize: 13.5,
                             color: AppColors.muted,
@@ -2208,6 +2218,22 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
     );
   }
 
+  String _formatShortCheckDate(String raw, bool isSi) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) {
+      final y = parsed.year.toString().padLeft(4, '0');
+      final m = parsed.month.toString().padLeft(2, '0');
+      final d = parsed.day.toString().padLeft(2, '0');
+      return '$y-$m-$d';
+    }
+    if (trimmed.contains('T')) {
+      return trimmed.split('T').first;
+    }
+    return trimmed;
+  }
+
   Widget _buildCaregiverResidentCard(ResidentItem r, bool isSi) {
     final riskTier = _classifyResidentRisk(r);
     final Color riskColor;
@@ -2242,6 +2268,19 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
 
     final displayName = _localizeResidentName(r.name, isSi);
     final genderText = _localizeGender(r.gender, isSi);
+    final conditionsCount = (r.medicalConditions ?? '')
+        .split(RegExp(r'[,;\n]+'))
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .length;
+    final hasEmergencyPhone =
+        r.emergencyContactPhone != null && r.emergencyContactPhone!.trim().isNotEmpty;
+    final hasAssignedCg = r.caregiverName.trim().isNotEmpty &&
+        r.caregiverName.trim().toLowerCase() != 'assigned care team';
+    final shortCheckDate = r.lastAssessmentDate != null &&
+            r.lastAssessmentDate!.trim().isNotEmpty
+        ? _formatShortCheckDate(r.lastAssessmentDate!, isSi)
+        : '';
 
     return Container(
       decoration: BoxDecoration(
@@ -2250,25 +2289,25 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: riskTier == 'High'
               ? const Color(0xFFFECACA)
               : (riskTier == 'Moderate'
                   ? const Color(0xFFFDE68A)
-                  : const Color(0xFFE2E0F8)),
-          width: 1.25,
+                  : const Color(0xFFE0DEFA)),
+          width: 1.3,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF312E81).withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF312E81).withValues(alpha: 0.07),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(21),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -2278,14 +2317,14 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
               children: [
                 // Top gradient accent ribbon (safe inside ClipRRect)
                 Container(
-                  height: 4,
+                  height: 5,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(colors: topBarColors),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(17),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -2298,6 +2337,13 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               gradient: LinearGradient(colors: topBarColors),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: topBarColors.first.withValues(alpha: 0.22),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
                             child: Container(
                               padding: const EdgeInsets.all(1.5),
@@ -2307,7 +2353,7 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                               ),
                               child: CarevoraAvatar(
                                 avatarUrl: r.avatarUrl,
-                                radius: 24,
+                                radius: 25,
                                 initials: r.name,
                               ),
                             ),
@@ -2320,10 +2366,11 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                                 Text(
                                   displayName,
                                   style: const TextStyle(
-                                    fontSize: 15.5,
+                                    fontSize: 16,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.navy,
                                     height: 1.25,
+                                    letterSpacing: -0.2,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -2336,7 +2383,7 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
+                                        horizontal: 8.5,
                                         vertical: 3,
                                       ),
                                       decoration: BoxDecoration(
@@ -2369,19 +2416,19 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 7,
+                                        horizontal: 7.5,
                                         vertical: 3,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF3F4F6),
+                                        color: const Color(0xFFEEF2FF),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
                                         '#${r.id}',
                                         style: const TextStyle(
                                           fontSize: 10.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.muted,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF4338CA),
                                         ),
                                       ),
                                     ),
@@ -2422,7 +2469,7 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
 
                       // Real Live Score Pills (only shown if backend provides scores)
                       if (r.cognitiveScore != null || r.emotionalScore != null) ...[
-                        const SizedBox(height: 11),
+                        const SizedBox(height: 10),
                         Wrap(
                           spacing: 7,
                           runSpacing: 6,
@@ -2449,25 +2496,66 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                         ),
                       ],
 
+                      // Compact Caregiver Quick-Glance Profile Badges (SOS / Illnesses / Caregiver)
+                      if (hasEmergencyPhone || conditionsCount > 0 || hasAssignedCg) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            if (conditionsCount > 0)
+                              _buildResidentMetaChip(
+                                icon: Icons.medical_information_outlined,
+                                label: isSi
+                                    ? 'රෝග $conditionsCount'
+                                    : '$conditionsCount ${conditionsCount == 1 ? 'Condition' : 'Conditions'}',
+                                bg: const Color(0xFFFFF1F2),
+                                fg: const Color(0xFFBE123C),
+                              ),
+                            if (hasEmergencyPhone)
+                              _buildResidentMetaChip(
+                                icon: Icons.phone_in_talk_rounded,
+                                label: r.emergencyContactPhone!.trim(),
+                                bg: const Color(0xFFFEF2F2),
+                                fg: const Color(0xFFB91C1C),
+                              ),
+                            if (hasAssignedCg)
+                              _buildResidentMetaChip(
+                                icon: Icons.volunteer_activism_outlined,
+                                label: r.caregiverName.trim(),
+                                bg: const Color(0xFFF5F3FF),
+                                fg: const Color(0xFF5B21B6),
+                              ),
+                          ],
+                        ),
+                      ],
+
                       const SizedBox(height: 14),
                       Divider(height: 1, color: AppColors.border.withValues(alpha: 0.7)),
                       const SizedBox(height: 11),
 
-                      // Footer: Facility / Last check + View Profile CTA
+                      // Footer: Facility / Clean Last Check Date + View Profile CTA
                       Row(
                         children: [
+                          Icon(
+                            shortCheckDate.isNotEmpty
+                                ? Icons.schedule_rounded
+                                : Icons.home_work_outlined,
+                            size: 13.5,
+                            color: AppColors.muted,
+                          ),
+                          const SizedBox(width: 5),
                           Expanded(
                             child: Text(
-                              r.lastAssessmentDate != null &&
-                                      r.lastAssessmentDate!.trim().isNotEmpty
+                              shortCheckDate.isNotEmpty
                                   ? (isSi
-                                      ? 'අවසන් පරීක්ෂාව: ${r.lastAssessmentDate}'
-                                      : 'Last check: ${r.lastAssessmentDate}')
+                                      ? 'අවසන් පරීක්ෂාව: $shortCheckDate'
+                                      : 'Last check: $shortCheckDate')
                                   : r.elderHomeName,
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 color: AppColors.muted,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -2476,14 +2564,21 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 6,
+                              horizontal: 12,
+                              vertical: 7,
                             ),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
                                 colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
                               ),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(11),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF4F46E5).withValues(alpha: 0.28),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -2492,7 +2587,7 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                                   isSi ? 'විස්තර බලන්න' : 'View Profile',
                                   style: const TextStyle(
                                     fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                     color: Colors.white,
                                   ),
                                 ),
@@ -2749,43 +2844,55 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                         ],
                       );
 
-                      final quickPulseStrip = Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border.withValues(alpha: 0.85)),
-                        ),
-                        child: Wrap(
-                          spacing: 18,
-                          runSpacing: 10,
-                          alignment: WrapAlignment.spaceBetween,
-                          children: [
-                            _buildProfilePulseMetric(
-                              icon: LucideIcons.brain,
-                              color: const Color(0xFF6D28D9),
-                              label: isSi ? 'මතක ලකුණු' : 'Cognitive Score',
-                              value: latestCogVal != null
-                                  ? '${latestCogVal.toStringAsFixed(1)}%'
-                                  : (isSi ? 'තවම නැත' : 'Not yet'),
-                            ),
-                            _buildProfilePulseMetric(
-                              icon: LucideIcons.heartHandshake,
-                              color: const Color(0xFFDB2777),
-                              label: isSi ? 'මානසික සුවතාවය' : 'Emotional Score',
-                              value: latestEmoVal != null
-                                  ? '${latestEmoVal.toStringAsFixed(1)}%'
-                                  : (isSi ? 'තවම නැත' : 'Not yet'),
-                            ),
-                            _buildProfilePulseMetric(
-                              icon: LucideIcons.gamepad2,
-                              color: const Color(0xFF0D9488),
-                              label: isSi ? 'මතක ක්‍රීඩා වාර' : 'Memory Sessions',
-                              value: isSi ? 'වාර $gameSessions' : '$gameSessions sessions',
-                            ),
-                          ],
-                        ),
+                      final quickPulseStrip = LayoutBuilder(
+                        builder: (context, pulseBox) {
+                          final cogTile = _buildProfilePulseMetric(
+                            icon: LucideIcons.brain,
+                            color: const Color(0xFF6D28D9),
+                            label: isSi ? 'මතක ලකුණු' : 'Cognitive Score',
+                            value: latestCogVal != null
+                                ? '${latestCogVal.toStringAsFixed(1)}%'
+                                : (isSi ? 'තවම නැත' : 'Not yet'),
+                          );
+                          final emoTile = _buildProfilePulseMetric(
+                            icon: LucideIcons.heartHandshake,
+                            color: const Color(0xFFDB2777),
+                            label: isSi ? 'මානසික සුවතාවය' : 'Emotional Score',
+                            value: latestEmoVal != null
+                                ? '${latestEmoVal.toStringAsFixed(1)}%'
+                                : (isSi ? 'තවම නැත' : 'Not yet'),
+                          );
+                          final gameTile = _buildProfilePulseMetric(
+                            icon: LucideIcons.gamepad2,
+                            color: const Color(0xFF0D9488),
+                            label: isSi ? 'මතක ක්‍රීඩා වාර' : 'Memory Sessions',
+                            value: isSi
+                                ? 'වාර $gameSessions'
+                                : '$gameSessions sessions',
+                          );
+
+                          if (pulseBox.maxWidth < 540) {
+                            return Column(
+                              children: [
+                                cogTile,
+                                const SizedBox(height: 8),
+                                emoTile,
+                                const SizedBox(height: 8),
+                                gameTile,
+                              ],
+                            );
+                          }
+
+                          return Row(
+                            children: [
+                              Expanded(child: cogTile),
+                              const SizedBox(width: 12),
+                              Expanded(child: emoTile),
+                              const SizedBox(width: 12),
+                              Expanded(child: gameTile),
+                            ],
+                          );
+                        },
                       );
 
                       return Column(
@@ -2862,41 +2969,63 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
     required String label,
     required String value,
   }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(10),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: color.withValues(alpha: 0.16)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: color.withValues(alpha: 0.2)),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.08),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(icon, size: 18, color: color),
           ),
-          child: Icon(icon, size: 17, color: color),
-        ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.muted,
-              ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.muted,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 

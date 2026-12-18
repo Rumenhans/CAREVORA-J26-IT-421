@@ -219,9 +219,9 @@ class ResidentProfileLocalCache {
   }
 }
 
-/// Comprehensive bilingual elder profile card displayed in the caregiver's
-/// Selected Resident Detail View without modifying existing wellness tabs.
-class ResidentFullProfileCard extends StatelessWidget {
+/// Modern, interactive Bento-style bilingual Elder Dossier card displayed in
+/// the Caregiver's Selected Resident Detail View.
+class ResidentFullProfileCard extends StatefulWidget {
   final ResidentProfileDetails profile;
   final bool isSinhala;
   final bool canEdit;
@@ -239,36 +239,82 @@ class ResidentFullProfileCard extends StatelessWidget {
     this.onSaveProfile,
   });
 
+  @override
+  State<ResidentFullProfileCard> createState() =>
+      _ResidentFullProfileCardState();
+}
+
+class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
+  /// 0 = All Details, 1 = Emergency & Family, 2 = Medical & Health, 3 = Caregiver & Career
+  int _activeFilterTab = 0;
+  String? _copiedPhoneKey;
+
+  ResidentProfileDetails get profile => widget.profile;
+  bool get isSinhala => widget.isSinhala;
+  bool get canEdit => widget.canEdit;
+
   bool _hasText(String? v) => v != null && v.trim().isNotEmpty;
 
   String _emptyLabel(String si, String en) => isSinhala ? si : en;
 
-  void _copyPhone(BuildContext context, String phone) {
-    Clipboard.setData(ClipboardData(text: phone.trim()));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-        backgroundColor: const Color(0xFF0F766E),
-        content: Text(
-          isSinhala
-              ? 'දුරකථන අංකය පිටපත් කරන ලදී: $phone'
-              : 'Telephone number copied: $phone',
+  String _initialsFromName(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) {
+      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  Future<void> _copyPhone(BuildContext context, String phone, String key) async {
+    await Clipboard.setData(ClipboardData(text: phone.trim()));
+    if (!mounted) return;
+    setState(() => _copiedPhoneKey = key);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+          backgroundColor: const Color(0xFF0F766E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isSinhala
+                      ? 'දුරකථන අංකය පිටපත් කරන ලදී: $phone'
+                      : 'Telephone number copied: $phone',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    }
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted && _copiedPhoneKey == key) {
+        setState(() => _copiedPhoneKey = null);
+      }
+    });
   }
 
   Future<void> _openEditor(BuildContext context) async {
-    if (onSaveProfile == null) return;
+    if (widget.onSaveProfile == null) return;
     final result = await showDialog<ResidentProfileSaveResult>(
       context: context,
       barrierDismissible: false,
       builder: (dialogCtx) => _ResidentProfileEditorDialog(
         profile: profile,
         isSinhala: isSinhala,
-        loggedInCaregiverName: loggedInCaregiverName,
-        onSaveProfile: onSaveProfile!,
+        loggedInCaregiverName: widget.loggedInCaregiverName,
+        onSaveProfile: widget.onSaveProfile!,
       ),
     );
 
@@ -276,6 +322,7 @@ class ResidentFullProfileCard extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           backgroundColor: result.success
               ? (result.savedToServer
                   ? const Color(0xFF059669)
@@ -290,74 +337,89 @@ class ResidentFullProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completedCount = profile.completedCoreFieldCount;
+    final double progress = (completedCount / 7).clamp(0.0, 1.0);
     final bool isComplete = completedCount >= 7;
+
+    final bool showEmergency = _activeFilterTab == 0 || _activeFilterTab == 1;
+    final bool showPersonal = _activeFilterTab == 0 || _activeFilterTab == 3;
+    final bool showHomeGuardian = _activeFilterTab == 0 || _activeFilterTab == 1;
+    final bool showCaregiver = _activeFilterTab == 0 || _activeFilterTab == 3;
+    final bool showOccupation = _activeFilterTab == 0 || _activeFilterTab == 3;
+    final bool showMedical = _activeFilterTab == 0 || _activeFilterTab == 2;
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.18),
-          width: 1.2,
+          color: const Color(0xFF4F46E5).withValues(alpha: 0.16),
+          width: 1.25,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF312E81).withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: const Color(0xFF0D9488).withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(21),
+        borderRadius: BorderRadius.circular(23),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Accent Header Bar
+            // Premium Brand Gradient Header Banner
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFF5F3FF), Color(0xFFF0FDFA)],
+                  colors: [
+                    Color(0xFF312E81),
+                    Color(0xFF4F46E5),
+                    Color(0xFF0F766E),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                ),
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFE9E7F7)),
                 ),
               ),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final isCompact = constraints.maxWidth < 580;
+                  final isCompact = constraints.maxWidth < 620;
 
                   final titleBlock = Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 46,
+                        height: 46,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF4F46E5), Color(0xFF0D9488)],
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.30),
                           ),
-                          borderRadius: BorderRadius.circular(13),
                         ),
                         child: const Icon(
                           Icons.badge_outlined,
                           color: Colors.white,
-                          size: 22,
+                          size: 24,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Wrap(
                               spacing: 8,
-                              runSpacing: 4,
+                              runSpacing: 6,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
@@ -365,56 +427,104 @@ class ResidentFullProfileCard extends StatelessWidget {
                                       ? 'වැඩිහිටියාගේ සම්පූර්ණ විස්තර'
                                       : 'Resident Complete Profile',
                                   style: const TextStyle(
-                                    fontSize: 16.5,
+                                    fontSize: 17.5,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.navy,
+                                    color: Colors.white,
+                                    letterSpacing: -0.2,
                                   ),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 3,
+                                    horizontal: 10,
+                                    vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
                                     color: isComplete
-                                        ? const Color(0xFFECFDF5)
-                                        : const Color(0xFFFFFBEB),
+                                        ? const Color(0xFF10B981).withValues(alpha: 0.24)
+                                        : Colors.white.withValues(alpha: 0.16),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
                                       color: isComplete
-                                          ? const Color(0xFFA7F3D0)
-                                          : const Color(0xFFFDE68A),
+                                          ? const Color(0xFF6EE7B7)
+                                          : Colors.white.withValues(alpha: 0.32),
                                     ),
                                   ),
-                                  child: Text(
-                                    isSinhala
-                                        ? (isComplete
-                                            ? 'සම්පූර්ණයි ✓'
-                                            : '$completedCount/7 විස්තර ඇතුළත්')
-                                        : (isComplete
-                                            ? 'Complete ✓'
-                                            : '$completedCount/7 Filled'),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: isComplete
-                                          ? const Color(0xFF059669)
-                                          : const Color(0xFFB45309),
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isComplete
+                                            ? Icons.verified_rounded
+                                            : Icons.donut_large_rounded,
+                                        size: 13,
+                                        color: isComplete
+                                            ? const Color(0xFFA7F3D0)
+                                            : Colors.white,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Flexible(
+                                        child: Text(
+                                          isSinhala
+                                              ? (isComplete
+                                                  ? 'සියලු විස්තර සම්පූර්ණයි'
+                                                  : 'විස්තර $completedCount / 7 ඇතුළත්')
+                                              : (isComplete
+                                                  ? 'Profile Complete'
+                                                  : '$completedCount / 7 Completed'),
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: 5),
                             Text(
                               isSinhala
-                                  ? 'පෞද්ගලික, ගෙදර භාරකරු, හදිසි ඇමතුම්, රෝගී තත්ත්ව, භාර Caregiver සහ රැකියා විස්තර'
-                                  : 'Personal, family guardian, emergency contact, illnesses, assigned caregiver & career history',
-                              style: const TextStyle(
+                                  ? 'පෞද්ගලික, ගෙදර භාරකරු, හදිසි ඇමතුම්, සියලු රෝග, භාර Caregiver සහ රැකියා පසුබිම'
+                                  : 'Personal identity, family guardian, SOS contact, medical conditions, assigned caregiver & career',
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.muted,
+                                color: Colors.white.withValues(alpha: 0.88),
                                 fontWeight: FontWeight.w500,
                               ),
+                            ),
+                            const SizedBox(height: 9),
+                            // Visual Completeness Bar
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: LinearProgressIndicator(
+                                      value: progress,
+                                      minHeight: 5,
+                                      backgroundColor:
+                                          Colors.white.withValues(alpha: 0.2),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        isComplete
+                                            ? const Color(0xFF34D399)
+                                            : const Color(0xFFFDE68A),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  '${(progress * 100).round()}%',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white.withValues(alpha: 0.92),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -422,31 +532,25 @@ class ResidentFullProfileCard extends StatelessWidget {
                     ],
                   );
 
-                  final editButton = canEdit && onSaveProfile != null
+                  final editButton = canEdit && widget.onSaveProfile != null
                       ? Material(
-                          color: Colors.transparent,
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
                           child: InkWell(
                             onTap: () => _openEditor(context),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
+                                horizontal: 15,
+                                vertical: 11,
                               ),
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF4F46E5),
-                                    Color(0xFF7C3AED),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(14),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF4F46E5)
-                                        .withValues(alpha: 0.25),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
+                                    color: Colors.black.withValues(alpha: 0.14),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
                                   ),
                                 ],
                               ),
@@ -454,19 +558,22 @@ class ResidentFullProfileCard extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Icon(
-                                    Icons.edit_outlined,
-                                    size: 16,
-                                    color: Colors.white,
+                                    Icons.edit_note_rounded,
+                                    size: 18,
+                                    color: Color(0xFF4F46E5),
                                   ),
                                   const SizedBox(width: 7),
-                                  Text(
-                                    isSinhala
-                                        ? 'විස්තර යාවත්කාලීන කරන්න'
-                                        : 'Edit Elder Details',
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
+                                  Flexible(
+                                    child: Text(
+                                      isSinhala
+                                          ? 'විස්තර යාවත්කාලීන කරන්න'
+                                          : 'Edit Elder Details',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF1E1B4B),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -482,7 +589,7 @@ class ResidentFullProfileCard extends StatelessWidget {
                       children: [
                         titleBlock,
                         if (editButton != null) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 14),
                           editButton,
                         ],
                       ],
@@ -494,7 +601,7 @@ class ResidentFullProfileCard extends StatelessWidget {
                     children: [
                       Expanded(child: titleBlock),
                       if (editButton != null) ...[
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 16),
                         editButton,
                       ],
                     ],
@@ -503,75 +610,181 @@ class ResidentFullProfileCard extends StatelessWidget {
               ),
             ),
 
-            // Body Content
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            // Quick Section Navigation Bar (1-Tap Caregiver Focus Pills)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF8F9FE),
+                border: Border(
+                  bottom: BorderSide(color: Color(0xFFECEAF8)),
+                ),
+              ),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  // 1. Emergency Contact Prominent Banner
-                  _buildEmergencyContactBanner(context),
-                  const SizedBox(height: 16),
-
-                  // 2. Responsive 2-Column Grid: Personal, Home Guardian, Caregiver, Past Occupation
-                  LayoutBuilder(
-                    builder: (context, gridBox) {
-                      final isTwoCol = gridBox.maxWidth >= 680;
-                      final personalCard = _buildPersonalDetailsCard();
-                      final homeGuardianCard = _buildHomeGuardianCard(context);
-                      final caregiverCard = _buildAssignedCaregiverCard();
-                      final occupationCard = _buildPastOccupationCard();
-
-                      if (!isTwoCol) {
-                        return Column(
-                          children: [
-                            personalCard,
-                            const SizedBox(height: 14),
-                            homeGuardianCard,
-                            const SizedBox(height: 14),
-                            caregiverCard,
-                            const SizedBox(height: 14),
-                            occupationCard,
-                          ],
-                        );
-                      }
-
-                      return Column(
-                        children: [
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(child: personalCard),
-                                const SizedBox(width: 14),
-                                Expanded(child: homeGuardianCard),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(child: caregiverCard),
-                                const SizedBox(width: 14),
-                                Expanded(child: occupationCard),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                  _buildFilterPill(
+                    index: 0,
+                    icon: Icons.dashboard_customize_outlined,
+                    label: isSinhala ? 'සියලු විස්තර' : 'All Details',
+                    activeColor: const Color(0xFF4F46E5),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  // 3. Full-Width Medical Conditions, Allergies, Active Medications & Notes
-                  _buildMedicalProfileCard(),
+                  _buildFilterPill(
+                    index: 1,
+                    icon: Icons.phone_in_talk_rounded,
+                    label: isSinhala ? 'හදිසි හා පවුලේ' : 'Emergency & Family',
+                    activeColor: const Color(0xFFDC2626),
+                  ),
+                  _buildFilterPill(
+                    index: 2,
+                    icon: Icons.medical_information_outlined,
+                    label: isSinhala
+                        ? 'රෝග සහ සෞඛ්‍ය (${profile.parsedConditions.length})'
+                        : 'Medical (${profile.parsedConditions.length})',
+                    activeColor: const Color(0xFFBE185D),
+                  ),
+                  _buildFilterPill(
+                    index: 3,
+                    icon: Icons.badge_outlined,
+                    label: isSinhala ? 'පෞද්ගලික හා රැකියා' : 'Identity & Career',
+                    activeColor: const Color(0xFF0F766E),
+                  ),
                 ],
               ),
             ),
+
+            // Modern Bento Body
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: Column(
+                  key: ValueKey<int>(_activeFilterTab),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. SOS Emergency Contact Hero Strip
+                    if (showEmergency) ...[
+                      _buildEmergencyContactBanner(context),
+                      const SizedBox(height: 16),
+                    ],
+
+                    // 2. Bento 2-Column Responsive Cards
+                    if (showPersonal || showHomeGuardian || showCaregiver || showOccupation)
+                      LayoutBuilder(
+                        builder: (context, gridBox) {
+                          final isTwoCol = gridBox.maxWidth >= 680;
+                          final cards = <Widget>[
+                            if (showPersonal) _buildPersonalDetailsCard(),
+                            if (showHomeGuardian) _buildHomeGuardianCard(context),
+                            if (showCaregiver) _buildAssignedCaregiverCard(),
+                            if (showOccupation) _buildPastOccupationCard(),
+                          ];
+
+                          if (!isTwoCol || cards.length == 1) {
+                            return Column(
+                              children: [
+                                for (int i = 0; i < cards.length; i++) ...[
+                                  if (i > 0) const SizedBox(height: 14),
+                                  cards[i],
+                                ],
+                              ],
+                            );
+                          }
+
+                          final rows = <Widget>[];
+                          for (int i = 0; i < cards.length; i += 2) {
+                            if (i > 0) rows.add(const SizedBox(height: 14));
+                            if (i + 1 < cards.length) {
+                              rows.add(
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: cards[i]),
+                                    const SizedBox(width: 14),
+                                    Expanded(child: cards[i + 1]),
+                                  ],
+                                ),
+                              );
+                            } else {
+                              rows.add(cards[i]);
+                            }
+                          }
+                          return Column(children: rows);
+                        },
+                      ),
+
+                    // 3. Full-Width Medical & Health Dossier
+                    if (showMedical) ...[
+                      if (showEmergency ||
+                          showPersonal ||
+                          showHomeGuardian ||
+                          showCaregiver ||
+                          showOccupation)
+                        const SizedBox(height: 16),
+                      _buildMedicalProfileCard(),
+                    ],
+                  ],
+                ),
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterPill({
+    required int index,
+    required IconData icon,
+    required String label,
+    required Color activeColor,
+  }) {
+    final isSelected = _activeFilterTab == index;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: () => setState(() => _activeFilterTab = index),
+        borderRadius: BorderRadius.circular(24),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7.5),
+          decoration: BoxDecoration(
+            color: isSelected ? activeColor : Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isSelected ? activeColor : const Color(0xFFE2E8F0),
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: activeColor.withValues(alpha: 0.24),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 14.5,
+                color: isSelected ? Colors.white : activeColor,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? Colors.white : AppColors.navy,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -581,251 +794,399 @@ class ResidentFullProfileCard extends StatelessWidget {
     final hasEmergencyName = _hasText(profile.emergencyContactName);
     final hasEmergencyPhone = _hasText(profile.emergencyContactPhone);
     final hasAny = hasEmergencyName || hasEmergencyPhone;
+    final isCopied = _copiedPhoneKey == 'emergency';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFEF2F2), Color(0xFFFFF5F5)],
+          colors: [Color(0xFFFEF2F2), Color(0xFFFFF7F7), Color(0xFFFFF1F2)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFFCA5A5),
-          width: 1.2,
-        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFFCA5A5), width: 1.3),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFDC2626).withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final isNarrow = box.maxWidth < 520;
-
-          final leftHeader = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFDC2626),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.phone_in_talk_rounded,
-                  color: Colors.white,
-                  size: 20,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 4,
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFDC2626), Color(0xFFF97316)],
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isSinhala
-                          ? 'හදිසි අවස්ථාවකදී ඇමතිය යුතු භාරකරු (Emergency Contact)'
-                          : 'Emergency Contact Guardian',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF991B1B),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    if (!hasAny)
-                      Text(
-                        isSinhala
-                            ? 'හදිසි භාරකරුගේ නම සහ දුරකථන අංකය තවම ඇතුළත් කර නැත.'
-                            : 'No emergency contact name or phone number recorded yet.',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: Color(0xFFB91C1C),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      )
-                    else
-                      Wrap(
-                        spacing: 14,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                      final isNarrow = box.maxWidth < 520;
+
+                      final leftContent = Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.person_outline_rounded,
-                                size: 15,
-                                color: Color(0xFF991B1B),
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
-                              const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
-                                  hasEmergencyName
-                                      ? profile.emergencyContactName!.trim()
-                                      : _emptyLabel(
-                                          'භාරකරුගේ නම සඳහන් නැත',
-                                          'Guardian name not set',
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFDC2626)
+                                      .withValues(alpha: 0.28),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.phone_in_talk_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 13),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Wrap(
+                                  spacing: 7,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFDC2626),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: const Text(
+                                        'SOS',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w900,
+                                          color: Colors.white,
+                                          letterSpacing: 0.6,
                                         ),
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF7F1D1D),
+                                      ),
+                                    ),
+                                    Text(
+                                      isSinhala
+                                          ? 'හදිසි අවස්ථාවකදී ඇමතිය යුතු භාරකරු'
+                                          : 'Emergency Contact Guardian',
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF991B1B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 5),
+                                if (!hasAny)
+                                  Text(
+                                    isSinhala
+                                        ? 'හදිසි භාරකරුගේ නම සහ දුරකථන අංකය තවම ඇතුළත් කර නැත.'
+                                        : 'No emergency guardian name or phone recorded yet.',
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: Color(0xFFB91C1C),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    hasEmergencyName
+                                        ? profile.emergencyContactName!.trim()
+                                        : _emptyLabel(
+                                            'භාරකරුගේ නම සඳහන් කර නැත',
+                                            'Emergency guardian name not set',
+                                          ),
+                                    style: const TextStyle(
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF7F1D1D),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+
+                      final phoneAction = hasEmergencyPhone
+                          ? Material(
+                              color: isCopied
+                                  ? const Color(0xFFECFDF5)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              child: InkWell(
+                                onTap: () => _copyPhone(
+                                  context,
+                                  profile.emergencyContactPhone!.trim(),
+                                  'emergency',
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: isCopied
+                                          ? const Color(0xFF10B981)
+                                          : const Color(0xFFEF4444),
+                                      width: 1.3,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: (isCopied
+                                                ? const Color(0xFF10B981)
+                                                : const Color(0xFFDC2626))
+                                            .withValues(alpha: 0.12),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isCopied
+                                            ? Icons.check_circle_rounded
+                                            : Icons.call_rounded,
+                                        size: 17,
+                                        color: isCopied
+                                            ? const Color(0xFF059669)
+                                            : const Color(0xFFDC2626),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: Text(
+                                          profile.emergencyContactPhone!.trim(),
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: isCopied
+                                                ? const Color(0xFF065F46)
+                                                : const Color(0xFF991B1B),
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 7,
+                                          vertical: 2.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isCopied
+                                              ? const Color(0xFFD1FAE5)
+                                              : const Color(0xFFFEE2E2),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          isCopied
+                                              ? (isSinhala ? 'පිටපත් විය' : 'Copied')
+                                              : (isSinhala ? 'Copy' : 'Copy'),
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: isCopied
+                                                ? const Color(0xFF047857)
+                                                : const Color(0xFFB91C1C),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
+                            )
+                          : (canEdit && widget.onSaveProfile != null
+                              ? ElevatedButton.icon(
+                                  onPressed: () => _openEditor(context),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFDC2626),
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.add_call, size: 16),
+                                  label: Text(
+                                    isSinhala
+                                        ? 'හදිසි අංකය එක් කරන්න'
+                                        : 'Add Emergency Phone',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink());
+
+                      if (isNarrow) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            leftContent,
+                            if (hasEmergencyPhone ||
+                                (canEdit && widget.onSaveProfile != null)) ...[
+                              const SizedBox(height: 12),
+                              phoneAction,
                             ],
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          );
+                          ],
+                        );
+                      }
 
-          final phoneChip = hasEmergencyPhone
-              ? Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InkWell(
-                    onTap: () => _copyPhone(
-                      context,
-                      profile.emergencyContactPhone!.trim(),
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFFEF4444),
-                          width: 1.2,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.call_rounded,
-                            size: 16,
-                            color: Color(0xFFDC2626),
-                          ),
-                          const SizedBox(width: 7),
-                          SelectableText(
-                            profile.emergencyContactPhone!.trim(),
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF991B1B),
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.copy_rounded,
-                            size: 14,
-                            color: Color(0xFFDC2626),
-                          ),
+                          Expanded(child: leftContent),
+                          const SizedBox(width: 14),
+                          phoneAction,
                         ],
-                      ),
-                    ),
-                  ),
-                )
-              : (canEdit && onSaveProfile != null
-                  ? TextButton.icon(
-                      onPressed: () => _openEditor(context),
-                      style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFFDC2626),
-                        backgroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(color: Color(0xFFFCA5A5)),
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_call, size: 15),
-                      label: Text(
-                        isSinhala ? 'අංකය එක් කරන්න' : 'Add Emergency Phone',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink());
-
-          if (isNarrow) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                leftHeader,
-                if (hasEmergencyPhone || (canEdit && onSaveProfile != null)) ...[
-                  const SizedBox(height: 10),
-                  phoneChip,
-                ],
-              ],
-            );
-          }
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(child: leftHeader),
-              const SizedBox(width: 12),
-              phoneChip,
-            ],
-          );
-        },
+                      );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildPersonalDetailsCard() {
-    final bool showOriginalSubName = profile.localizedDisplayName.trim() !=
-        profile.fullName.trim();
+    final bool showOriginalSubName =
+        profile.localizedDisplayName.trim() != profile.fullName.trim();
 
-    return _buildSectionBox(
+    return _buildBentoCard(
       icon: Icons.person_outline_rounded,
       accentColor: const Color(0xFF4F46E5),
-      bgColor: const Color(0xFFFAF9FF),
+      softBg: const Color(0xFFFAF9FF),
       borderColor: const Color(0xFFE0E7FF),
-      title: isSinhala ? 'පෞද්ගලික තොරතුරු' : 'Personal Information',
-      children: [
-        _buildInfoRow(
-          label: isSinhala ? 'සම්පූර්ණ නම' : 'Full Name',
-          value: showOriginalSubName
-              ? '${profile.localizedDisplayName} (${profile.fullName})'
-              : profile.fullName,
-          highlight: true,
-        ),
-        _buildInfoRow(
-          label: isSinhala ? 'වයස' : 'Age',
-          value: isSinhala ? 'වසර ${profile.age}' : '${profile.age} years',
-        ),
-        _buildInfoRow(
-          label: isSinhala ? 'ස්ත්‍රී / පුරුෂ භාවය' : 'Gender',
-          value: profile.localizedGender,
-        ),
-        _buildInfoRow(
-          label: isSinhala ? 'කාමර අංකය' : 'Room Number',
-          value: profile.roomNo,
-        ),
-        if (_hasText(profile.bloodGroup))
-          _buildInfoRow(
-            label: isSinhala ? 'රුධිර වර්ගය' : 'Blood Group',
-            value: profile.bloodGroup!.trim(),
+      title: isSinhala ? 'පෞද්ගලික තොරතුරු' : 'Personal Identity',
+      subtitle: isSinhala ? 'වැඩිහිටියාගේ මූලික විස්තර' : 'Core resident details',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Full Name Highlight Tile
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: const Color(0xFFE0E7FF)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isSinhala ? 'සම්පූර්ණ නම (Full Name)' : 'Full Name',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.muted,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  showOriginalSubName
+                      ? '${profile.localizedDisplayName} (${profile.fullName})'
+                      : profile.fullName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ],
+            ),
           ),
-        if (profile.educationYears != null)
-          _buildInfoRow(
-            label: isSinhala ? 'අධ්‍යාපන කාලය' : 'Education',
-            value: isSinhala
-                ? 'වසර ${profile.educationYears}'
-                : '${profile.educationYears} years',
+          const SizedBox(height: 10),
+          // Clean Mini-Attribute Tiles
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _buildMiniStatTile(
+                icon: Icons.cake_outlined,
+                color: const Color(0xFF0F766E),
+                bg: const Color(0xFFF0FDFA),
+                label: isSinhala ? 'වයස' : 'Age',
+                value: isSinhala ? 'වසර ${profile.age}' : '${profile.age} yrs',
+              ),
+              _buildMiniStatTile(
+                icon: Icons.wc_rounded,
+                color: const Color(0xFF4338CA),
+                bg: const Color(0xFFEEF2FF),
+                label: isSinhala ? 'ස්ත්‍රී / පුරුෂ' : 'Gender',
+                value: profile.localizedGender,
+              ),
+              _buildMiniStatTile(
+                icon: Icons.meeting_room_outlined,
+                color: const Color(0xFF6D28D9),
+                bg: const Color(0xFFF5F3FF),
+                label: isSinhala ? 'කාමරය' : 'Room',
+                value: profile.roomNo,
+              ),
+              if (_hasText(profile.bloodGroup))
+                _buildMiniStatTile(
+                  icon: Icons.bloodtype_outlined,
+                  color: const Color(0xFFDC2626),
+                  bg: const Color(0xFFFEF2F2),
+                  label: isSinhala ? 'රුධිර වර්ගය' : 'Blood',
+                  value: profile.bloodGroup!.trim(),
+                ),
+              if (profile.educationYears != null)
+                _buildMiniStatTile(
+                  icon: Icons.school_outlined,
+                  color: const Color(0xFFB45309),
+                  bg: const Color(0xFFFFFBEB),
+                  label: isSinhala ? 'අධ්‍යාපනය' : 'Education',
+                  value: isSinhala
+                      ? 'වසර ${profile.educationYears}'
+                      : '${profile.educationYears} yrs',
+                ),
+            ],
           ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -833,144 +1194,316 @@ class ResidentFullProfileCard extends StatelessWidget {
     final hasName = _hasText(profile.homeGuardianName);
     final hasRelation = _hasText(profile.homeGuardianRelationship);
     final hasPhone = _hasText(profile.homeGuardianPhone);
+    final isCopied = _copiedPhoneKey == 'home_guardian';
 
-    return _buildSectionBox(
+    return _buildBentoCard(
       icon: Icons.family_restroom_rounded,
       accentColor: const Color(0xFF0D9488),
-      bgColor: const Color(0xFFF0FDFA),
+      softBg: const Color(0xFFF0FDFA),
       borderColor: const Color(0xFFCCFBF1),
-      title: isSinhala
-          ? 'ගෙදර භාරකරුගේ විස්තර'
-          : 'Home / Family Guardian',
-      children: [
-        _buildInfoRow(
-          label: isSinhala ? 'ගෙදර භාරකරුගේ නම' : 'Guardian Name',
-          value: hasName
-              ? profile.homeGuardianName!.trim()
-              : _emptyLabel('තවම ඇතුළත් කර නැත', 'Not recorded yet'),
-          isMuted: !hasName,
-          highlight: hasName,
-        ),
-        _buildInfoRow(
-          label: isSinhala ? 'ඥාතිත්වය' : 'Relationship',
-          value: hasRelation
-              ? profile.homeGuardianRelationship!.trim()
-              : _emptyLabel('සඳහන් කර නැත', 'Not specified'),
-          isMuted: !hasRelation,
-        ),
-        if (hasPhone)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: InkWell(
-              onTap: () => _copyPhone(context, profile.homeGuardianPhone!.trim()),
-              borderRadius: BorderRadius.circular(10),
+      title: isSinhala ? 'ගෙදර භාරකරු' : 'Home / Family Guardian',
+      subtitle: isSinhala ? 'පවුලේ ප්‍රධාන භාරකරු' : 'Primary family representative',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFCCFBF1)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: hasName
+                          ? const [Color(0xFF0D9488), Color(0xFF14B8A6)]
+                          : const [Color(0xFFCBD5E1), Color(0xFF94A3B8)],
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    hasName
+                        ? _initialsFromName(profile.homeGuardianName!)
+                        : '?',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hasName
+                            ? profile.homeGuardianName!.trim()
+                            : _emptyLabel(
+                                'ගෙදර භාරකරු ඇතුළත් කර නැත',
+                                'Home guardian not recorded',
+                              ),
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight:
+                              hasName ? FontWeight.w800 : FontWeight.w600,
+                          color: hasName ? AppColors.navy : AppColors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDFA),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFF99F6E4)),
+                        ),
+                        child: Text(
+                          hasRelation
+                              ? (isSinhala
+                                  ? 'ඥාතිත්වය: ${profile.homeGuardianRelationship!.trim()}'
+                                  : profile.homeGuardianRelationship!.trim())
+                              : _emptyLabel(
+                                  'ඥාතිත්වය සඳහන් නැත',
+                                  'Relationship not specified',
+                                ),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F766E),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (hasPhone) ...[
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: () => _copyPhone(
+                context,
+                profile.homeGuardianPhone!.trim(),
+                'home_guardian',
+              ),
+              borderRadius: BorderRadius.circular(11),
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF99F6E4)),
+                  color: isCopied ? const Color(0xFFECFDF5) : Colors.white,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: isCopied
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFF5EEAD4),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.phone_outlined,
-                      size: 14,
-                      color: Color(0xFF0F766E),
+                    Icon(
+                      isCopied
+                          ? Icons.check_circle_rounded
+                          : Icons.phone_outlined,
+                      size: 15,
+                      color: const Color(0xFF0F766E),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      profile.homeGuardianPhone!.trim(),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F766E),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        profile.homeGuardianPhone!.trim(),
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F766E),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.copy_rounded,
-                      size: 13,
-                      color: Color(0xFF0F766E),
+                    const SizedBox(width: 7),
+                    Icon(
+                      isCopied ? Icons.done_all_rounded : Icons.copy_rounded,
+                      size: 13.5,
+                      color: const Color(0xFF0F766E),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 
   Widget _buildAssignedCaregiverCard() {
     final cgName = profile.assignedCaregiverName?.trim();
-    final hasCaregiver = cgName != null && cgName.isNotEmpty;
+    final hasCaregiver = cgName != null &&
+        cgName.isNotEmpty &&
+        cgName.toLowerCase() != 'assigned care team';
 
-    return _buildSectionBox(
+    return _buildBentoCard(
       icon: Icons.volunteer_activism_outlined,
       accentColor: const Color(0xFF7C3AED),
-      bgColor: const Color(0xFFF5F3FF),
+      softBg: const Color(0xFFF5F3FF),
       borderColor: const Color(0xFFDDD6FE),
       title: isSinhala ? 'වැඩිහිටියා භාර Caregiver' : 'Assigned Caregiver',
-      children: [
-        _buildInfoRow(
-          label: isSinhala ? 'භාර Caregiver ගේ නම' : 'Caregiver Name',
-          value: hasCaregiver
-              ? cgName
-              : _emptyLabel('භාර Caregiver සඳහන් නැත', 'Not assigned yet'),
-          isMuted: !hasCaregiver,
-          highlight: hasCaregiver,
+      subtitle: isSinhala ? 'දෛනික රැකවරණය භාර නිලධාරියා' : 'Dedicated care specialist',
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFDDD6FE)),
         ),
-        _buildInfoRow(
-          label: isSinhala ? 'වැඩිහිටි නිවාසය' : 'Care Home / Facility',
-          value: profile.elderHomeName,
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: hasCaregiver
+                      ? const [Color(0xFF6D28D9), Color(0xFF4F46E5)]
+                      : const [Color(0xFFCBD5E1), Color(0xFF94A3B8)],
+                ),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                hasCaregiver ? _initialsFromName(cgName) : 'CG',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasCaregiver
+                        ? cgName
+                        : _emptyLabel(
+                            'භාර Caregiver සඳහන් නැත',
+                            'Not specifically assigned',
+                          ),
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight:
+                          hasCaregiver ? FontWeight.w800 : FontWeight.w600,
+                      color: hasCaregiver ? AppColors.navy : AppColors.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.home_work_outlined,
+                        size: 13,
+                        color: Color(0xFF7C3AED),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          profile.elderHomeName,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF6D28D9),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
   Widget _buildPastOccupationCard() {
     final hasOccupation = _hasText(profile.pastOccupation);
 
-    return _buildSectionBox(
-      icon: Icons.work_outline_rounded,
+    return _buildBentoCard(
+      icon: Icons.work_history_outlined,
       accentColor: const Color(0xFFD97706),
-      bgColor: const Color(0xFFFFFBEB),
+      softBg: const Color(0xFFFFFBEB),
       borderColor: const Color(0xFFFDE68A),
       title: isSinhala
-          ? 'පෙර කළ රැකියාව සහ විස්තර'
-          : 'Past Occupation & Work Background',
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: hasOccupation
-                  ? const Color(0xFFFCD34D).withValues(alpha: 0.7)
-                  : AppColors.border,
-            ),
-          ),
-          child: Text(
-            hasOccupation
-                ? profile.pastOccupation!.trim()
-                : _emptyLabel(
-                    'වැඩිහිටියා කළ රැකියා විස්තර තවම ඇතුළත් කර නැත.',
-                    'No past occupation or career details recorded yet.',
-                  ),
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.45,
-              fontWeight: hasOccupation ? FontWeight.w600 : FontWeight.w500,
-              color: hasOccupation ? AppColors.navy : AppColors.muted,
-            ),
+          ? 'පෙර කළ රැකියාව සහ පසුබිම'
+          : 'Past Occupation & Life Work',
+      subtitle: isSinhala
+          ? 'වැඩිහිටියාගේ වෘත්තීය අත්දැකීම්'
+          : 'Career & occupational heritage',
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: hasOccupation
+                ? const Color(0xFFFCD34D).withValues(alpha: 0.85)
+                : AppColors.border,
           ),
         ),
-      ],
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 3.5,
+                width: double.infinity,
+                color: hasOccupation
+                    ? const Color(0xFFF59E0B)
+                    : const Color(0xFFCBD5E1),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(13),
+                child: Text(
+                  hasOccupation
+                      ? profile.pastOccupation!.trim()
+                      : _emptyLabel(
+                          'වැඩිහිටියා කළ රැකියා විස්තර තවම ඇතුළත් කර නැත.',
+                          'No past occupation or career details recorded yet.',
+                        ),
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.5,
+                    fontWeight:
+                        hasOccupation ? FontWeight.w700 : FontWeight.w500,
+                    color: hasOccupation ? AppColors.navy : AppColors.muted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -980,319 +1513,408 @@ class ResidentFullProfileCard extends StatelessWidget {
     final hasMeds = profile.activeMedications.isNotEmpty;
     final hasNotes = _hasText(profile.additionalNotes);
 
-    return _buildSectionBox(
+    return _buildBentoCard(
       icon: Icons.medical_information_outlined,
       accentColor: const Color(0xFFBE185D),
-      bgColor: const Color(0xFFFDF2F8),
+      softBg: const Color(0xFFFDF2F8),
       borderColor: const Color(0xFFFBCFE8),
       title: isSinhala
           ? 'වැඩිහිටියාට තිබෙන සියලුම රෝග / ලෙඩරෝග සහ සෞඛ්‍ය සටහන්'
-          : 'Medical Conditions, Allergies & Health Profile',
-      children: [
-        Text(
+          : 'Medical Conditions, Allergies & Health Dossier',
+      subtitle: isSinhala
+          ? 'හඳුනාගත් රෝගී තත්ත්ව, අසාත්මිකතා, ඖෂධ සහ සත්කාර උපදෙස්'
+          : 'Diagnosed illnesses, allergies, active prescriptions & care notes',
+      trailingBadge: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFF472B6)),
+        ),
+        child: Text(
           isSinhala
-              ? 'හඳුනාගත් රෝගී තත්ත්වයන් (Illnesses / Conditions):'
-              : 'Recorded Medical Conditions / Illnesses:',
+              ? 'රෝග ${conditions.length}'
+              : '${conditions.length} ${conditions.length == 1 ? 'Condition' : 'Conditions'}',
           style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF9D174D),
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFFBE185D),
           ),
         ),
-        const SizedBox(height: 8),
-        if (conditions.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFF9A8D4)),
-            ),
-            child: Text(
-              isSinhala
-                  ? 'රෝගී තත්ත්වයන් තවම ඇතුළත් කර නැත — ඇතුළත් කිරීමට ඉහත "විස්තර යාවත්කාලීන කරන්න" බොත්තම ඔබන්න.'
-                  : 'No medical conditions recorded yet — click "Edit Elder Details" above to add them.',
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.muted,
-                fontWeight: FontWeight.w500,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (conditions.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: const Color(0xFFF9A8D4)),
               ),
-            ),
-          )
-        else
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: conditions.map((cond) {
-              return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFF472B6)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFBE185D).withValues(alpha: 0.06),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.local_hospital_rounded,
-                      size: 14,
-                      color: Color(0xFFDB2777),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        cond,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF831843),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        if (hasAllergies) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFFCD34D)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  size: 16,
-                  color: Color(0xFFD97706),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: RichText(
-                    text: TextSpan(
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: Color(0xFFDB2777),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      isSinhala
+                          ? 'රෝගී තත්ත්වයන් තවම ඇතුළත් කර නැත — ඇතුළත් කිරීමට ඉහත "විස්තර යාවත්කාලීන කරන්න" ඔබන්න.'
+                          : 'No medical conditions recorded yet — click "Edit Elder Details" above to add them.',
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF92400E),
-                        height: 1.4,
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w500,
                       ),
-                      children: [
-                        TextSpan(
-                          text: isSinhala ? 'අසාත්මිකතා (Allergies): ' : 'Allergies: ',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                        TextSpan(
-                          text: profile.allergies!.trim(),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        if (hasMeds) ...[
-          const SizedBox(height: 12),
-          Text(
-            isSinhala
-                ? 'දැනට වෛද්‍යවරයා නියම කර ඇති ඖෂධ (Active Prescriptions):'
-                : 'Active Prescribed Medications:',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF0F766E),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 7,
-            runSpacing: 7,
-            children: profile.activeMedications.map((med) {
-              return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDFA),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF99F6E4)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.medication_outlined,
-                      size: 14,
-                      color: Color(0xFF0D9488),
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        med,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF115E59),
-                        ),
+                ],
+              ),
+            )
+          else
+            Wrap(
+              spacing: 9,
+              runSpacing: 9,
+              children: conditions.map((cond) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFF472B6)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFBE185D).withValues(alpha: 0.07),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-        if (hasNotes) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.notes_rounded,
-                  size: 16,
-                  color: AppColors.primaryDeep,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        isSinhala ? 'විශේෂ සත්කාර සටහන්' : 'Special Care Notes',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primaryDeep,
+                      Container(
+                        width: 22,
+                        height: 22,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFCE7F3),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.local_hospital_rounded,
+                          size: 13,
+                          color: Color(0xFFDB2777),
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        profile.additionalNotes!.trim(),
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.body,
-                          height: 1.45,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          cond,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF831843),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                );
+              }).toList(),
             ),
-          ),
+          if (hasAllergies) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: const Color(0xFFFCD34D)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 16,
+                      color: Color(0xFFD97706),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF92400E),
+                          height: 1.45,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: isSinhala
+                                ? 'අසාත්මිකතා (Allergies): '
+                                : 'Allergies: ',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          TextSpan(
+                            text: profile.allergies!.trim(),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (hasMeds) ...[
+            const SizedBox(height: 14),
+            Text(
+              isSinhala
+                  ? 'දැනට වෛද්‍යවරයා නියම කර ඇති ඖෂධ (Active Prescriptions):'
+                  : 'Active Prescribed Medications:',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F766E),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: profile.activeMedications.map((med) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FDFA),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFF99F6E4)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.medication_outlined,
+                        size: 15,
+                        color: Color(0xFF0D9488),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          med,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF115E59),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+          if (hasNotes) ...[
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: const Color(0xFFE0E7FF)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF2FF),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Icon(
+                      Icons.notes_rounded,
+                      size: 16,
+                      color: AppColors.primaryDeep,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isSinhala ? 'විශේෂ සත්කාර සටහන්' : 'Special Care Notes',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primaryDeep,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          profile.additionalNotes!.trim(),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.body,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  Widget _buildSectionBox({
+  Widget _buildBentoCard({
     required IconData icon,
     required Color accentColor,
-    required Color bgColor,
+    required Color softBg,
     required Color borderColor,
     required String title,
-    required List<Widget> children,
+    required String subtitle,
+    Widget? trailingBadge,
+    required Widget child,
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: 1.1),
+        color: softBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borderColor, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(9),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: accentColor.withValues(alpha: 0.22)),
                 ),
-                child: Icon(icon, size: 17, color: accentColor),
+                child: Icon(icon, size: 19, color: accentColor),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: accentColor,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: accentColor,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.muted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
+              if (trailingBadge != null) ...[
+                const SizedBox(width: 8),
+                trailingBadge,
+              ],
             ],
           ),
-          const SizedBox(height: 11),
-          ...children,
+          const SizedBox(height: 13),
+          child,
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow({
+  Widget _buildMiniStatTile({
+    required IconData icon,
+    required Color color,
+    required Color bg,
     required String label,
     required String value,
-    bool isMuted = false,
-    bool highlight = false,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.muted,
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 7),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: color.withValues(alpha: 0.8),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: highlight ? 13.5 : 13,
-                fontWeight: highlight
-                    ? FontWeight.w800
-                    : (isMuted ? FontWeight.w500 : FontWeight.w700),
-                color: isMuted ? AppColors.muted : AppColors.navy,
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
               ),
-            ),
+            ],
           ),
         ],
       ),
@@ -1503,7 +2125,7 @@ class _ResidentProfileEditorDialogState
     final dialogWidth = screenWidth > 720 ? 660.0 : screenWidth * 0.94;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1511,7 +2133,7 @@ class _ResidentProfileEditorDialogState
           maxHeight: MediaQuery.of(context).size.height * 0.88,
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1522,17 +2144,24 @@ class _ResidentProfileEditorDialogState
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF4F46E5), Color(0xFF0D9488)],
+                    colors: [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF0D9488)],
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.badge_outlined,
-                      color: Colors.white,
-                      size: 22,
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.badge_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
