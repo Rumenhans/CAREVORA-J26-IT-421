@@ -2554,7 +2554,6 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
     final isSi = ref.watch(languageProvider).isSinhala;
     final r = _selectedResident!;
     final displayName = _localizeResidentName(r.name, isSi);
-    final genderText = _localizeGender(r.gender, isSi);
     final backLabel = isSi ? 'නේවාසික ලැයිස්තුවට' : 'Back to Directory';
 
     final riskTier = _classifyResidentRisk(r);
@@ -2688,46 +2687,6 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                         ),
                       );
 
-                      final infoChips = Wrap(
-                        spacing: 7,
-                        runSpacing: 7,
-                        children: [
-                          _buildResidentMetaChip(
-                            icon: Icons.meeting_room_outlined,
-                            label: isSi ? 'කාමරය ${r.roomNo}' : 'Room ${r.roomNo}',
-                            bg: const Color(0xFFEEF2FF),
-                            fg: const Color(0xFF4338CA),
-                          ),
-                          _buildResidentMetaChip(
-                            icon: Icons.cake_outlined,
-                            label: isSi ? 'වයස ${r.age}' : 'Age ${r.age}',
-                            bg: const Color(0xFFF0FDFA),
-                            fg: const Color(0xFF0F766E),
-                          ),
-                          if (r.educationYears != null)
-                            _buildResidentMetaChip(
-                              icon: Icons.school_outlined,
-                              label: isSi
-                                  ? 'අධ්‍යාපනය: වසර ${r.educationYears}'
-                                  : 'Edu: ${r.educationYears} yrs',
-                              bg: const Color(0xFFF5F3FF),
-                              fg: const Color(0xFF6D28D9),
-                            ),
-                          _buildResidentMetaChip(
-                            icon: Icons.person_outline_rounded,
-                            label: genderText,
-                            bg: const Color(0xFFF8FAFC),
-                            fg: AppColors.body,
-                          ),
-                          _buildResidentMetaChip(
-                            icon: Icons.home_work_outlined,
-                            label: r.elderHomeName,
-                            bg: const Color(0xFFFDF2F8),
-                            fg: const Color(0xFF9D174D),
-                          ),
-                        ],
-                      );
-
                       final nameHeader = Wrap(
                         spacing: 8,
                         runSpacing: 6,
@@ -2841,8 +2800,6 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                               ],
                             ),
                             const SizedBox(height: 12),
-                            infoChips,
-                            const SizedBox(height: 12),
                             backButton,
                           ] else ...[
                             Row(
@@ -2850,16 +2807,7 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                               children: [
                                 avatarWidget,
                                 const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      nameHeader,
-                                      const SizedBox(height: 10),
-                                      infoChips,
-                                    ],
-                                  ),
-                                ),
+                                Expanded(child: nameHeader),
                                 const SizedBox(width: 14),
                                 backButton,
                               ],
