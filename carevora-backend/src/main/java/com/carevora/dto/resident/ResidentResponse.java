@@ -9,10 +9,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
+@AllArgsConstructor
 public class ResidentResponse {
     private Long id;
     private Long userId;
@@ -31,6 +33,22 @@ public class ResidentResponse {
     private int unreadAlertsCount;
     private Long elderHomeId;
     private String elderHomeName;
+
+    // Extended Resident Profile Details
+    private String gender;
+    private String bloodGroup;
+    private String homeGuardianName;
+    private String homeGuardianRelationship;
+    private String homeGuardianPhone;
+    private String emergencyContact;
+    private String emergencyContactName;
+    private String emergencyContactPhone;
+    private String medicalConditions;
+    private String allergies;
+    private String assignedCaregiverName;
+    private String pastOccupation;
+    private String additionalNotes;
+    private List<String> activeMedications;
 
     public ResidentResponse(
             Long id,

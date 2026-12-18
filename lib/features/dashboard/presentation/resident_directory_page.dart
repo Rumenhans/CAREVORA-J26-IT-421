@@ -20,6 +20,7 @@ import '../../assessment/application/care_plans_service.dart';
 import '../../assessment/application/memory_game_service.dart';
 import '../../assessment/domain/cognitive_scoring.dart';
 import '../../metabolic/application/metabolic_risk_service.dart';
+import 'widgets/resident_full_profile_card.dart';
 
 class EmotionalAssessmentHistoryItem {
   final String id;
@@ -199,6 +200,17 @@ class ResidentItem {
   final String? lastAssessmentDate;
   final String? currentStatus;
   final String? riskLevel;
+  final String? bloodGroup;
+  final String? homeGuardianName;
+  final String? homeGuardianRelationship;
+  final String? homeGuardianPhone;
+  final String? emergencyContactName;
+  final String? emergencyContactPhone;
+  final String? medicalConditions;
+  final String? allergies;
+  final String? pastOccupation;
+  final String? additionalNotes;
+  final List<String> activeMedications;
 
   const ResidentItem({
     required this.id,
@@ -218,7 +230,71 @@ class ResidentItem {
     this.lastAssessmentDate,
     this.currentStatus,
     this.riskLevel,
+    this.bloodGroup,
+    this.homeGuardianName,
+    this.homeGuardianRelationship,
+    this.homeGuardianPhone,
+    this.emergencyContactName,
+    this.emergencyContactPhone,
+    this.medicalConditions,
+    this.allergies,
+    this.pastOccupation,
+    this.additionalNotes,
+    this.activeMedications = const [],
   });
+
+  ResidentItem copyWith({
+    String? name,
+    int? age,
+    String? gender,
+    String? roomNo,
+    int? educationYears,
+    String? caregiverName,
+    String? bloodGroup,
+    String? homeGuardianName,
+    String? homeGuardianRelationship,
+    String? homeGuardianPhone,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    String? medicalConditions,
+    String? allergies,
+    String? pastOccupation,
+    String? additionalNotes,
+    List<String>? activeMedications,
+  }) {
+    return ResidentItem(
+      id: id,
+      name: name ?? this.name,
+      age: age ?? this.age,
+      gender: gender ?? this.gender,
+      roomNo: roomNo ?? this.roomNo,
+      elderHomeName: elderHomeName,
+      elderHomeId: elderHomeId,
+      avatarUrl: avatarUrl,
+      educationYears: educationYears ?? this.educationYears,
+      cognitiveScore: cognitiveScore,
+      emotionalScore: emotionalScore,
+      metabolicScore: metabolicScore,
+      riskScore: riskScore,
+      caregiverName: caregiverName ?? this.caregiverName,
+      lastAssessmentDate: lastAssessmentDate,
+      currentStatus: currentStatus,
+      riskLevel: riskLevel,
+      bloodGroup: bloodGroup ?? this.bloodGroup,
+      homeGuardianName: homeGuardianName ?? this.homeGuardianName,
+      homeGuardianRelationship:
+          homeGuardianRelationship ?? this.homeGuardianRelationship,
+      homeGuardianPhone: homeGuardianPhone ?? this.homeGuardianPhone,
+      emergencyContactName: emergencyContactName ?? this.emergencyContactName,
+      emergencyContactPhone:
+          emergencyContactPhone ?? this.emergencyContactPhone,
+      medicalConditions: medicalConditions ?? this.medicalConditions,
+      allergies: allergies ?? this.allergies,
+      pastOccupation: pastOccupation ?? this.pastOccupation,
+      additionalNotes: additionalNotes ?? this.additionalNotes,
+      activeMedications: activeMedications ?? this.activeMedications,
+    );
+  }
 }
 
 class UserDirectoryItem {
@@ -301,6 +377,19 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       caregiverName: 'Eleanor Vance',
       currentStatus: 'LOOKING_GOOD',
       riskLevel: 'LOW',
+      bloodGroup: 'O+',
+      homeGuardianName: 'Emily Jenkins',
+      homeGuardianRelationship: 'Daughter',
+      homeGuardianPhone: '+94 77 123 4567',
+      emergencyContactName: 'Emily Jenkins',
+      emergencyContactPhone: '+94 77 123 4567',
+      medicalConditions:
+          'Hypertension (Controlled), Mild Osteoarthritis, Age-related Presbyopia',
+      allergies: 'Penicillin',
+      pastOccupation:
+          'Retired Secondary School English Teacher (32 years of service)',
+      additionalNotes:
+          'Prefers morning garden walks and classical music; wears reading glasses.',
     ),
     const ResidentItem(
       id: 2,
@@ -317,6 +406,18 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       caregiverName: 'Eleanor Vance',
       currentStatus: 'NEEDS_ATTENTION',
       riskLevel: 'MODERATE',
+      bloodGroup: 'A+',
+      homeGuardianName: 'Michael Pendelton',
+      homeGuardianRelationship: 'Son',
+      homeGuardianPhone: '+94 71 987 6543',
+      emergencyContactName: 'Michael Pendelton',
+      emergencyContactPhone: '+94 71 987 6543',
+      medicalConditions:
+          'Type 2 Diabetes Mellitus, Mild Hypertension, High Cholesterol',
+      allergies: 'None known',
+      pastOccupation: 'Retired Civil Engineer (Department of Irrigation, 35 years)',
+      additionalNotes:
+          'Enjoys crossword puzzles and morning newspapers; monitor afternoon blood sugar.',
     ),
     const ResidentItem(
       id: 3,
@@ -333,6 +434,16 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       caregiverName: 'David Silva',
       currentStatus: 'STABLE',
       riskLevel: 'LOW',
+      bloodGroup: 'B+',
+      homeGuardianName: 'Daniel Chen',
+      homeGuardianRelationship: 'Son',
+      homeGuardianPhone: '+94 76 555 4321',
+      emergencyContactName: 'Daniel Chen',
+      emergencyContactPhone: '+94 76 555 4321',
+      medicalConditions: 'Mild Asthma, Vitamin D Deficiency',
+      allergies: 'Dust & strong fragrances',
+      pastOccupation: 'Retired Senior Bank Officer (28 years)',
+      additionalNotes: 'Socially active; enjoys painting and community tea sessions.',
     ),
     const ResidentItem(
       id: 4,
@@ -349,6 +460,18 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       caregiverName: 'David Silva',
       currentStatus: 'CHECK_IN_NEEDED',
       riskLevel: 'HIGH',
+      bloodGroup: 'AB+',
+      homeGuardianName: 'Claire Hastings',
+      homeGuardianRelationship: 'Niece',
+      homeGuardianPhone: '+94 70 333 2211',
+      emergencyContactName: 'Claire Hastings',
+      emergencyContactPhone: '+94 70 333 2211',
+      medicalConditions:
+          'Coronary Artery Disease, Mild Hearing Impairment, Knee Arthritis',
+      allergies: 'Sulfa drugs',
+      pastOccupation: 'Retired Chief Accountant (30 years)',
+      additionalNotes:
+          'Needs gentle reminders for social group activities; speak clearly and calmly.',
     ),
     const ResidentItem(
       id: 5,
@@ -365,6 +488,14 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       caregiverName: 'Staff On Duty',
       currentStatus: 'STABLE',
       riskLevel: 'LOW',
+      bloodGroup: 'O+',
+      homeGuardianName: 'Nimali Perera',
+      homeGuardianRelationship: 'Daughter',
+      homeGuardianPhone: '+94 77 445 8899',
+      emergencyContactName: 'Nimali Perera',
+      emergencyContactPhone: '+94 77 445 8899',
+      medicalConditions: 'Mild Hypertension, Cataract (Right Eye)',
+      pastOccupation: 'Retired Postal Master (Sri Lanka Post, 34 years)',
     ),
   ];
 
@@ -448,47 +579,10 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
         final decoded = jsonDecode(res.body);
         final list = decoded['data'] as List?;
         if (list != null && list.isNotEmpty) {
-          _liveResidents = list.map((e) {
-            final cogVal = (e['cognitiveScore'] as num?)?.toDouble();
-            final emoVal = (e['emotionalScore'] as num?)?.toDouble();
-            final riskStr = e['riskLevel'] as String?;
-            final double riskScore = riskStr == 'HIGH' ? 0.75 : (riskStr == 'MODERATE' ? 0.45 : 0.20);
-            final rawGender = e['gender'] as String?;
-            final nameStr = e['name'] as String? ?? 'Resident';
-            final isFemale = nameStr.contains('Mrs.') ||
-                nameStr.contains('Malini') ||
-                nameStr.contains('Sarah') ||
-                nameStr.contains('Margaret') ||
-                nameStr.contains('Seetha');
-            final isMale = nameStr.contains('Mr.') ||
-                nameStr.contains('Arthur') ||
-                nameStr.contains('Kamal') ||
-                nameStr.contains('James') ||
-                nameStr.contains('Robert');
-            final genderStr = (rawGender != null && rawGender.isNotEmpty && rawGender != 'Unknown')
-                ? rawGender
-                : (isFemale ? 'Female' : (isMale ? 'Male' : 'Senior Resident'));
-
-            return ResidentItem(
-              id: (e['id'] as num).toInt(),
-              name: nameStr,
-              age: (e['age'] as num?)?.toInt() ?? 75,
-              educationYears: (e['educationYears'] as num?)?.toInt(),
-              gender: genderStr,
-              roomNo: e['roomNumber'] as String? ?? 'Room',
-              elderHomeName: e['elderHomeName'] as String? ?? 'Care Facility',
-              elderHomeId: (e['elderHomeId'] as num?)?.toInt() ?? 1,
-              avatarUrl: e['avatarUrl'] as String?,
-              cognitiveScore: cogVal,
-              emotionalScore: emoVal,
-              metabolicScore: null, // Metabolic data not exposed on backend
-              riskScore: riskScore,
-              caregiverName: 'Assigned Care Team',
-              lastAssessmentDate: e['lastAssessmentDate'] as String?,
-              currentStatus: e['currentStatus'] as String?,
-              riskLevel: riskStr,
-            );
-          }).toList();
+          _liveResidents = list
+              .whereType<Map<String, dynamic>>()
+              .map(_residentItemFromJson)
+              .toList();
         }
       }
 
@@ -577,11 +671,328 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
     });
 
     await Future.wait([
+      _loadResidentProfileDetail(resident.id),
       _loadResidentHistory(resident.id),
       _loadResidentEmotionalHistory(resident.id),
       _loadResidentMemoryGameProgress(resident.id),
       _loadResidentMetabolicHistory(resident.id),
     ]);
+  }
+
+  ResidentItem _residentItemFromJson(Map<String, dynamic> e) {
+    final cogVal = (e['cognitiveScore'] as num?)?.toDouble();
+    final emoVal = (e['emotionalScore'] as num?)?.toDouble();
+    final riskStr = e['riskLevel'] as String?;
+    final double riskScore =
+        riskStr == 'HIGH' ? 0.75 : (riskStr == 'MODERATE' ? 0.45 : 0.20);
+    final rawGender = e['gender'] as String?;
+    final nameStr = (e['name'] as String? ?? 'Resident').trim();
+    final isFemale = nameStr.contains('Mrs.') ||
+        nameStr.contains('Malini') ||
+        nameStr.contains('Sarah') ||
+        nameStr.contains('Margaret') ||
+        nameStr.contains('Seetha');
+    final isMale = nameStr.contains('Mr.') ||
+        nameStr.contains('Arthur') ||
+        nameStr.contains('Kamal') ||
+        nameStr.contains('James') ||
+        nameStr.contains('Robert');
+    final genderStr =
+        (rawGender != null && rawGender.trim().isNotEmpty && rawGender != 'Unknown')
+            ? rawGender.trim()
+            : (isFemale ? 'Female' : (isMale ? 'Male' : 'Senior Resident'));
+
+    final rawCaregiver = (e['assignedCaregiverName'] as String?)?.trim();
+    final rawEmergencyPhone =
+        (e['emergencyContactPhone'] as String?)?.trim().isNotEmpty == true
+            ? (e['emergencyContactPhone'] as String).trim()
+            : (e['emergencyContact'] as String?)?.trim();
+    final medsRaw = e['activeMedications'];
+    final meds = medsRaw is List
+        ? medsRaw
+            .map((m) => m?.toString().trim() ?? '')
+            .where((m) => m.isNotEmpty)
+            .toList()
+        : const <String>[];
+
+    return ResidentItem(
+      id: (e['id'] as num).toInt(),
+      name: nameStr,
+      age: (e['age'] as num?)?.toInt() ?? 75,
+      educationYears: (e['educationYears'] as num?)?.toInt(),
+      gender: genderStr,
+      roomNo: e['roomNumber'] as String? ?? 'Room',
+      elderHomeName: e['elderHomeName'] as String? ?? 'Care Facility',
+      elderHomeId: (e['elderHomeId'] as num?)?.toInt() ?? 1,
+      avatarUrl: e['avatarUrl'] as String?,
+      cognitiveScore: cogVal,
+      emotionalScore: emoVal,
+      metabolicScore: null,
+      riskScore: riskScore,
+      caregiverName: (rawCaregiver != null && rawCaregiver.isNotEmpty)
+          ? rawCaregiver
+          : 'Assigned Care Team',
+      lastAssessmentDate: e['lastAssessmentDate'] as String?,
+      currentStatus: e['currentStatus'] as String?,
+      riskLevel: riskStr,
+      bloodGroup: (e['bloodGroup'] as String?)?.trim(),
+      homeGuardianName: (e['homeGuardianName'] as String?)?.trim(),
+      homeGuardianRelationship:
+          (e['homeGuardianRelationship'] as String?)?.trim(),
+      homeGuardianPhone: (e['homeGuardianPhone'] as String?)?.trim(),
+      emergencyContactName: (e['emergencyContactName'] as String?)?.trim(),
+      emergencyContactPhone: rawEmergencyPhone,
+      medicalConditions: (e['medicalConditions'] as String?)?.trim(),
+      allergies: (e['allergies'] as String?)?.trim(),
+      pastOccupation: (e['pastOccupation'] as String?)?.trim(),
+      additionalNotes: (e['additionalNotes'] as String?)?.trim(),
+      activeMedications: meds,
+    );
+  }
+
+  ResidentItem _mergeLocalProfileOverride(
+    ResidentItem base,
+    Map<String, dynamic> cached,
+  ) {
+    String? pick(String? primary, String key) {
+      if (primary != null && primary.trim().isNotEmpty) return primary;
+      final v = cached[key]?.toString().trim();
+      return (v != null && v.isNotEmpty) ? v : primary;
+    }
+
+    final cachedCaregiver = cached['assignedCaregiverName']?.toString().trim();
+    final resolvedCaregiver =
+        (base.caregiverName.trim().isNotEmpty &&
+                base.caregiverName.trim().toLowerCase() != 'assigned care team')
+            ? base.caregiverName
+            : ((cachedCaregiver != null && cachedCaregiver.isNotEmpty)
+                ? cachedCaregiver
+                : base.caregiverName);
+
+    return base.copyWith(
+      name: (cached['fullName']?.toString().trim().isNotEmpty == true &&
+              base.name.trim().isEmpty)
+          ? cached['fullName'].toString().trim()
+          : base.name,
+      age: (cached['age'] as num?)?.toInt() ?? base.age,
+      gender: (cached['gender']?.toString().trim().isNotEmpty == true &&
+              base.gender == 'Senior Resident')
+          ? cached['gender'].toString().trim()
+          : base.gender,
+      bloodGroup: pick(base.bloodGroup, 'bloodGroup'),
+      homeGuardianName: pick(base.homeGuardianName, 'homeGuardianName'),
+      homeGuardianRelationship:
+          pick(base.homeGuardianRelationship, 'homeGuardianRelationship'),
+      homeGuardianPhone: pick(base.homeGuardianPhone, 'homeGuardianPhone'),
+      emergencyContactName:
+          pick(base.emergencyContactName, 'emergencyContactName'),
+      emergencyContactPhone:
+          pick(base.emergencyContactPhone, 'emergencyContactPhone'),
+      medicalConditions: pick(base.medicalConditions, 'medicalConditions'),
+      allergies: pick(base.allergies, 'allergies'),
+      caregiverName: resolvedCaregiver,
+      pastOccupation: pick(base.pastOccupation, 'pastOccupation'),
+      additionalNotes: pick(base.additionalNotes, 'additionalNotes'),
+    );
+  }
+
+  Future<void> _loadResidentProfileDetail(int residentId) async {
+    final token = ref.read(authProvider).state.token;
+    ResidentItem? updated;
+
+    if (token != null) {
+      try {
+        final res = await http.get(
+          Uri.parse('${AppConfig.backendBaseUrl}/api/residents/$residentId'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 4));
+
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body);
+          final data = decoded['data'];
+          if (data is Map<String, dynamic>) {
+            updated = _residentItemFromJson(data);
+          }
+        }
+      } catch (_) {
+        // Keep current resident item if fresh fetch fails
+      }
+    }
+
+    final cached = await ResidentProfileLocalCache.load(residentId);
+    if (!mounted || _selectedResident?.id != residentId) return;
+
+    ResidentItem merged = updated ?? _selectedResident!;
+    if (cached != null) {
+      merged = _mergeLocalProfileOverride(merged, cached);
+    }
+
+    setState(() {
+      _selectedResident = merged;
+      final idx = _liveResidents.indexWhere((item) => item.id == residentId);
+      if (idx >= 0) {
+        _liveResidents[idx] = merged;
+      }
+    });
+  }
+
+  Future<ResidentProfileSaveResult> _saveResidentProfile(
+    ResidentItem current,
+    ResidentProfileUpdatePayload payload,
+  ) async {
+    final isSi = ref.read(languageProvider).isSinhala;
+    final token = ref.read(authProvider).state.token;
+
+    if (token != null) {
+      try {
+        final res = await http
+            .put(
+              Uri.parse(
+                '${AppConfig.backendBaseUrl}/api/residents/${current.id}/profile',
+              ),
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+              },
+              body: jsonEncode(payload.toJson()),
+            )
+            .timeout(const Duration(seconds: 6));
+
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body);
+          final data = decoded['data'];
+          final updated = data is Map<String, dynamic>
+              ? _residentItemFromJson(data)
+              : current.copyWith(
+                  name: payload.fullName,
+                  age: payload.age,
+                  gender: payload.gender,
+                  roomNo: payload.roomNumber,
+                  educationYears: payload.educationYears,
+                  bloodGroup: payload.bloodGroup,
+                  homeGuardianName: payload.homeGuardianName,
+                  homeGuardianRelationship: payload.homeGuardianRelationship,
+                  homeGuardianPhone: payload.homeGuardianPhone,
+                  emergencyContactName: payload.emergencyContactName,
+                  emergencyContactPhone: payload.emergencyContactPhone,
+                  medicalConditions: payload.medicalConditions,
+                  allergies: payload.allergies,
+                  caregiverName: (payload.assignedCaregiverName != null &&
+                          payload.assignedCaregiverName!.trim().isNotEmpty)
+                      ? payload.assignedCaregiverName!.trim()
+                      : current.caregiverName,
+                  pastOccupation: payload.pastOccupation,
+                  additionalNotes: payload.additionalNotes,
+                );
+
+          await ResidentProfileLocalCache.clear(current.id);
+          if (mounted) {
+            setState(() {
+              if (_selectedResident?.id == current.id) {
+                _selectedResident = updated;
+              }
+              final idx =
+                  _liveResidents.indexWhere((item) => item.id == current.id);
+              if (idx >= 0) {
+                _liveResidents[idx] = updated;
+              }
+            });
+          }
+
+          return ResidentProfileSaveResult(
+            success: true,
+            savedToServer: true,
+            message: isSi
+                ? 'වැඩිහිටියාගේ සම්පූර්ණ විස්තර සාර්ථකව සුරකින ලදී!'
+                : 'Resident profile details saved successfully!',
+          );
+        }
+      } catch (_) {
+        // Fall through to local persistence fallback below
+      }
+    }
+
+    await ResidentProfileLocalCache.save(current.id, payload);
+    final localUpdated = current.copyWith(
+      name: payload.fullName,
+      age: payload.age,
+      gender: payload.gender,
+      roomNo: payload.roomNumber,
+      educationYears: payload.educationYears,
+      bloodGroup: payload.bloodGroup,
+      homeGuardianName: payload.homeGuardianName,
+      homeGuardianRelationship: payload.homeGuardianRelationship,
+      homeGuardianPhone: payload.homeGuardianPhone,
+      emergencyContactName: payload.emergencyContactName,
+      emergencyContactPhone: payload.emergencyContactPhone,
+      medicalConditions: payload.medicalConditions,
+      allergies: payload.allergies,
+      caregiverName: (payload.assignedCaregiverName != null &&
+              payload.assignedCaregiverName!.trim().isNotEmpty)
+          ? payload.assignedCaregiverName!.trim()
+          : current.caregiverName,
+      pastOccupation: payload.pastOccupation,
+      additionalNotes: payload.additionalNotes,
+    );
+
+    if (mounted) {
+      setState(() {
+        if (_selectedResident?.id == current.id) {
+          _selectedResident = localUpdated;
+        }
+        final idx = _liveResidents.indexWhere((item) => item.id == current.id);
+        if (idx >= 0) {
+          _liveResidents[idx] = localUpdated;
+        }
+      });
+    }
+
+    return ResidentProfileSaveResult(
+      success: true,
+      savedToServer: false,
+      message: isSi
+          ? 'විස්තර මෙම උපාංගයේ සුරකින ලදී (Backend restart කළ පසු දත්ත ගබඩාවට සුරැකේ).'
+          : 'Saved locally on this device (restart backend server to persist to database).',
+    );
+  }
+
+  ResidentProfileDetails _toProfileDetails(
+    ResidentItem r,
+    AuthState auth,
+    bool isSi,
+  ) {
+    final resolvedCaregiver = (r.caregiverName.trim().isNotEmpty &&
+            r.caregiverName.trim().toLowerCase() != 'assigned care team')
+        ? r.caregiverName.trim()
+        : (auth.isCaregiver &&
+                auth.userName != null &&
+                auth.userName!.trim().isNotEmpty
+            ? auth.userName!.trim()
+            : r.caregiverName);
+
+    return ResidentProfileDetails(
+      residentId: r.id,
+      fullName: r.name,
+      localizedDisplayName: _localizeResidentName(r.name, isSi),
+      age: r.age,
+      gender: r.gender,
+      localizedGender: _localizeGender(r.gender, isSi),
+      roomNo: r.roomNo,
+      elderHomeName: r.elderHomeName,
+      educationYears: r.educationYears,
+      bloodGroup: r.bloodGroup,
+      homeGuardianName: r.homeGuardianName,
+      homeGuardianRelationship: r.homeGuardianRelationship,
+      homeGuardianPhone: r.homeGuardianPhone,
+      emergencyContactName: r.emergencyContactName,
+      emergencyContactPhone: r.emergencyContactPhone,
+      medicalConditions: r.medicalConditions,
+      allergies: r.allergies,
+      assignedCaregiverName: resolvedCaregiver,
+      pastOccupation: r.pastOccupation,
+      additionalNotes: r.additionalNotes,
+      activeMedications: r.activeMedications,
+    );
   }
 
   Future<void> _loadResidentMetabolicHistory(int residentId) async {
@@ -2464,6 +2875,16 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 20),
+
+        // Full Elder Personal, Guardian, Emergency, Medical, Caregiver & Career Profile
+        ResidentFullProfileCard(
+          profile: _toProfileDetails(r, auth, isSi),
+          isSinhala: isSi,
+          canEdit: !auth.isElder,
+          loggedInCaregiverName: auth.isCaregiver ? auth.userName : null,
+          onSaveProfile: (payload) => _saveResidentProfile(r, payload),
         ),
         const SizedBox(height: 20),
 
