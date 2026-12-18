@@ -2931,7 +2931,21 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 26),
+
+        // SECTION 01: Resident Complete Profile
+        _buildOverviewSectionDivider(
+          stepNumber: '01',
+          icon: Icons.badge_outlined,
+          title: isSi
+              ? 'වැඩිහිටියාගේ සම්පූර්ණ විස්තර'
+              : 'Resident Complete Profile',
+          subtitle: isSi
+              ? 'පෞද්ගලික, භාරකරු, හදිසි ඇමතුම්, රෝග සහ රැකියා පසුබිම'
+              : 'Personal identity, guardians, SOS contact, illnesses & career',
+          gradientColors: const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+        ),
+        const SizedBox(height: 12),
 
         // Full Elder Personal, Guardian, Emergency, Medical, Caregiver & Career Profile
         ResidentFullProfileCard(
@@ -2941,24 +2955,253 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
           loggedInCaregiverName: auth.isCaregiver ? auth.userName : null,
           onSaveProfile: (payload) => _saveResidentProfile(r, payload),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 36),
 
-        // Three Interactive Wellness Domain Buttons (Cognitive, Emotional, Metabolic)
-        _buildWellnessDomainTabs(r),
-        const SizedBox(height: 20),
+        // Clear Visual Break between Profile Dossier & Wellness Assessments
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 1.4,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.transparent,
+                      const Color(0xFF4F46E5).withValues(alpha: 0.25),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: const Color(0xFF4F46E5).withValues(alpha: 0.2),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF4F46E5).withValues(alpha: 0.07),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF6D28D9),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFDB2777),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF0D9488),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    isSi ? 'සුවතා පරීක්ෂණ කොටස' : 'WELLNESS MONITORING',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryDeep,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Container(
+                height: 1.4,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF0D9488).withValues(alpha: 0.28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
 
-        // Domain-specific content
-        if (_selectedResidentWellnessTab == 0) ...[
-          _buildCognitiveTabContent(r),
-        ] else if (_selectedResidentWellnessTab == 1) ...[
-          _buildEmotionalTabContent(r),
-        ] else ...[
-          _buildMetabolicTabContent(r),
-        ],
-        if (_showEmotionalHistoryView) ...[
-          const SizedBox(height: 24),
-          _buildEmotionalHistorySection(r),
-        ],
+        // SECTION 02: Cognitive, Emotional & Metabolic Wellness Assessments
+        _buildOverviewSectionDivider(
+          stepNumber: '02',
+          icon: Icons.monitor_heart_outlined,
+          title: isSi
+              ? 'සුවතා පරීක්ෂණ සහ සෞඛ්‍ය විශ්ලේෂණ'
+              : 'Wellness Assessments & Health Analytics',
+          subtitle: isSi
+              ? 'මතක (Cognitive), මානසික (Emotional) සහ ශරීර සෞඛ්‍ය (Metabolic) ප්‍රතිඵල තෝරා බලන්න'
+              : 'Select Cognitive, Emotional, or Metabolic wellness tabs below to inspect clinical progress',
+          gradientColors: const [Color(0xFF0D9488), Color(0xFF4F46E5)],
+        ),
+        const SizedBox(height: 12),
+
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.94),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(0xFF0D9488).withValues(alpha: 0.2),
+              width: 1.25,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F766E).withValues(alpha: 0.06),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: const Color(0xFF4F46E5).withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(23),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Tri-domain accent bar (Cognitive • Emotional • Metabolic)
+                Container(
+                  height: 4.5,
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF6D28D9),
+                        Color(0xFFDB2777),
+                        Color(0xFF0D9488),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Three Interactive Wellness Domain Buttons (Cognitive, Emotional, Metabolic)
+                      _buildWellnessDomainTabs(r),
+                      const SizedBox(height: 20),
+
+                      // Domain-specific content
+                      if (_selectedResidentWellnessTab == 0) ...[
+                        _buildCognitiveTabContent(r),
+                      ] else if (_selectedResidentWellnessTab == 1) ...[
+                        _buildEmotionalTabContent(r),
+                      ] else ...[
+                        _buildMetabolicTabContent(r),
+                      ],
+                      if (_showEmotionalHistoryView) ...[
+                        const SizedBox(height: 24),
+                        _buildEmotionalHistorySection(r),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOverviewSectionDivider({
+    required String stepNumber,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required List<Color> gradientColors,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: gradientColors),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: gradientColors.first.withValues(alpha: 0.25),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: Colors.white),
+              const SizedBox(width: 6),
+              Text(
+                stepNumber,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.navy,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
