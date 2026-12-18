@@ -1,6 +1,7 @@
 package com.carevora.controller;
 
 import com.carevora.dto.ApiResponse;
+import com.carevora.dto.resident.ResidentProfileUpdateRequest;
 import com.carevora.dto.resident.ResidentResponse;
 import com.carevora.security.ResidentAccessControlService;
 import com.carevora.service.ResidentService;
@@ -34,5 +35,15 @@ public class ResidentController {
     public ResponseEntity<ApiResponse<ResidentResponse>> getResidentById(@PathVariable Long id) {
         accessControlService.assertCanAccessResident(id);
         return ResponseEntity.ok(residentService.getResidentById(id));
+    }
+
+    @PutMapping("/{id}/profile")
+    @Operation(summary = "Update resident personal, family guardian, emergency contact, medical conditions, caregiver, and career profile details")
+    public ResponseEntity<ApiResponse<ResidentResponse>> updateResidentProfile(
+            @PathVariable Long id,
+            @RequestBody ResidentProfileUpdateRequest request
+    ) {
+        accessControlService.assertCanAccessResident(id);
+        return ResponseEntity.ok(residentService.updateResidentProfile(id, request));
     }
 }

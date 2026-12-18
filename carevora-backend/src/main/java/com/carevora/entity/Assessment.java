@@ -4,6 +4,7 @@ import com.carevora.enums.RiskLevel;
 import com.carevora.enums.TrajectoryStatus;
 import com.carevora.enums.WellnessStatus;
 import jakarta.persistence.*;
+
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 

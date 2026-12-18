@@ -111,6 +111,7 @@ public class DataInitializer implements CommandLineRunner {
                         .active(true)
                         .build());
             }
+            backfillDemoResidentProfiles();
             return;
         }
 
@@ -379,5 +380,111 @@ public class DataInitializer implements CommandLineRunner {
                 Alert.builder().resident(arthur).title("Risk Trajectory Shift").message("RALPA trajectory shifted from Stable towards Increasing Risk.").type(AlertType.RISK_ALERT).priority(AlertPriority.MEDIUM).isRead(false).build(),
                 Alert.builder().resident(sarah).title("Daily Assessment Completed").message("Sarah completed her morning emotional wellness check-in.").type(AlertType.ASSESSMENT_ALERT).priority(AlertPriority.LOW).isRead(true).build()
         ));
+
+        backfillDemoResidentProfiles();
+    }
+
+    private void backfillDemoResidentProfiles() {
+        backfillSingleResidentProfile(
+                "sarah.jenkins@carevora.com",
+                "Female",
+                "O+",
+                "Emily Jenkins",
+                "Daughter",
+                "+94 77 123 4567",
+                "Emily Jenkins",
+                "+94 77 123 4567",
+                "Hypertension (Controlled), Mild Osteoarthritis, Age-related Presbyopia",
+                "Penicillin",
+                "Eleanor Vance",
+                "Retired Secondary School English Teacher (32 years of service)",
+                "Prefers morning garden walks and classical music; wears reading glasses."
+        );
+        backfillSingleResidentProfile(
+                "arthur.p@carevora.com",
+                "Male",
+                "A+",
+                "Michael Pendelton",
+                "Son",
+                "+94 71 987 6543",
+                "Michael Pendelton",
+                "+94 71 987 6543",
+                "Type 2 Diabetes Mellitus, Mild Hypertension, High Cholesterol",
+                "None known",
+                "Eleanor Vance",
+                "Retired Civil Engineer (Department of Irrigation, 35 years)",
+                "Enjoys crossword puzzles and morning newspapers; monitor afternoon blood sugar."
+        );
+        backfillSingleResidentProfile(
+                "margaret.c@carevora.com",
+                "Female",
+                "B+",
+                "Daniel Chen",
+                "Son",
+                "+94 76 555 4321",
+                "Daniel Chen",
+                "+94 76 555 4321",
+                "Mild Asthma, Vitamin D Deficiency",
+                "Dust & strong fragrances",
+                "David Silva",
+                "Retired Senior Bank Officer (28 years)",
+                "Socially active; enjoys painting and community tea sessions."
+        );
+        backfillSingleResidentProfile(
+                "robert.h@carevora.com",
+                "Male",
+                "AB+",
+                "Claire Hastings",
+                "Niece",
+                "+94 70 333 2211",
+                "Claire Hastings",
+                "+94 70 333 2211",
+                "Coronary Artery Disease, Mild Hearing Impairment, Knee Arthritis",
+                "Sulfa drugs",
+                "David Silva",
+                "Retired Chief Accountant (30 years)",
+                "Needs gentle reminders for social group activities; speak clearly and calmly."
+        );
+    }
+
+    private void backfillSingleResidentProfile(
+            String email,
+            String gender,
+            String bloodGroup,
+            String homeGuardianName,
+            String homeGuardianRelationship,
+            String homeGuardianPhone,
+            String emergencyContactName,
+            String emergencyContactPhone,
+            String medicalConditions,
+            String allergies,
+            String assignedCaregiverName,
+            String pastOccupation,
+            String additionalNotes
+    ) {
+        userRepository.findByEmail(email).ifPresent(u ->
+                residentRepository.findByUserId(u.getId()).ifPresent(r -> {
+                    boolean dirty = false;
+                    if (isBlank(r.getGender())) { r.setGender(gender); dirty = true; }
+                    if (isBlank(r.getBloodGroup())) { r.setBloodGroup(bloodGroup); dirty = true; }
+                    if (isBlank(r.getHomeGuardianName())) { r.setHomeGuardianName(homeGuardianName); dirty = true; }
+                    if (isBlank(r.getHomeGuardianRelationship())) { r.setHomeGuardianRelationship(homeGuardianRelationship); dirty = true; }
+                    if (isBlank(r.getHomeGuardianPhone())) { r.setHomeGuardianPhone(homeGuardianPhone); dirty = true; }
+                    if (isBlank(r.getEmergencyContactName())) { r.setEmergencyContactName(emergencyContactName); dirty = true; }
+                    if (isBlank(r.getEmergencyContactPhone())) { r.setEmergencyContactPhone(emergencyContactPhone); dirty = true; }
+                    if (isBlank(r.getMedicalConditions())) { r.setMedicalConditions(medicalConditions); dirty = true; }
+                    if (isBlank(r.getAllergies())) { r.setAllergies(allergies); dirty = true; }
+                    if (isBlank(r.getAssignedCaregiverName())) { r.setAssignedCaregiverName(assignedCaregiverName); dirty = true; }
+                    if (isBlank(r.getPastOccupation())) { r.setPastOccupation(pastOccupation); dirty = true; }
+                    if (isBlank(r.getAdditionalNotes())) { r.setAdditionalNotes(additionalNotes); dirty = true; }
+                    if (dirty) {
+                        residentRepository.save(r);
+                    }
+                })
+        );
+    }
+
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }

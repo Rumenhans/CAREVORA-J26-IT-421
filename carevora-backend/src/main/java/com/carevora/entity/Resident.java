@@ -50,6 +50,42 @@ public class Resident {
     @Column(name = "emergency_contact", length = 100)
     private String emergencyContact;
 
+    @Column(name = "gender", length = 30)
+    private String gender;
+
+    @Column(name = "blood_group", length = 16)
+    private String bloodGroup;
+
+    @Column(name = "home_guardian_name", length = 120)
+    private String homeGuardianName;
+
+    @Column(name = "home_guardian_relationship", length = 60)
+    private String homeGuardianRelationship;
+
+    @Column(name = "home_guardian_phone", length = 40)
+    private String homeGuardianPhone;
+
+    @Column(name = "emergency_contact_name", length = 120)
+    private String emergencyContactName;
+
+    @Column(name = "emergency_contact_phone", length = 40)
+    private String emergencyContactPhone;
+
+    @Column(name = "medical_conditions", columnDefinition = "TEXT")
+    private String medicalConditions;
+
+    @Column(name = "allergies", length = 300)
+    private String allergies;
+
+    @Column(name = "assigned_caregiver_name", length = 120)
+    private String assignedCaregiverName;
+
+    @Column(name = "past_occupation", length = 500)
+    private String pastOccupation;
+
+    @Column(name = "additional_notes", columnDefinition = "TEXT")
+    private String additionalNotes;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "current_status", length = 30)
     @Builder.Default
