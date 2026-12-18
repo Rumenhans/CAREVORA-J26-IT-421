@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:carevora/features/dashboard/presentation/widgets/resident_full_profile_card.dart';
 
 void main() {
-  const sampleProfile = ResidentProfileDetails(
+  final sampleProfile = ResidentProfileDetails(
     residentId: 135,
     fullName: 'Kumara Bandara',
     localizedDisplayName: 'කුමාර බණ්ඩාර',
@@ -24,7 +24,26 @@ void main() {
     assignedCaregiverName: 'Kumari',
     pastOccupation: 'Retired School Principal (34 years)',
     additionalNotes: 'Prefers morning walks.',
-    activeMedications: ['Metformin 500mg', 'Losartan 50mg'],
+    activeMedications: const ['Metformin 500mg', 'Losartan 50mg'],
+    doctorPrescriptions: [
+      DoctorPrescriptionSummary(
+        id: '101',
+        doctorName: 'Dr. Nimal Fernando',
+        medicineName: 'Metformin',
+        strength: '500mg',
+        form: 'tablet',
+        doseAmount: '1 tablet',
+        morningDose: 1,
+        nightDose: 1,
+        mealTiming: 'afterMeal',
+        startDate: DateTime(2026, 12, 18),
+        endDate: DateTime(2026, 12, 25),
+        durationDays: 8,
+        instructions: 'Monitor blood sugar after lunch and drink plenty of water.',
+        status: 'active',
+        createdAt: DateTime(2026, 12, 18, 10, 30),
+      ),
+    ],
   );
 
   Future<void> pumpCard(WidgetTester tester, Size size) async {
@@ -57,6 +76,12 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('වැඩිහිටියාගේ සම්පූර්ණ විස්තර'), findsOneWidget);
     expect(find.text('+94 77 123 4567'), findsAtLeastNWidgets(1));
+    expect(find.textContaining('Dr. Nimal Fernando'), findsAtLeastNWidgets(1));
+    expect(find.textContaining('Metformin 500mg'), findsAtLeastNWidgets(1));
+    expect(
+      find.textContaining('Monitor blood sugar after lunch', findRichText: true),
+      findsAtLeastNWidgets(1),
+    );
 
     // Tap filter pills
     await tester.tap(find.text('හදිසි හා පවුලේ'));

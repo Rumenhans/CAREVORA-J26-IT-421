@@ -19,6 +19,8 @@ import '../../assessment/application/emotional_assessment_service.dart';
 import '../../assessment/application/care_plans_service.dart';
 import '../../assessment/application/memory_game_service.dart';
 import '../../assessment/domain/cognitive_scoring.dart';
+import '../../doctor/application/doctor_providers.dart';
+import '../../doctor/domain/models.dart' as doc_models;
 import '../../metabolic/application/metabolic_risk_service.dart';
 import 'widgets/resident_full_profile_card.dart';
 
@@ -360,6 +362,8 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
   int _metabolicCount = 0;
   bool _isLoadingMetabolic = false;
   String? _metabolicError;
+  List<DoctorPrescriptionSummary> _residentDoctorPrescriptions = [];
+  bool _isLoadingDoctorPrescriptions = false;
 
   final List<ResidentItem> _allEldersFallback = [
     const ResidentItem(
@@ -668,15 +672,103 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       _metabolicCount = 0;
       _isLoadingMetabolic = true;
       _metabolicError = null;
+      _residentDoctorPrescriptions = [];
+      _isLoadingDoctorPrescriptions = true;
     });
 
     await Future.wait([
       _loadResidentProfileDetail(resident.id),
+      _loadResidentDoctorPrescriptions(resident.id),
       _loadResidentHistory(resident.id),
       _loadResidentEmotionalHistory(resident.id),
       _loadResidentMemoryGameProgress(resident.id),
       _loadResidentMetabolicHistory(resident.id),
     ]);
+  }
+
+  DoctorPrescriptionSummary _fromDoctorModelRx(doc_models.Prescription rx) {
+    return DoctorPrescriptionSummary(
+      id: rx.id,
+      doctorName: rx.doctorId,
+      medicineName: rx.medicineName,
+      strength: rx.strength,
+      form: rx.form.name,
+      doseAmount: rx.doseAmount,
+      morningDose: rx.pattern.morning,
+      afternoonDose: rx.pattern.afternoon,
+      eveningDose: rx.pattern.evening,
+      nightDose: rx.pattern.night,
+      mealTiming: rx.mealTiming.name,
+      startDate: rx.startDate,
+      endDate: rx.endDate,
+      durationDays: rx.durationDays,
+      instructions: rx.instructions,
+      status: rx.status.name,
+      createdAt: rx.createdAt,
+    );
+  }
+
+  List<DoctorPrescriptionSummary> _mergeAndSortPrescriptions(
+    int residentId,
+    List<DoctorPrescriptionSummary> primaryList,
+    List<doc_models.Prescription> providerList,
+  ) {
+    final byId = <String, DoctorPrescriptionSummary>{};
+    for (final p in providerList) {
+      if (p.residentId == residentId.toString()) {
+        byId[p.id] = _fromDoctorModelRx(p);
+      }
+    }
+    for (final rx in primaryList) {
+      byId[rx.id] = rx;
+    }
+    final merged = byId.values.toList()
+      ..sort((a, b) {
+        final aDt = a.createdAt ?? a.startDate ?? DateTime(2000);
+        final bDt = b.createdAt ?? b.startDate ?? DateTime(2000);
+        return bDt.compareTo(aDt);
+      });
+    return merged;
+  }
+
+  Future<void> _loadResidentDoctorPrescriptions(int residentId) async {
+    final token = ref.read(authProvider).state.token;
+    final fromProvider = ref.read(prescriptionsProvider);
+    final fetched = <DoctorPrescriptionSummary>[];
+
+    if (token != null && token.isNotEmpty) {
+      try {
+        final res = await http.get(
+          Uri.parse('${AppConfig.backendBaseUrl}/api/medications/board'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 6));
+
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body);
+          final data = decoded['data'];
+          final rxList = data is Map ? data['prescriptions'] : null;
+          if (rxList is List) {
+            for (final raw in rxList) {
+              if (raw is! Map) continue;
+              final m = raw.cast<String, dynamic>();
+              final rawResId = m['residentId']?.toString().trim();
+              if (rawResId == residentId.toString()) {
+                fetched.add(DoctorPrescriptionSummary.fromBoardJson(m));
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Keep in-memory Doctor Prescribing records if network call fails
+      }
+    }
+
+    if (!mounted || _selectedResident?.id != residentId) return;
+    setState(() {
+      _residentDoctorPrescriptions =
+          _mergeAndSortPrescriptions(residentId, fetched, fromProvider);
+      _isLoadingDoctorPrescriptions = false;
+    });
   }
 
   ResidentItem _residentItemFromJson(Map<String, dynamic> e) {
@@ -960,6 +1052,7 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
     ResidentItem r,
     AuthState auth,
     bool isSi,
+    List<doc_models.Prescription> liveProviderPrescriptions,
   ) {
     final resolvedCaregiver = (r.caregiverName.trim().isNotEmpty &&
             r.caregiverName.trim().toLowerCase() != 'assigned care team')
@@ -969,6 +1062,12 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
                 auth.userName!.trim().isNotEmpty
             ? auth.userName!.trim()
             : r.caregiverName);
+
+    final mergedDoctorRx = _mergeAndSortPrescriptions(
+      r.id,
+      _residentDoctorPrescriptions,
+      liveProviderPrescriptions,
+    );
 
     return ResidentProfileDetails(
       residentId: r.id,
@@ -992,6 +1091,8 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
       pastOccupation: r.pastOccupation,
       additionalNotes: r.additionalNotes,
       activeMedications: r.activeMedications,
+      doctorPrescriptions: mergedDoctorRx,
+      isLoadingDoctorPrescriptions: _isLoadingDoctorPrescriptions,
     );
   }
 
@@ -2949,7 +3050,12 @@ class _ResidentDirectoryPageState extends ConsumerState<ResidentDirectoryPage> {
 
         // Full Elder Personal, Guardian, Emergency, Medical, Caregiver & Career Profile
         ResidentFullProfileCard(
-          profile: _toProfileDetails(r, auth, isSi),
+          profile: _toProfileDetails(
+            r,
+            auth,
+            isSi,
+            ref.watch(prescriptionsProvider),
+          ),
           isSinhala: isSi,
           canEdit: !auth.isElder,
           loggedInCaregiverName: auth.isCaregiver ? auth.userName : null,

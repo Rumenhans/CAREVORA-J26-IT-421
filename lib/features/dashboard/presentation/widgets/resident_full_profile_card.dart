@@ -4,6 +4,205 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_colors.dart';
 
+/// Auto-filled Doctor Prescribing record displayed inside the Resident
+/// Medical Conditions & Health Dossier card.
+class DoctorPrescriptionSummary {
+  final String id;
+  final String doctorName;
+  final String medicineName;
+  final String strength;
+  final String form;
+  final String doseAmount;
+  final num morningDose;
+  final num afternoonDose;
+  final num eveningDose;
+  final num nightDose;
+  final String mealTiming;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int durationDays;
+  final String instructions;
+  final String status;
+  final String? stopReason;
+  final DateTime? createdAt;
+  final String? enteredBy;
+
+  const DoctorPrescriptionSummary({
+    required this.id,
+    required this.doctorName,
+    required this.medicineName,
+    this.strength = '',
+    this.form = 'tablet',
+    this.doseAmount = '',
+    this.morningDose = 0,
+    this.afternoonDose = 0,
+    this.eveningDose = 0,
+    this.nightDose = 0,
+    this.mealTiming = 'afterMeal',
+    this.startDate,
+    this.endDate,
+    this.durationDays = 7,
+    this.instructions = '',
+    this.status = 'active',
+    this.stopReason,
+    this.createdAt,
+    this.enteredBy,
+  });
+
+  bool get isActive =>
+      status.trim().isEmpty || status.trim().toLowerCase() == 'active';
+
+  DateTime? get effectiveEndDate {
+    if (endDate != null) return endDate;
+    if (startDate != null && durationDays > 0) {
+      return DateTime(startDate!.year, startDate!.month, startDate!.day)
+          .add(Duration(days: durationDays - 1));
+    }
+    return null;
+  }
+
+  /// Calendar days remaining until the prescription period completes / next review.
+  int? daysUntilNextReview([DateTime? referenceNow]) {
+    final target = effectiveEndDate;
+    if (target == null) return null;
+    final now = referenceNow ?? DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final endDay = DateTime(target.year, target.month, target.day);
+    return endDay.difference(today).inDays;
+  }
+
+  static String formatDateOnly(DateTime dt) {
+    final y = dt.year.toString().padLeft(4, '0');
+    final m = dt.month.toString().padLeft(2, '0');
+    final d = dt.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  String formattedCheckedDateTime(bool isSi) {
+    final dt = createdAt ?? startDate;
+    if (dt == null) return isSi ? 'දිනය සඳහන් නැත' : 'Date not recorded';
+    final datePart = formatDateOnly(dt);
+    if (createdAt == null) return datePart;
+    final hour24 = dt.hour;
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final isPm = hour24 >= 12;
+    final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
+    final period = isSi ? (isPm ? 'ප.ව.' : 'පෙ.ව.') : (isPm ? 'PM' : 'AM');
+    return isSi
+        ? '$datePart • $period $hour12:$minute'
+        : '$datePart • $hour12:$minute $period';
+  }
+
+  String formattedFollowUp(bool isSi, [DateTime? referenceNow]) {
+    final days = daysUntilNextReview(referenceNow);
+    final target = effectiveEndDate;
+    if (days == null || target == null) {
+      return isSi
+          ? 'දින $durationDays ක ප්‍රතිකාරය'
+          : '$durationDays-day course';
+    }
+    final dateStr = formatDateOnly(target);
+    if (days > 0) {
+      return isSi
+          ? 'තව දින $days කින් ($dateStr)'
+          : 'In $days ${days == 1 ? 'day' : 'days'} ($dateStr)';
+    }
+    if (days == 0) {
+      return isSi
+          ? 'අද නැවත පරීක්ෂා කළ යුතුයි ($dateStr)'
+          : 'Review due today ($dateStr)';
+    }
+    final over = days.abs();
+    return isSi
+        ? 'දින $over ක් ඉකුත් වී ඇත ($dateStr)'
+        : '$over ${over == 1 ? 'day' : 'days'} overdue ($dateStr)';
+  }
+
+  String formattedMealTiming(bool isSi) {
+    switch (mealTiming.trim().toLowerCase()) {
+      case 'beforemeal':
+        return isSi ? 'කෑමට පෙර' : 'Before Meal';
+      case 'aftermeal':
+        return isSi ? 'කෑමට පසු' : 'After Meal';
+      case 'withmeal':
+        return isSi ? 'කෑම සමඟ' : 'With Meal';
+      case 'emptystomach':
+        return isSi ? 'හිස් බඩ' : 'Empty Stomach';
+      default:
+        return isSi ? 'ඕනෑම වේලාවක' : 'Any Time';
+    }
+  }
+
+  String formattedForm(bool isSi) {
+    switch (form.trim().toLowerCase()) {
+      case 'tablet':
+        return isSi ? 'පෙති' : 'Tablet';
+      case 'capsule':
+        return isSi ? 'කැප්සියුල්' : 'Capsule';
+      case 'syrup':
+        return isSi ? 'සිරප්' : 'Syrup';
+      case 'injection':
+        return isSi ? 'එන්නත්' : 'Injection';
+      case 'drops':
+        return isSi ? 'බිංදු' : 'Drops';
+      default:
+        return form.trim().isEmpty ? (isSi ? 'ඖෂධ' : 'Medicine') : form.trim();
+    }
+  }
+
+  String _fmtNum(num v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  String formattedSchedule(bool isSi) {
+    final parts = <String>[];
+    if (morningDose > 0) {
+      parts.add(isSi ? 'උදේ ${_fmtNum(morningDose)}' : 'Morning ${_fmtNum(morningDose)}');
+    }
+    if (afternoonDose > 0) {
+      parts.add(isSi ? 'දහවල් ${_fmtNum(afternoonDose)}' : 'Afternoon ${_fmtNum(afternoonDose)}');
+    }
+    if (eveningDose > 0) {
+      parts.add(isSi ? 'සවස ${_fmtNum(eveningDose)}' : 'Evening ${_fmtNum(eveningDose)}');
+    }
+    if (nightDose > 0) {
+      parts.add(isSi ? 'රාත්‍රී ${_fmtNum(nightDose)}' : 'Night ${_fmtNum(nightDose)}');
+    }
+    final meal = formattedMealTiming(isSi);
+    if (parts.isEmpty) return meal;
+    return '${parts.join(' • ')} • $meal';
+  }
+
+  factory DoctorPrescriptionSummary.fromBoardJson(Map<String, dynamic> m) {
+    DateTime? parseDt(dynamic raw) {
+      if (raw == null) return null;
+      return DateTime.tryParse(raw.toString());
+    }
+
+    return DoctorPrescriptionSummary(
+      id: (m['id'] ?? '').toString(),
+      doctorName: (m['doctorName'] ?? m['doctorId'] ?? 'Attending Doctor')
+          .toString()
+          .trim(),
+      medicineName: (m['medicineName'] ?? '').toString().trim(),
+      strength: (m['strength'] ?? '').toString().trim(),
+      form: (m['form'] ?? 'tablet').toString().trim(),
+      doseAmount: (m['doseAmount'] ?? '').toString().trim(),
+      morningDose: (m['morningDose'] as num?) ?? 0,
+      afternoonDose: (m['afternoonDose'] as num?) ?? 0,
+      eveningDose: (m['eveningDose'] as num?) ?? 0,
+      nightDose: (m['nightDose'] as num?) ?? 0,
+      mealTiming: (m['mealTiming'] ?? 'afterMeal').toString().trim(),
+      startDate: parseDt(m['startDate']),
+      endDate: parseDt(m['endDate']),
+      durationDays: (m['durationDays'] as num?)?.toInt() ?? 7,
+      instructions: (m['instructions'] ?? '').toString().trim(),
+      status: (m['status'] ?? 'active').toString().trim(),
+      stopReason: m['stopReason']?.toString().trim(),
+      createdAt: parseDt(m['createdAt']),
+      enteredBy: m['enteredBy']?.toString().trim(),
+    );
+  }
+}
+
 /// Immutable snapshot of all resident personal, family, emergency, medical,
 /// caregiver, and occupational details displayed in the Resident Detail view.
 class ResidentProfileDetails {
@@ -28,6 +227,8 @@ class ResidentProfileDetails {
   final String? pastOccupation;
   final String? additionalNotes;
   final List<String> activeMedications;
+  final List<DoctorPrescriptionSummary> doctorPrescriptions;
+  final bool isLoadingDoctorPrescriptions;
 
   const ResidentProfileDetails({
     required this.residentId,
@@ -51,6 +252,8 @@ class ResidentProfileDetails {
     this.pastOccupation,
     this.additionalNotes,
     this.activeMedications = const [],
+    this.doctorPrescriptions = const [],
+    this.isLoadingDoctorPrescriptions = false,
   });
 
   List<String> get parsedConditions {
@@ -1688,58 +1891,10 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
               ),
             ),
           ],
-          if (hasMeds) ...[
-            const SizedBox(height: 14),
-            Text(
-              isSinhala
-                  ? 'දැනට වෛද්‍යවරයා නියම කර ඇති ඖෂධ (Active Prescriptions):'
-                  : 'Active Prescribed Medications:',
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF0F766E),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: profile.activeMedications.map((med) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDFA),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF99F6E4)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.medication_outlined,
-                        size: 15,
-                        color: Color(0xFF0D9488),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          med,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF115E59),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+          // Auto-Filled Doctor Prescribing Details (Doctor, Prescribed Medicines,
+          // Last Check Date & Time, Days Until Next Review, Doctor Recommendations)
+          const SizedBox(height: 16),
+          _buildAutoFilledDoctorPrescribingSection(hasLegacyMeds: hasMeds),
           if (hasNotes) ...[
             const SizedBox(height: 14),
             Container(
@@ -1794,6 +1949,685 @@ class _ResidentFullProfileCardState extends State<ResidentFullProfileCard> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAutoFilledDoctorPrescribingSection({
+    required bool hasLegacyMeds,
+  }) {
+    final rxList = profile.doctorPrescriptions;
+    final activeRx = rxList.where((r) => r.isActive).toList();
+    final sortedRx = [
+      ...activeRx,
+      ...rxList.where((r) => !r.isActive),
+    ];
+
+    // Attending doctor(s) from prescriptions (latest first)
+    final uniqueDoctors = <String>[];
+    for (final rx in rxList) {
+      final doc = rx.doctorName.trim();
+      if (doc.isNotEmpty && !uniqueDoctors.contains(doc)) {
+        uniqueDoctors.add(doc);
+      }
+    }
+
+    // Latest doctor check timestamp (newest createdAt / startDate)
+    DoctorPrescriptionSummary? latestRx;
+    for (final rx in rxList) {
+      final rxDt = rx.createdAt ?? rx.startDate;
+      final curDt = latestRx?.createdAt ?? latestRx?.startDate;
+      if (latestRx == null ||
+          (rxDt != null && (curDt == null || rxDt.isAfter(curDt)))) {
+        latestRx = rx;
+      }
+    }
+
+    // Next follow-up review date from active prescriptions (nearest upcoming, else earliest overdue)
+    DoctorPrescriptionSummary? nextReviewRx;
+    final reviewPool = activeRx.isNotEmpty ? activeRx : rxList;
+    for (final rx in reviewPool) {
+      final days = rx.daysUntilNextReview();
+      if (days == null) continue;
+      if (nextReviewRx == null) {
+        nextReviewRx = rx;
+      } else {
+        final curDays = nextReviewRx.daysUntilNextReview() ?? 99999;
+        if (days >= 0 && curDays >= 0) {
+          if (days < curDays) nextReviewRx = rx;
+        } else if (days >= 0 && curDays < 0) {
+          nextReviewRx = rx;
+        } else if (days < 0 && curDays < 0) {
+          if (days > curDays) nextReviewRx = rx;
+        }
+      }
+    }
+
+    final int? nextDays = nextReviewRx?.daysUntilNextReview();
+    final Color reviewColor = nextDays == null
+        ? const Color(0xFF0F766E)
+        : (nextDays < 0
+            ? const Color(0xFFDC2626)
+            : (nextDays <= 2
+                ? const Color(0xFFD97706)
+                : const Color(0xFF059669)));
+    final Color reviewBg = nextDays == null
+        ? const Color(0xFFF0FDFA)
+        : (nextDays < 0
+            ? const Color(0xFFFEF2F2)
+            : (nextDays <= 2
+                ? const Color(0xFFFFFBEB)
+                : const Color(0xFFECFDF5)));
+
+    // Collect doctor recommendations / instructions across all prescriptions
+    final recommendations = <Map<String, String>>[];
+    for (final rx in sortedRx) {
+      if (rx.instructions.trim().isNotEmpty) {
+        recommendations.add({
+          'doctor': rx.doctorName,
+          'medicine': rx.strength.isNotEmpty
+              ? '${rx.medicineName} ${rx.strength}'
+              : rx.medicineName,
+          'text': rx.instructions.trim(),
+          'type': 'instruction',
+        });
+      }
+      if (!rx.isActive &&
+          rx.stopReason != null &&
+          rx.stopReason!.trim().isNotEmpty) {
+        recommendations.add({
+          'doctor': rx.doctorName,
+          'medicine': rx.medicineName,
+          'text': isSinhala
+              ? 'ඖෂධය නතර කිරීමේ හේතුව: ${rx.stopReason!.trim()}'
+              : 'Stop reason: ${rx.stopReason!.trim()}',
+          'type': 'stopped',
+        });
+      }
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF0D9488).withValues(alpha: 0.28),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F766E).withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0D9488), Color(0xFF4F46E5)],
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.medical_services_outlined,
+                  size: 17,
+                  color: Colors.white,
+                ),
+              ),
+              Text(
+                isSinhala
+                    ? 'වෛද්‍ය පරීක්ෂණ, නියම කළ ඖෂධ සහ වෛද්‍ය නිර්දේශ'
+                    : 'Doctor Prescriptions, Last Review & Clinical Instructions',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0F766E),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDFA),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFF99F6E4)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.sync_rounded,
+                      size: 12,
+                      color: Color(0xFF0F766E),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        isSinhala
+                            ? 'වෛද්‍ය බෙහෙත් පිටුවෙන් ස්වයංක්‍රීයව'
+                            : 'Auto-Filled from Doctor Prescribing',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F766E),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+
+          if (profile.isLoadingDoctorPrescriptions && rxList.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Color(0xFF0D9488),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      isSinhala
+                          ? 'වෛද්‍ය බෙහෙත් පිටුවෙන් තොරතුරු ලබාගනිමින්...'
+                          : 'Syncing doctor prescribing records...',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (rxList.isNotEmpty) ...[
+            // 1. 3 Key Clinical Summary Tiles: Doctor, Last Checked Date/Time, Next Review Countdown
+            LayoutBuilder(
+              builder: (context, summaryBox) {
+                final doctorTile = _buildDoctorClinicalTile(
+                  icon: Icons.person_search_rounded,
+                  color: const Color(0xFF4F46E5),
+                  bg: const Color(0xFFEEF2FF),
+                  label: isSinhala
+                      ? 'පරීක්ෂා කළ වෛද්‍යවරයා'
+                      : 'Attending Doctor',
+                  value: uniqueDoctors.isNotEmpty
+                      ? uniqueDoctors.join(', ')
+                      : (isSinhala ? 'වෛද්‍යවරයා' : 'Doctor'),
+                );
+                final lastCheckTile = _buildDoctorClinicalTile(
+                  icon: Icons.event_available_rounded,
+                  color: const Color(0xFF0284C7),
+                  bg: const Color(0xFFF0F9FF),
+                  label: isSinhala
+                      ? 'අවසන් වරට පරීක්ෂා කළ දිනය හා වේලාව'
+                      : 'Last Checked Date & Time',
+                  value: latestRx != null
+                      ? latestRx.formattedCheckedDateTime(isSinhala)
+                      : (isSinhala ? 'සඳහන් නැත' : 'Not recorded'),
+                );
+                final followUpTile = _buildDoctorClinicalTile(
+                  icon: Icons.calendar_month_rounded,
+                  color: reviewColor,
+                  bg: reviewBg,
+                  label: isSinhala
+                      ? 'නැවත වෛද්‍යවරයාට පෙන්විය යුත්තේ'
+                      : 'Next Doctor Follow-Up',
+                  value: nextReviewRx != null
+                      ? nextReviewRx.formattedFollowUp(isSinhala)
+                      : (isSinhala ? 'සඳහන් නැත' : 'Not scheduled'),
+                );
+
+                if (summaryBox.maxWidth < 640) {
+                  return Column(
+                    children: [
+                      doctorTile,
+                      const SizedBox(height: 8),
+                      lastCheckTile,
+                      const SizedBox(height: 8),
+                      followUpTile,
+                    ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: doctorTile),
+                    const SizedBox(width: 10),
+                    Expanded(child: lastCheckTile),
+                    const SizedBox(width: 10),
+                    Expanded(child: followUpTile),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 14),
+
+            // 2. Doctor Prescribed Medicines Detailed List
+            Text(
+              isSinhala
+                  ? 'වෛද්‍යවරයා නියම කළ ඖෂධ (${sortedRx.length}):'
+                  : 'Prescribed Medicines (${sortedRx.length}):',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F766E),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Column(
+              children: sortedRx.map((rx) {
+                final isAct = rx.isActive;
+                final startStr = rx.startDate != null
+                    ? DoctorPrescriptionSummary.formatDateOnly(rx.startDate!)
+                    : '';
+                final endStr = rx.effectiveEndDate != null
+                    ? DoctorPrescriptionSummary.formatDateOnly(rx.effectiveEndDate!)
+                    : '';
+                return Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: isAct
+                        ? const Color(0xFFF0FDFA)
+                        : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: isAct
+                          ? const Color(0xFF99F6E4)
+                          : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.medication_rounded,
+                            size: 17,
+                            color: isAct
+                                ? const Color(0xFF0D9488)
+                                : AppColors.muted,
+                          ),
+                          Text(
+                            rx.strength.isNotEmpty
+                                ? '${rx.medicineName} ${rx.strength}'
+                                : rx.medicineName,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: isAct
+                                  ? const Color(0xFF115E59)
+                                  : AppColors.muted,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isAct
+                                    ? const Color(0xFF5EEAD4)
+                                    : const Color(0xFFCBD5E1),
+                              ),
+                            ),
+                            child: Text(
+                              rx.doseAmount.isNotEmpty
+                                  ? '${rx.doseAmount} • ${rx.formattedForm(isSinhala)}'
+                                  : rx.formattedForm(isSinhala),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.navy,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isAct
+                                  ? const Color(0xFFDCFCE7)
+                                  : const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              isAct
+                                  ? (isSinhala ? 'සක්‍රීයයි' : 'Active')
+                                  : (isSinhala ? 'නතර කළා' : rx.status),
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: isAct
+                                    ? const Color(0xFF15803D)
+                                    : AppColors.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 5,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.schedule_rounded,
+                                size: 13.5,
+                                color: Color(0xFF0F766E),
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  rx.formattedSchedule(isSinhala),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.navy,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.date_range_rounded,
+                                size: 13.5,
+                                color: Color(0xFF4F46E5),
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  startStr.isNotEmpty && endStr.isNotEmpty
+                                      ? (isSinhala
+                                          ? 'දින ${rx.durationDays} ($startStr → $endStr) • ${rx.formattedFollowUp(isSinhala)}'
+                                          : '${rx.durationDays} days ($startStr → $endStr) • ${rx.formattedFollowUp(isSinhala)}')
+                                      : rx.formattedFollowUp(isSinhala),
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF4338CA),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        isSinhala
+                            ? 'වෛද්‍ය: ${rx.doctorName} • පරීක්ෂා කළේ: ${rx.formattedCheckedDateTime(true)}'
+                            : 'Doctor: ${rx.doctorName} • Checked: ${rx.formattedCheckedDateTime(false)}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+
+            // 3. Doctor Recommendations & Clinical Instructions Box
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F3FF),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: const Color(0xFFDDD6FE)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.assignment_turned_in_outlined,
+                        size: 16,
+                        color: Color(0xFF6D28D9),
+                      ),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          isSinhala
+                              ? 'වෛද්‍යවරයාගේ නිර්දේශ සහ උපදෙස් (Doctor Recommendations)'
+                              : "Doctor's Recommendations & Instructions",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF5B21B6),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (recommendations.isEmpty)
+                    Text(
+                      isSinhala
+                          ? 'අමතර විශේෂ උපදෙස් සටහන් කර නැත — නියම කළ මාත්‍රාව සහ ආහාර වේලාවට අනුව ඖෂධ ලබා දෙන්න.'
+                          : 'No extra written notes — follow the prescribed dose schedule and meal timing above.',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.body,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  else
+                    Column(
+                      children: recommendations.map((rec) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(top: 5),
+                                child: Icon(
+                                  Icons.circle,
+                                  size: 6,
+                                  color: Color(0xFF7C3AED),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.navy,
+                                      height: 1.45,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: '${rec['medicine']} (${rec['doctor']}): ',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF4C1D95),
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: rec['text'],
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                ],
+              ),
+            ),
+          ] else if (hasLegacyMeds) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: profile.activeMedications.map((med) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FDFA),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFF99F6E4)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.medication_outlined,
+                        size: 15,
+                        color: Color(0xFF0D9488),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          med,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF115E59),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ] else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Text(
+                isSinhala
+                    ? 'වෛද්‍ය බෙහෙත් (Doctor Prescribing) පිටුවේ මෙම වැඩිහිටියාට ඖෂධ නියම කළ විගස, පරීක්ෂා කළ වෛද්‍යවරයා, ඖෂධ, අවසන් පරීක්ෂණ දිනය/වේලාව, නැවත පරීක්ෂා කළ යුතු දින ගණන සහ වෛද්‍ය නිර්දේශ මෙහි ස්වයංක්‍රීයව දිස්වේ.'
+                    : 'Once medicines are prescribed on the Doctor Prescribing page for this resident, the attending doctor, prescribed medicines, check date/time, follow-up countdown, and doctor instructions will auto-fill here.',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.muted,
+                  height: 1.45,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDoctorClinicalTile({
+    required IconData icon,
+    required Color color,
+    required Color bg,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 16, color: color),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: color.withValues(alpha: 0.85),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
