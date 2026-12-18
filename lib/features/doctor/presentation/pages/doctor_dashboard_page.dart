@@ -9,6 +9,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/carevora_avatar.dart';
 import '../../../auth/application/auth_controller.dart';
 import '../../application/doctor_providers.dart';
+import '../../application/pharmacy_prescription_exporter.dart';
+import '../../application/pharmacy_prescription_pdf_builder.dart';
 import '../../domain/models.dart';
 import '../widgets/allergy_warning_dialog.dart';
 
@@ -39,6 +41,11 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
   MealTiming? _mealTiming;
   PrescriptionType _rxType = PrescriptionType.regular;
   DateTime _startDate = DateTime.now();
+
+  // Multi-medicine prescription draft queue (allows marking multiple medicines
+  // in one prescription visit and exporting them all to a Pharmacy PDF)
+  final List<Prescription> _queuedMedicines = [];
+  bool _isBatchSaving = false;
 
   // Active Prescriptions Tab Filters
   String _rxSearchQuery = '';
@@ -112,55 +119,65 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
     };
   }
 
-  Future<void> _handlePrescribeSubmit(bool isSi) async {
-    if (_selectedResident == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isSi ? 'කරුණාකර පළමුව නේවාසිකයෙකු තෝරන්න.' : 'Please select a resident first.'),
-        ),
-      );
-      return;
+  String? _resolveSelectedDoctorName(AuthState authState) {
+    if (authState.isDoctor) {
+      return authState.userName?.trim().isNotEmpty == true
+          ? authState.userName!.trim()
+          : 'Doctor';
     }
-    final authState = ref.read(authProvider).state;
-    final String? doctorName = authState.isDoctor
-        ? (authState.userName?.trim().isNotEmpty == true ? authState.userName!.trim() : 'Doctor')
-        : (_useCustomDoctor
-            ? (_customDoctorController.text.trim().isEmpty ? null : _customDoctorController.text.trim())
-            : _selectedDoctorName);
-
-    if (doctorName == null || doctorName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isSi ? 'කරුණාකර නියම කළ වෛද්‍යවරයා තෝරන්න.' : 'Please select the prescribing doctor.'),
-        ),
-      );
-      return;
+    if (_useCustomDoctor) {
+      final c = _customDoctorController.text.trim();
+      return c.isEmpty ? null : c;
     }
+    return _selectedDoctorName;
+  }
 
+  void _clearCurrentMedicineInputs() {
+    _medNameController.clear();
+    _strengthController.clear();
+    _doseAmountController.clear();
+    _durationDaysController.clear();
+    _instructionsController.clear();
+    _selectedForm = null;
+    _mealTiming = null;
+    _pattern = const DosePattern();
+  }
+
+  Future<Prescription?> _validateAndBuildCurrentMedicine({
+    required Resident resident,
+    required String doctorName,
+    required bool isSi,
+  }) async {
     final medName = _medNameController.text.trim();
     if (medName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isSi ? 'කරුණාකර බෙහෙතේ නම ඇතුළත් කරන්න.' : 'Medicine name is required.'),
+          content: Text(isSi
+              ? 'කරුණාකර බෙහෙතේ නම ඇතුළත් කරන්න.'
+              : 'Medicine name is required.'),
         ),
       );
-      return;
+      return null;
     }
     if (_selectedForm == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isSi ? 'කරුණාකර බෙහෙත් වර්ගය තෝරන්න.' : 'Please select a medicine form.'),
+          content: Text(isSi
+              ? 'කරුණාකර බෙහෙත් වර්ගය තෝරන්න.'
+              : 'Please select a medicine form.'),
         ),
       );
-      return;
+      return null;
     }
     if (_mealTiming == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isSi ? 'කරුණාකර ආහාර වේලාව තෝරන්න.' : 'Please select meal timing.'),
+          content: Text(isSi
+              ? 'කරුණාකර ආහාර වේලාව තෝරන්න.'
+              : 'Please select meal timing.'),
         ),
       );
-      return;
+      return null;
     }
     if (!_pattern.hasAnyDose) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -172,23 +189,25 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
           ),
         ),
       );
-      return;
+      return null;
     }
     final parsedDuration = int.tryParse(_durationDaysController.text.trim());
     if (parsedDuration == null || parsedDuration <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isSi ? 'කරුණාකර දින ගණන තෝරන්න හෝ ඇතුළත් කරන්න.' : 'Please select or enter the duration in days.'),
+          content: Text(isSi
+              ? 'කරුණාකර දින ගණන තෝරන්න හෝ ඇතුළත් කරන්න.'
+              : 'Please select or enter the duration in days.'),
         ),
       );
-      return;
+      return null;
     }
-
-    final resident = _selectedResident!;
 
     // 1. Allergy Check
     final matchingAllergy = resident.allergies.firstWhere(
-      (a) => medName.toLowerCase().contains(a.toLowerCase()) || a.toLowerCase().contains(medName.toLowerCase()),
+      (a) =>
+          medName.toLowerCase().contains(a.toLowerCase()) ||
+          a.toLowerCase().contains(medName.toLowerCase()),
       orElse: () => '',
     );
     if (matchingAllergy.isNotEmpty) {
@@ -201,19 +220,21 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
           onOverrideApproved: (_) {},
         ),
       );
-      if (approved != true) return;
+      if (approved != true) return null;
     }
 
-    // 2. Duplicate Active Prescription Warning
-    final existingRx = ref
-        .read(prescriptionsProvider)
-        .where(
-          (rx) =>
-              rx.residentId == resident.id &&
-              rx.status == PrescriptionStatus.active &&
-              rx.medicineName.toLowerCase() == medName.toLowerCase(),
-        )
-        .toList();
+    // 2. Duplicate Check (Active DB + Current Queue)
+    final existingRx = [
+      ...ref.read(prescriptionsProvider).where(
+            (rx) =>
+                rx.residentId == resident.id &&
+                rx.status == PrescriptionStatus.active &&
+                rx.medicineName.toLowerCase() == medName.toLowerCase(),
+          ),
+      ..._queuedMedicines.where(
+        (rx) => rx.medicineName.toLowerCase() == medName.toLowerCase(),
+      ),
+    ];
 
     if (existingRx.isNotEmpty && mounted) {
       final proceed = await showDialog<bool>(
@@ -222,12 +243,15 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text(
             isSi ? 'දැනටමත් ඇති බෙහෙතකි' : 'Duplicate Prescription Warning',
-            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.riskModerate),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: AppColors.riskModerate,
+            ),
           ),
           content: Text(
             isSi
-                ? '${_displayResidentName(resident, true)} හට දැනටමත් $medName (${existingRx.first.strength}) සක්‍රීයව ඇත. නැවතත් එකතු කරන්නද?'
-                : '${resident.name} already has an active prescription for $medName (${existingRx.first.strength}). Add another anyway?',
+                ? '${_displayResidentName(resident, true)} හට දැනටමත් $medName (${existingRx.first.strength}) ලැයිස්තුවේ/සක්‍රීයව ඇත. නැවතත් එකතු කරන්නද?'
+                : '${resident.name} already has $medName (${existingRx.first.strength}) active or in this list. Add another anyway?',
           ),
           actions: [
             TextButton(
@@ -235,7 +259,9 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
               child: Text(isSi ? 'අවලංගු කරන්න' : 'Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4F46E5)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF4F46E5),
+              ),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(
                 isSi ? 'එකතු කරන්න' : 'Add Anyway',
@@ -245,70 +271,551 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
           ],
         ),
       );
-      if (proceed != true) return;
+      if (proceed != true) return null;
     }
 
     final duration = parsedDuration.clamp(1, 365);
-    final newRx = Prescription(
-      id: 'TEMP-${DateTime.now().millisecondsSinceEpoch}',
+    return Prescription(
+      id: 'TEMP-${DateTime.now().millisecondsSinceEpoch}-${_queuedMedicines.length}',
       residentId: resident.id,
       doctorId: doctorName,
       medicineName: medName,
-      strength: _strengthController.text.trim().isEmpty ? '500mg' : _strengthController.text.trim(),
+      strength: _strengthController.text.trim().isEmpty
+          ? '500mg'
+          : _strengthController.text.trim(),
       form: _selectedForm!,
-      doseAmount: _doseAmountController.text.trim().isEmpty ? '1 tablet' : _doseAmountController.text.trim(),
+      doseAmount: _doseAmountController.text.trim().isEmpty
+          ? '1 tablet'
+          : _doseAmountController.text.trim(),
       pattern: _pattern,
       mealTiming: _mealTiming!,
       startDate: _startDate,
       durationDays: duration,
-      endDate: DateTime(_startDate.year, _startDate.month, _startDate.day).add(Duration(days: duration - 1)),
+      endDate: DateTime(_startDate.year, _startDate.month, _startDate.day)
+          .add(Duration(days: duration - 1)),
       instructions: _instructionsController.text.trim(),
       type: _rxType,
       status: PrescriptionStatus.active,
       createdAt: DateTime.now(),
     );
+  }
 
-    final repo = ref.read(mockDataRepositoryProvider);
-    final saved = await repo.createPrescriptionInDb(
-      rx: newRx,
-      enteredBy: authState.userName ?? 'Caregiver',
-      token: authState.token,
-    );
-
-    if (!mounted) return;
-    if (saved) {
+  Future<void> _handleAddMedicineToQueue(bool isSi) async {
+    if (_selectedResident == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF059669),
-          content: Text(
-            isSi
-                ? '$medName දත්ත ගබඩාවට සුරැකි අතර දිනපතා බෙහෙත් පුවරුවට එක් කළා!'
-                : '$medName saved to database and scheduled on the Live Medicine Board!',
-          ),
+          content: Text(isSi
+              ? 'කරුණාකර පළමුව නේවාසිකයෙකු තෝරන්න.'
+              : 'Please select a resident first.'),
         ),
       );
+      return;
+    }
+    final authState = ref.read(authProvider).state;
+    final doctorName = _resolveSelectedDoctorName(authState);
+    if (doctorName == null || doctorName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isSi
+              ? 'කරුණාකර නියම කළ වෛද්‍යවරයා තෝරන්න.'
+              : 'Please select the prescribing doctor.'),
+        ),
+      );
+      return;
+    }
+
+    final built = await _validateAndBuildCurrentMedicine(
+      resident: _selectedResident!,
+      doctorName: doctorName,
+      isSi: isSi,
+    );
+    if (built == null || !mounted) return;
+
+    setState(() {
+      _queuedMedicines.add(built);
+      _clearCurrentMedicineInputs();
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: const Color(0xFF0D9488),
+        behavior: SnackBarBehavior.floating,
+        content: Text(
+          isSi
+              ? '${built.medicineName} ${built.strength} බෙහෙත් වට්ටෝරුවට එක් කළා! (මුළු බෙහෙත්: ${_queuedMedicines.length}) — තවත් බෙහෙතක් එක් කරන්න හෝ සුරකින්න.'
+              : '${built.medicineName} ${built.strength} added to prescription (${_queuedMedicines.length} total) — add another or save all.',
+        ),
+      ),
+    );
+  }
+
+  void _exportPharmacyPrescriptionPdf({
+    required Resident resident,
+    required List<Prescription> prescriptions,
+    required bool isSi,
+    String? attendingDoctor,
+  }) {
+    if (prescriptions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isSi
+              ? 'PDF සෑදීමට අවම වශයෙන් එක් ඖෂධයක්වත් තිබිය යුතුයි.'
+              : 'At least one medicine is required to generate a Prescription PDF.'),
+        ),
+      );
+      return;
+    }
+    final auth = ref.read(authProvider).state;
+    final facility = auth.elderHomeName ?? 'Carevora Senior Living';
+    final now = DateTime.now();
+    final bytes = PharmacyPrescriptionPdfBuilder.buildPdfBytes(
+      resident: resident,
+      prescriptions: prescriptions,
+      facilityName: facility,
+      attendingDoctorName: attendingDoctor,
+      recordedBy: auth.userName,
+      issuedAt: now,
+    );
+    final fileName =
+        PharmacyPrescriptionPdfBuilder.buildSuggestedFileName(resident, now);
+    final ok = downloadPharmacyPrescriptionPdf(bytes, fileName);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor:
+            ok ? const Color(0xFF059669) : const Color(0xFFD97706),
+        content: Text(
+          ok
+              ? (isSi
+                  ? 'ෆාමසි බෙහෙත් වට්ටෝරුව PDF ලෙස බාගත විය ($fileName)!'
+                  : 'Pharmacy Prescription PDF downloaded ($fileName)!')
+              : (isSi
+                  ? 'PDF බාගැනීම Web browser හරහා පමණක් ක්‍රියා කරයි.'
+                  : 'Direct PDF download is supported in web browsers.'),
+        ),
+      ),
+    );
+  }
+
+  void _openPrintPharmacyPrescription({
+    required Resident resident,
+    required List<Prescription> prescriptions,
+    required bool isSi,
+    String? attendingDoctor,
+  }) {
+    if (prescriptions.isEmpty) return;
+    final auth = ref.read(authProvider).state;
+    final htmlDoc = PharmacyPrescriptionPdfBuilder.buildPrintableHtml(
+      resident: resident,
+      prescriptions: prescriptions,
+      facilityName: auth.elderHomeName ?? 'Carevora Senior Living',
+      attendingDoctorName: attendingDoctor,
+      issuedAt: DateTime.now(),
+    );
+    final opened = openPrintablePrescriptionSheet(htmlDoc);
+    if (!opened && mounted) {
+      _exportPharmacyPrescriptionPdf(
+        resident: resident,
+        prescriptions: prescriptions,
+        isSi: isSi,
+        attendingDoctor: attendingDoctor,
+      );
+    }
+  }
+
+  Future<void> _showPharmacyPrescriptionDialog({
+    required Resident resident,
+    required List<Prescription> prescriptions,
+    required bool isSi,
+    required bool justSaved,
+    String? attendingDoctor,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final screenW = MediaQuery.of(ctx).size.width;
+        final dialogW = screenW > 700 ? 640.0 : screenW * 0.94;
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: dialogW,
+              maxHeight: MediaQuery.of(ctx).size.height * 0.86,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF0D9488)],
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: const Center(
+                            child: Text(
+                              '℞',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                justSaved
+                                    ? (isSi
+                                        ? 'වෛද්‍ය බෙහෙත් වට්ටෝරුව සුරැකුණා!'
+                                        : 'Prescription Saved Successfully!')
+                                    : (isSi
+                                        ? 'ෆාමසි බෙහෙත් වට්ටෝරුව (Pharmacy Rx)'
+                                        : 'Official Pharmacy Prescription (Rx)'),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${_displayResidentName(resident, isSi)} • ${isSi ? 'කාමරය' : 'Room'} ${resident.roomNo} • ${prescriptions.length} ${isSi ? 'ඖෂධ' : 'Medicines'}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          icon: const Icon(Icons.close_rounded, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF0FDFA),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFF99F6E4)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.local_pharmacy_outlined,
+                                    color: Color(0xFF0F766E), size: 19),
+                                const SizedBox(width: 9),
+                                Expanded(
+                                  child: Text(
+                                    isSi
+                                        ? 'පහත සියලුම ඖෂධ එකම PDF බෙහෙත් වට්ටෝරුවක් ලෙස බාගත කර ෆාමසියකට රැගෙන යා හැකියි.'
+                                        : 'All medicines below are bundled into one pharmacy-ready PDF prescription slip with estimated dispense quantities.',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF115E59),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          ...List.generate(prescriptions.length, (idx) {
+                            final rx = prescriptions[idx];
+                            final estQty = PharmacyPrescriptionPdfBuilder
+                                .estimateTotalUnits(rx);
+                            return Container(
+                              width: double.infinity,
+                              margin: const EdgeInsets.only(bottom: 9),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFAF9FF),
+                                borderRadius: BorderRadius.circular(13),
+                                border:
+                                    Border.all(color: const Color(0xFFDDD6FE)),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 26,
+                                    height: 26,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF4F46E5),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '${idx + 1}',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${rx.medicineName} ${rx.strength}'.trim(),
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.navy,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          '${rx.doseAmount} (${_formLabel(rx.form, isSi)}) • ${rx.pattern.summary} • ${_mealLabel(rx.mealTiming, isSi)}',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF4338CA),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          isSi
+                                              ? 'දින ${rx.durationDays} • ඇස්තමේන්තු ප්‍රමාණය: $estQty • ${rx.doctorId}'
+                                              : '${rx.durationDays} days • Est. Pharmacy Qty: $estQty • ${rx.doctorId}',
+                                          style: const TextStyle(
+                                            fontSize: 11.5,
+                                            color: AppColors.muted,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        if (rx.instructions.trim().isNotEmpty) ...[
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${isSi ? 'උපදෙස්:' : 'Note:'} ${rx.instructions.trim()}',
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              color: Color(0xFF6D28D9),
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF8FAFC),
+                      border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                    ),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: Text(
+                            isSi ? 'වසන්න' : 'Close',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _openPrintPharmacyPrescription(
+                            resident: resident,
+                            prescriptions: prescriptions,
+                            isSi: isSi,
+                            attendingDoctor: attendingDoctor,
+                          ),
+                          icon: const Icon(Icons.print_rounded, size: 17),
+                          label: Text(
+                            isSi
+                                ? 'මුද්‍රණය / Print (සිංහල + EN)'
+                                : 'Print / Save PDF',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF4F46E5),
+                            side: const BorderSide(color: Color(0xFF818CF8)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: () => _exportPharmacyPrescriptionPdf(
+                            resident: resident,
+                            prescriptions: prescriptions,
+                            isSi: isSi,
+                            attendingDoctor: attendingDoctor,
+                          ),
+                          icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                          label: Text(
+                            isSi
+                                ? 'ෆාමසි PDF බාගන්න'
+                                : 'Download Pharmacy PDF',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0D9488),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _handlePrescribeSubmit(bool isSi) async {
+    if (_selectedResident == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isSi
+              ? 'කරුණාකර පළමුව නේවාසිකයෙකු තෝරන්න.'
+              : 'Please select a resident first.'),
+        ),
+      );
+      return;
+    }
+    final authState = ref.read(authProvider).state;
+    final doctorName = _resolveSelectedDoctorName(authState);
+
+    if (doctorName == null || doctorName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isSi
+              ? 'කරුණාකර නියම කළ වෛද්‍යවරයා තෝරන්න.'
+              : 'Please select the prescribing doctor.'),
+        ),
+      );
+      return;
+    }
+
+    final resident = _selectedResident!;
+    final batchToSave = List<Prescription>.from(_queuedMedicines);
+    final hasCurrentFormInput = _medNameController.text.trim().isNotEmpty;
+
+    if (batchToSave.isEmpty || hasCurrentFormInput) {
+      final currentBuilt = await _validateAndBuildCurrentMedicine(
+        resident: resident,
+        doctorName: doctorName,
+        isSi: isSi,
+      );
+      if (currentBuilt == null) return;
+      batchToSave.add(currentBuilt);
+    }
+
+    setState(() => _isBatchSaving = true);
+    final repo = ref.read(mockDataRepositoryProvider);
+    final savedList = <Prescription>[];
+    String? firstError;
+
+    for (final rx in batchToSave) {
+      final ok = await repo.createPrescriptionInDb(
+        rx: rx,
+        enteredBy: authState.userName ?? 'Caregiver',
+        token: authState.token,
+      );
+      if (ok) {
+        savedList.add(rx);
+      } else {
+        firstError ??= repo.lastError;
+      }
+    }
+
+    if (!mounted) return;
+    setState(() => _isBatchSaving = false);
+
+    if (savedList.isNotEmpty) {
       setState(() {
-        _medNameController.clear();
-        _strengthController.clear();
-        _doseAmountController.clear();
-        _durationDaysController.clear();
-        _instructionsController.clear();
-        _selectedForm = null;
-        _mealTiming = null;
-        _pattern = const DosePattern();
+        _queuedMedicines.clear();
+        _clearCurrentMedicineInputs();
         if (!authState.isDoctor) {
           _selectedDoctorName = null;
           _useCustomDoctor = false;
           _customDoctorController.clear();
         }
-        _selectedTabIndex = 1;
       });
+
+      final allActiveForResident = ref
+          .read(prescriptionsProvider)
+          .where((p) =>
+              p.residentId == resident.id &&
+              p.status == PrescriptionStatus.active)
+          .toList();
+      final pdfMeds =
+          allActiveForResident.isNotEmpty ? allActiveForResident : savedList;
+
+      await _showPharmacyPrescriptionDialog(
+        resident: resident,
+        prescriptions: pdfMeds,
+        isSi: isSi,
+        justSaved: true,
+        attendingDoctor: doctorName,
+      );
+
+      if (mounted) {
+        setState(() => _selectedTabIndex = 1);
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: const Color(0xFFDC2626),
           content: Text(
-            repo.lastError ??
+            firstError ??
                 (isSi
                     ? 'සුරැකීම අසාර්ථකයි. කරුණාකර backend සේවාව ක්‍රියාත්මකදැයි බලන්න.'
                     : 'Could not save prescription to database. Please verify backend is running.'),
@@ -1186,21 +1693,52 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF6D28D9)),
                     ),
                     ...quickMeds.map((qm) {
+                      final inQueue = _queuedMedicines.any(
+                        (item) =>
+                            item.medicineName.toLowerCase() ==
+                            qm.name.toLowerCase(),
+                      );
                       return ActionChip(
-                        avatar: const Icon(LucideIcons.sparkles, size: 13, color: Color(0xFF6D28D9)),
+                        avatar: Icon(
+                          inQueue ? LucideIcons.checkCircle2 : LucideIcons.sparkles,
+                          size: 14,
+                          color: inQueue
+                              ? const Color(0xFF059669)
+                              : const Color(0xFF6D28D9),
+                        ),
                         label: Text(
                           '${qm.name} ${qm.strength}',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.navy),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: inQueue
+                                ? const Color(0xFF065F46)
+                                : AppColors.navy,
+                          ),
                         ),
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFFDDD6FE)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        backgroundColor:
+                            inQueue ? const Color(0xFFECFDF5) : Colors.white,
+                        side: BorderSide(
+                          color: inQueue
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFFDDD6FE),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         onPressed: () {
                           setState(() {
                             _medNameController.text = qm.name;
                             _strengthController.text = qm.strength;
                             _selectedForm = qm.form;
                             _doseAmountController.text = qm.dose;
+                            _mealTiming ??= MealTiming.afterMeal;
+                            if (_durationDaysController.text.trim().isEmpty) {
+                              _durationDaysController.text = '14';
+                            }
+                            if (!_pattern.hasAnyDose) {
+                              _pattern = const DosePattern(morning: 1);
+                            }
                           });
                         },
                       );
@@ -1549,7 +2087,215 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
             ),
           ),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
+
+          // Add Current Medicine to Multi-Medicine Prescription Queue Button
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: (_isBatchSaving || repo.isSaving)
+                  ? null
+                  : () => _handleAddMedicineToQueue(isSi),
+              icon: const Icon(LucideIcons.plusCircle, size: 19),
+              label: Text(
+                isSi
+                    ? 'මෙම බෙහෙත වට්ටෝරුවට එක් කර තවත් බෙහෙතක් තෝරන්න'
+                    : 'Add Medicine to Prescription List (Add More Medicines)',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFFF0FDFA),
+                side: const BorderSide(color: Color(0xFF14B8A6), width: 1.5),
+                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ),
+
+          // Queued Multi-Medicine Basket Card
+          if (_queuedMedicines.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFF5F3FF), Color(0xFFF0FDFA)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: const Color(0xFF6D28D9).withValues(alpha: 0.3),
+                  width: 1.4,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF4F46E5),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              LucideIcons.listChecks,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Flexible(
+                            child: Text(
+                              isSi
+                                  ? 'වට්ටෝරුවට එක් කළ බෙහෙත් (${_queuedMedicines.length})'
+                                  : 'Prescription Medicine List (${_queuedMedicines.length})',
+                              style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.navy,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_selectedResident != null)
+                        OutlinedButton.icon(
+                          onPressed: () => _showPharmacyPrescriptionDialog(
+                            resident: _selectedResident!,
+                            prescriptions: _queuedMedicines,
+                            isSi: isSi,
+                            justSaved: false,
+                            attendingDoctor: _resolveSelectedDoctorName(auth),
+                          ),
+                          icon: const Icon(Icons.picture_as_pdf_rounded, size: 15),
+                          label: Text(
+                            isSi ? 'PDF පෙරදසුන' : 'Preview Pharmacy PDF',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF0F766E),
+                            backgroundColor: Colors.white,
+                            side: const BorderSide(color: Color(0xFF5EEAD4)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ...List.generate(_queuedMedicines.length, (idx) {
+                    final item = _queuedMedicines[idx];
+                    final estQty =
+                        PharmacyPrescriptionPdfBuilder.estimateTotalUnits(item);
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: const Color(0xFFDDD6FE)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEDE9FE),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${idx + 1}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF5B21B6),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${item.medicineName} ${item.strength}'.trim(),
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.navy,
+                                  ),
+                                ),
+                                Text(
+                                  '${item.doseAmount} (${_formLabel(item.form, isSi)}) • ${item.pattern.summary} • ${_mealLabel(item.mealTiming, isSi)} • ${isSi ? 'දින ${item.durationDays} (ප්‍රමාණය ~$estQty)' : '${item.durationDays}d (Qty ~$estQty)'}',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: AppColors.muted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (item.instructions.trim().isNotEmpty)
+                                  Text(
+                                    '${isSi ? 'උපදෙස්:' : 'Note:'} ${item.instructions.trim()}',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF6D28D9),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: isSi ? 'ඉවත් කරන්න' : 'Remove',
+                            onPressed: () {
+                              setState(() => _queuedMedicines.removeAt(idx));
+                            },
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 19,
+                              color: Color(0xFFDC2626),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 20),
 
           // Submit CTA Button
           SizedBox(
@@ -1570,27 +2316,41 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
                 ],
               ),
               child: ElevatedButton.icon(
-                onPressed: repo.isSaving ? null : () => _handlePrescribeSubmit(isSi),
-                icon: repo.isSaving
+                onPressed: (_isBatchSaving || repo.isSaving)
+                    ? null
+                    : () => _handlePrescribeSubmit(isSi),
+                icon: (_isBatchSaving || repo.isSaving)
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Icon(LucideIcons.checkCircle2, size: 20),
                 label: Text(
-                  repo.isSaving
+                  (_isBatchSaving || repo.isSaving)
                       ? (isSi ? 'දත්ත ගබඩාවට සුරකිමින්...' : 'Saving to Database...')
-                      : (isSi
-                          ? 'සුරැක දිනපතා බෙහෙත් පුවරුවට එක් කරන්න'
-                          : 'Save Prescription & Schedule on Live Board'),
+                      : (_queuedMedicines.isNotEmpty
+                          ? (isSi
+                              ? 'සියලු බෙහෙත් (${_queuedMedicines.length + (_medNameController.text.trim().isNotEmpty ? 1 : 0)}) සුරැක ෆාමසි PDF ලබාගන්න'
+                              : 'Save All (${_queuedMedicines.length + (_medNameController.text.trim().isNotEmpty ? 1 : 0)}) & Get Pharmacy PDF')
+                          : (isSi
+                              ? 'සුරැක දිනපතා බෙහෙත් පුවරුවට එක් කරන්න (PDF සහිතව)'
+                              : 'Save Prescription, Schedule & Get Pharmacy PDF')),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                  textStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -1604,7 +2364,12 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
     final selected = _selectedResident?.id == r.id;
     final dName = _displayResidentName(r, isSi);
     return InkWell(
-      onTap: () => setState(() => _selectedResident = r),
+      onTap: () => setState(() {
+            if (_selectedResident?.id != r.id) {
+              _queuedMedicines.clear();
+            }
+            _selectedResident = r;
+          }),
       borderRadius: BorderRadius.circular(13),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -2274,6 +3039,39 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
                 );
               }).toList(),
             ),
+          if (sel != null && list.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _showPharmacyPrescriptionDialog(
+                  resident: sel,
+                  prescriptions: list,
+                  isSi: isSi,
+                  justSaved: false,
+                ),
+                icon: const Icon(Icons.picture_as_pdf_rounded, size: 17),
+                label: Text(
+                  isSi
+                      ? 'සියලු බෙහෙත් ෆාමසි PDF ලබාගන්න (${list.length})'
+                      : 'Download Full Pharmacy PDF (${list.length})',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D9488),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -2551,17 +3349,64 @@ class _DoctorDashboardPageState extends ConsumerState<DoctorDashboardPage> {
                           ),
                         ],
                       ),
-                      if (isActive)
-                        OutlinedButton.icon(
-                          onPressed: () => _confirmStopPrescription(rx, auth, isSi),
-                          icon: const Icon(LucideIcons.stopCircle, size: 15),
-                          label: Text(isSi ? 'නවතන්න' : 'Stop'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFDC2626),
-                            side: const BorderSide(color: Color(0xFFFCA5A5)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (res != null)
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                final residentAllActive = prescriptions
+                                    .where((p) =>
+                                        p.residentId == res.id &&
+                                        p.status == PrescriptionStatus.active)
+                                    .toList();
+                                _showPharmacyPrescriptionDialog(
+                                  resident: res,
+                                  prescriptions: residentAllActive.isNotEmpty
+                                      ? residentAllActive
+                                      : [rx],
+                                  isSi: isSi,
+                                  justSaved: false,
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.picture_as_pdf_rounded,
+                                size: 15,
+                              ),
+                              label: Text(
+                                isSi ? 'ෆාමසි PDF' : 'Pharmacy PDF',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF0F766E),
+                                backgroundColor: const Color(0xFFF0FDFA),
+                                side: const BorderSide(
+                                  color: Color(0xFF5EEAD4),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                          if (isActive)
+                            OutlinedButton.icon(
+                              onPressed: () =>
+                                  _confirmStopPrescription(rx, auth, isSi),
+                              icon: const Icon(LucideIcons.stopCircle, size: 15),
+                              label: Text(isSi ? 'නවතන්න' : 'Stop'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFFDC2626),
+                                side: const BorderSide(color: Color(0xFFFCA5A5)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 );
