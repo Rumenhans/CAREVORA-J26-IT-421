@@ -1,0 +1,21 @@
+{
+  "phase_id": "CAREVORA_PHASE_V3_8_1_SECURITY_TESTS",
+  "synthetic_data_only": true,
+  "real_participant_audio_used": false,
+  "crypto_backend": "openssl_evp_aes_256_gcm",
+  "tests_run": 8,
+  "failures": 0,
+  "errors": 0,
+  "all_passed": true,
+  "test_names": [
+    "test_01_unauthorized_access_denial_and_role_isolation",
+    "test_02_consent_verification_expiry_scope_and_dissent_override",
+    "test_03_participant_withdrawal_immediate_block_and_sla",
+    "test_04_research_file_72h_cascade_deletion_and_resuppression",
+    "test_05_backup_deletion_suppression_replay_and_retention_expiry",
+    "test_06_audit_log_persistence_tamper_detection_and_locked_test_seal",
+    "test_07_sinhala_spoken_pii_detection_pseudonym_hygiene_and_ra_gate",
+    "test_08_encryption_decryption_integrity_and_nist_aes256gcm_vectors"
+  ],
+  "executed_at_utc": "2026-12-17T14:06:19.454788+00:00"
+}

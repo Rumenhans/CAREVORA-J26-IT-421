@@ -1,0 +1,242 @@
+{
+  "phase_id": "CAREVORA_PHASE_V4_1_DATASET_ELIGIBILITY_MANIFEST",
+  "audited_at_utc": "2026-12-17T14:23:27.844437+00:00",
+  "sinhala_multi_speaker_labeled_eligibility_status": "INSUFFICIENT_DATA_FOR_SINHALA_EMOTION_ACCURACY_VALIDATION",
+  "categories": {
+    "A_genuine_human_sinhala_with_verified_labels": [
+      {
+        "dataset_id": "local_sinhala_emotional_jithara",
+        "path": "data/sinhala_emotional",
+        "license": "CC BY 4.0",
+        "language": "si-LK",
+        "dialect": "Unspecified standard Sri Lankan Sinhala",
+        "age_info": "Single non-elderly speaker (exact age undocumented)",
+        "recording_environment": "Studio clean read/acted speech",
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "SINGLE_SPEAKER_ONLY (n_speakers=1 < 20 minimum); strictly excluded from speaker-independent evaluation.",
+        "audit_stats": {
+          "n_files": 499,
+          "n_unique_speakers": 1,
+          "label_counts": {
+            "ANG": 100,
+            "FEA": 100,
+            "HAP": 99,
+            "NEU": 100,
+            "SAD": 100
+          },
+          "sample_rates_hz": {
+            "16000": 499
+          },
+          "channels": {
+            "1": 499
+          },
+          "bit_depths": {
+            "16": 499
+          },
+          "duration_sec_min_med_max": [
+            4.011,
+            4.757,
+            5.845
+          ],
+          "corrupt_files": 0,
+          "exact_sha256_duplicates": 0,
+          "near_perceptual_hash_duplicates": 244,
+          "cross_speaker_exact_duplicates": 0
+        }
+      },
+      {
+        "dataset_id": "genuine_sinhala_elderly_care_home_corpus",
+        "path": "NONE_COLLECTED",
+        "license": "Pending ERC/IRB & participant consent (V3.8.1)",
+        "language": "si-LK",
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "INSUFFICIENT_DATA (0 speakers, 0 clips; blocked pending institutional approvals B1-B8).",
+        "audit_stats": {
+          "n_files": 0,
+          "n_unique_speakers": 0
+        }
+      }
+    ],
+    "B_genuine_human_sinhala_without_emotion_labels": [
+      {
+        "dataset_id": "OpenSLR_SLR52_Google_Sinhala_ASR",
+        "local_cached": false,
+        "license": "CC BY-SA 4.0",
+        "language": "si-LK",
+        "speakers_documented": 478,
+        "emotion_labels": false,
+        "permitted_use": "Unlabelled acoustic profiling / SSL pretraining ONLY \u2014 NEVER auto-labelled as emotion ground truth."
+      },
+      {
+        "dataset_id": "Mozilla_Common_Voice_si",
+        "local_cached": false,
+        "license": "CC0 1.0 Public Domain",
+        "language": "si-LK",
+        "emotion_labels": false,
+        "permitted_use": "Unlabelled Sinhala speech / optional 60+ age-bracket acoustic profiling ONLY."
+      },
+      {
+        "dataset_id": "Google_FLEURS_si_lk",
+        "local_cached": false,
+        "license": "CC-BY 4.0",
+        "language": "si-LK",
+        "emotion_labels": false,
+        "permitted_use": "Unlabelled Sinhala benchmark / ASR ONLY."
+      },
+      {
+        "dataset_id": "OpenSLR_SLR30_Google_Sinhala_TTS",
+        "local_cached": false,
+        "license": "CC BY-SA 4.0",
+        "language": "si-LK",
+        "speakers_documented": 4,
+        "emotion_labels": false,
+        "permitted_use": "Neutral studio speech reference ONLY."
+      }
+    ],
+    "C_synthetic_sinhala_tts": [
+      {
+        "dataset_id": "local_sinhala_multispeaker_edge_tts",
+        "path": "data/sinhala_multispeaker",
+        "license": "Internal synthetic artifact (Microsoft Edge-TTS + DSP)",
+        "language": "si-LK (synthetic)",
+        "age_info": "0 real humans (synthetic DSP elder simulation)",
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "SYNTHETIC_TTS_QUARANTINED (never valid as genuine human elderly speech; pitch IQR flattened >60%).",
+        "audit_stats": {
+          "n_files": 540,
+          "n_unique_speakers": 8,
+          "label_counts": {
+            "HAP": 108,
+            "SAD": 108,
+            "FEA": 108,
+            "ANG": 108,
+            "NEU": 108
+          },
+          "sample_rates_hz": {
+            "16000": 540
+          },
+          "channels": {
+            "1": 540
+          },
+          "bit_depths": {
+            "16": 540
+          },
+          "duration_sec_min_med_max": [
+            2.496,
+            3.408,
+            4.608
+          ],
+          "corrupt_files": 0,
+          "exact_sha256_duplicates": 0,
+          "near_perceptual_hash_duplicates": 55,
+          "cross_speaker_exact_duplicates": 0
+        }
+      }
+    ],
+    "D_english_acted_emotion_datasets": [
+      {
+        "dataset_id": "local_ravdess_speech_5c",
+        "path": "data/ravdess/audio_speech",
+        "license": "CC BY-NC-SA 4.0 (academic research)",
+        "language": "en-US / North American English",
+        "age_info": "24 young adult actors (non-elderly)",
+        "recording_environment": "Studio clean 48 kHz WAV",
+        "speaker_independent_eligible_for_offline_eng_benchmark": true,
+        "virgin_external_test_eligible": false,
+        "disclosure": "Development-exposed across V3.3-V3.5; valid ONLY for leakage-controlled nested GKF-24 offline engineering comparison, NEVER virgin external test or Sinhala validation.",
+        "audit_stats": {
+          "n_files": 1056,
+          "n_unique_speakers": 24,
+          "label_counts": {
+            "NEU": 288,
+            "HAP": 192,
+            "SAD": 192,
+            "ANG": 192,
+            "FEA": 192
+          },
+          "sample_rates_hz": {
+            "48000": 1056
+          },
+          "channels": {
+            "1": 1052,
+            "2": 4
+          },
+          "bit_depths": {
+            "16": 1056
+          },
+          "duration_sec_min_med_max": [
+            2.936,
+            3.67,
+            5.105
+          ],
+          "corrupt_files": 0,
+          "exact_sha256_duplicates": 1,
+          "near_perceptual_hash_duplicates": 875,
+          "cross_speaker_exact_duplicates": 0
+        }
+      },
+      {
+        "dataset_id": "hf_partial_crema_d_cache",
+        "path": "C:\\Users\\HP\\.cache\\huggingface\\hub\\datasets--razahtet--crema-d-audio\\snapshots\\164b280800009f80c91ead0cbd2570a6a0f5ab12\\AudioWAV",
+        "license": "ODbL v1.0 / DbCL v1.0 (upstream)",
+        "language": "en-US",
+        "age_info": "2 young actors present locally (ages 20 & 21); 89 actors missing",
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "INCOMPLETE_CACHE (only 10 of 7,442 clips locally present -> INSUFFICIENT_DATA).",
+        "audit_stats": {
+          "n_files": 10,
+          "n_unique_speakers": 2,
+          "label_counts": {
+            "DIS": 2,
+            "FEA": 2,
+            "HAP": 2,
+            "NEU": 2,
+            "SAD": 1,
+            "ANG": 1
+          },
+          "sample_rates_hz": {
+            "16000": 10
+          },
+          "channels": {
+            "1": 10
+          },
+          "bit_depths": {
+            "16": 10
+          },
+          "duration_sec_min_med_max": [
+            1.869,
+            2.486,
+            2.97
+          ],
+          "corrupt_files": 0,
+          "exact_sha256_duplicates": 0,
+          "near_perceptual_hash_duplicates": 0,
+          "cross_speaker_exact_duplicates": 0
+        }
+      }
+    ],
+    "E_unknown_or_insufficiently_documented_datasets": [
+      {
+        "dataset_id": "ehzawad_sinhala_emotion_dataset",
+        "local_cached_audio_files": 0,
+        "license": "Research/Educational only (no locked permissive commercial license; underlying source copyright/consent unverified)",
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "UNKNOWN_SPEAKER_IDS_AND_LICENSE_UNVERIFIED (only README.md in local HF cache; 0 audio files)."
+      },
+      {
+        "dataset_id": "SASER_D_and_proprietary_university_corpora",
+        "local_cached_audio_files": 0,
+        "license": "Proprietary / institutional DUA required",
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "UNAVAILABLE_PROPRIETARY_NO_ELDERLY_COHORT."
+      },
+      {
+        "dataset_id": "local_data_vocal_legacy_pca",
+        "path": "data/vocal",
+        "local_cached_audio_files": 0,
+        "speaker_independent_eligible": false,
+        "quarantine_reason": "SYNTHETIC_GAUSSIAN_PCA_NORMS_ZERO_WAVS."
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "phase_id": "CAREVORA_PHASE_V5_RESEARCH_FRAMEWORK",
+  "research_title": "An Age-Adaptive, Uncertainty-Aware Hybrid Speech Emotion Recognition Framework for Sinhala-Speaking Elderly Individuals",
+  "status": "ISOLATED_RESEARCH_SCAFFOLD_AND_VERIFIED_INFRASTRUCTURE_UNTRAINED",
+  "sinhala_elderly_validation_status": "INSUFFICIENT_DATA_FOR_SINHALA_ELDERLY_VALIDATION",
+  "production_isolation": {
+    "isolation_root": "carevora-ai-service/experimental_phase_v5/",
+    "default_voice_pipeline_required": "legacy",
+    "pilot_enabled_required": false,
+    "deployment_permitted": false
+  },
+  "taxonomy": {
+    "emotion_classes_5": ["HAPPY", "SAD", "ANGRY", "FEAR", "CALM"],
+    "system_reliability_outputs": ["UNCERTAIN", "OUT_OF_DOMAIN", "NO_SPEECH", "INVALID_AUDIO"],
+    "auto_map_neutral_to_calm": false,
+    "distinguish_vocal_expression_from_self_report": true,
+    "clinical_diagnosis_claim_permitted": false
+  },
+  "audio_preprocessing": {
+    "target_sample_rate_hz": 16000,
+    "channels": 1,
+    "dc_offset_removal_only": true,
+    "test_time_gain_matching": false,
+    "test_time_65hz_hpf": false,
+    "min_duration_sec": 0.45,
+    "temporal_hop_ms": 20.0
+  },
+  "branch_a_pretrained_encoders": {
+    "primary_candidate": "microsoft/wavlm-base-plus",
+    "comparative_candidate_1": "facebook/hubert-base-ls960",
+    "comparative_candidate_2": "facebook/wav2vec2-xls-r-300m",
+    "initial_training_mode": "frozen_encoder",
+    "allow_remote_download_without_approval": false
+  },
+  "branch_b_acoustic_features": {
+    "utterance_feature_dim": 84,
+    "frame_temporal_dim": 32,
+    "frame_rate_hz": 50.0,
+    "includes_v4_1_sad_neu_discriminators": true
+  },
+  "dataset_and_ethics_gates": {
+    "min_independent_elderly_speakers": 20,
+    "target_independent_elderly_speakers": 40,
+    "min_independent_annotators": 3,
+    "min_krippendorff_alpha": 0.667,
+    "target_krippendorff_alpha": 0.8,
+    "min_clips_per_class_eval": 15,
+    "max_class_imbalance_ratio": 3.0,
+    "erc_irb_approval_status": "NOT_VERIFIED",
+    "participant_collection_permitted": false
+  },
+  "random_seed": 42
+}

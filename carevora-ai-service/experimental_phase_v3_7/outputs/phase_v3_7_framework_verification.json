@@ -1,0 +1,181 @@
+{
+  "verification_id": "CAREVORA_V3_7_FRAMEWORK_SELF_VERIFICATION",
+  "no_new_model_trained": true,
+  "no_sinhala_accuracy_claimed": true,
+  "test_1_ethics_readiness": {
+    "passed": true,
+    "ethics_status": "NOT_VERIFIED",
+    "real_sinhala_elderly_clips_on_disk": 0,
+    "collection_blocked_until_verified": true
+  },
+  "test_2_primary_audio_guards": {
+    "passed": true,
+    "condition_id": "original_16k_mono_dc_removed_only",
+    "arbitrary_gain_matching_blocked": true,
+    "arbitrary_high_pass_blocked": true
+  },
+  "test_3_quarantine_duplicates_and_dis_prohibition": {
+    "passed": true,
+    "eligible_5c": 1,
+    "uncertain_preserved": 1,
+    "tts_quarantined": 1,
+    "dis_blocked": 1,
+    "exact_dups_blocked": 1,
+    "near_dups_blocked": 1
+  },
+  "test_4_disjoint_splits_and_locked_test_seal": {
+    "passed": true,
+    "synthetic_split_stats": {
+      "train": {
+        "n_clips": 300,
+        "n_speakers": 15,
+        "class_counts": {
+          "ANG": 60,
+          "FEA": 60,
+          "HAP": 60,
+          "NEU": 60,
+          "SAD": 60
+        }
+      },
+      "val": {
+        "n_clips": 100,
+        "n_speakers": 5,
+        "class_counts": {
+          "ANG": 20,
+          "FEA": 20,
+          "HAP": 20,
+          "NEU": 20,
+          "SAD": 20
+        }
+      },
+      "locked_test": {
+        "n_clips": 100,
+        "n_speakers": 5,
+        "class_counts": {
+          "ANG": 20,
+          "FEA": 20,
+          "HAP": 20,
+          "NEU": 20,
+          "SAD": 20
+        }
+      }
+    },
+    "session_leakage_blocked": true,
+    "premature_locked_test_blocked": true,
+    "second_locked_test_access_blocked": true
+  },
+  "test_5_insufficient_data_gate_and_metrics_smoke": {
+    "passed": true,
+    "zero_clip_status": "INSUFFICIENT_DATA",
+    "two_speaker_status": "INSUFFICIENT_DATA",
+    "synthetic_sufficient_smoke_status": "EVALUATED",
+    "synthetic_val_temp_fit": 0.250003,
+    "synthetic_has_all_required_metric_fields": true
+  },
+  "test_6_model_registry_and_baseline_dry_run": {
+    "passed": true,
+    "model_availability_and_licensing": [
+      {
+        "model_id": "M3_Baseline_6L_ONNX_5C",
+        "ready_for_baseline_eval": true,
+        "onnxruntime_installed": true,
+        "onnx_exists": true,
+        "head_exists": true,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "supports_dis": false,
+        "license": "Apache-2.0 (Wav2Vec2-SUPERB-ER backbone) / CAREVORA research artifact",
+        "commercial_compatible": true,
+        "sinhala_pretrained": false
+      },
+      {
+        "model_id": "Lightweight_Acoustic_Prosodic_Baseline",
+        "ready_for_baseline_eval": true,
+        "checkpoint_exists": true,
+        "classes": [
+          "ANG",
+          "FEA",
+          "HAP",
+          "NEU",
+          "SAD"
+        ],
+        "supports_dis": false,
+        "license": "BSD-3-Clause (NumPy/SciPy/scikit-learn)",
+        "commercial_compatible": true,
+        "sinhala_pretrained": false
+      },
+      {
+        "model_id": "Sinhala_SSL_XLS_R_300M",
+        "hf_repo_id": "facebook/wav2vec2-xls-r-300m",
+        "status": "UNAVAILABLE_NOT_CACHED_LOCALLY",
+        "available_locally": false,
+        "snapshot_path": null,
+        "license": "Apache-2.0",
+        "commercial_compatible": true,
+        "license_restriction": null,
+        "sinhala_pretrained": true,
+        "trained_sinhala_head_available": false
+      },
+      {
+        "model_id": "Sinhala_SSL_Whisper_Small_Encoder",
+        "hf_repo_id": "openai/whisper-small",
+        "status": "UNAVAILABLE_NOT_CACHED_LOCALLY",
+        "available_locally": false,
+        "snapshot_path": null,
+        "license": "MIT",
+        "commercial_compatible": true,
+        "license_restriction": null,
+        "sinhala_pretrained": true,
+        "trained_sinhala_head_available": false
+      },
+      {
+        "model_id": "Sinhala_SSL_MMS_300M_AcademicOnly",
+        "hf_repo_id": "facebook/mms-300m",
+        "status": "UNAVAILABLE_NOT_CACHED_LOCALLY",
+        "available_locally": false,
+        "snapshot_path": null,
+        "license": "CC-BY-NC-4.0",
+        "commercial_compatible": false,
+        "license_restriction": "NON_COMMERCIAL_ACADEMIC_ONLY",
+        "sinhala_pretrained": true,
+        "trained_sinhala_head_available": false
+      },
+      {
+        "model_id": "Multimodal_Voice_Feature_Fusion",
+        "status": "BLOCKED_INSUFFICIENT_SINHALA_DATA",
+        "justified_by_current_data": false,
+        "reason": "0 genuine Sinhala elderly recordings available; multimodal fusion requires independent multi-speaker acoustic+transcript data to justify added parameter count.",
+        "license": "Requires Apache-2.0/MIT acoustic + ASR sub-models",
+        "commercial_compatible": true
+      }
+    ],
+    "adapter_dry_runs": {
+      "M3_Baseline_6L_ONNX_5C": {
+        "executed_on_original_audio": true,
+        "prob_sum": 1.0
+      },
+      "Lightweight_Acoustic_Prosodic_Baseline": {
+        "executed_on_original_audio": true,
+        "prob_sum": 1.0
+      },
+      "Sinhala_SSL_XLS_R_300M": {
+        "properly_gated_until_cached_and_data_sufficient": true
+      },
+      "Sinhala_SSL_Whisper_Small_Encoder": {
+        "properly_gated_until_cached_and_data_sufficient": true
+      },
+      "Sinhala_SSL_MMS_300M_AcademicOnly": {
+        "properly_gated_until_cached_and_data_sufficient": true
+      },
+      "Multimodal_Voice_Feature_Fusion": {
+        "properly_gated_until_cached_and_data_sufficient": true
+      }
+    }
+  },
+  "all_framework_tests_passed": true
+}

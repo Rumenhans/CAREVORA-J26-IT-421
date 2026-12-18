@@ -1,0 +1,17 @@
+{
+  "phase_id": "CAREVORA_PHASE_V4_1_UNIT_TESTS",
+  "tests_run": 7,
+  "failures": 0,
+  "errors": 0,
+  "all_passed": true,
+  "test_names": [
+    "test_01_taxonomy_and_216d_exact_parity_with_v39_198d",
+    "test_02_signal_qc_invalid_silence_noise_and_clipping",
+    "test_03_pcm16_16khz_zero_resample_and_determinism",
+    "test_04_out_of_domain_detection_on_tone_and_unadapted_sinhala",
+    "test_05_uncertain_abstention_without_ood_when_confidence_or_margin_low",
+    "test_06_ethics_invocation_guard_and_pseudonym_validation",
+    "test_07_runtime_isolation_and_unapproved_multilingual_backbone_guard"
+  ],
+  "executed_at_utc": "2026-12-17T15:11:19.410015+00:00"
+}
