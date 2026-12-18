@@ -49,4 +49,5 @@ public class AssessmentSubmissionRequest {
     private String questionnaireVersion;
     private String languageCode;
     private String assessedAtUtc;
+    private Map<String, String> negativeReasons;
 }

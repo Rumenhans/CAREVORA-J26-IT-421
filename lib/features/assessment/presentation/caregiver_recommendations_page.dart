@@ -250,10 +250,14 @@ class _CaregiverRecommendationsPageState
     return matches.first;
   }
 
-  Map<String, dynamic> _extractReasons(Map<String, dynamic> summary) {
-    return summary['negativeReasons'] is Map
-        ? Map<String, dynamic>.from(summary['negativeReasons'] as Map)
-        : <String, dynamic>{};
+  Map<String, dynamic> _extractReasons(
+    Map<String, dynamic> summary, {
+    bool isSinhala = true,
+  }) {
+    return ElderReasonRecommendationService.extractEffectiveReasons(
+      summary,
+      isSinhala: isSinhala,
+    );
   }
 
   bool _matchesSearch(
@@ -966,8 +970,9 @@ class _CaregiverRecommendationsPageState
     required Map<String, dynamic>? summary,
     required bool isSinhala,
   }) {
-    final reasonsMap =
-        summary != null ? _extractReasons(summary) : <String, dynamic>{};
+    final reasonsMap = summary != null
+        ? _extractReasons(summary, isSinhala: isSinhala)
+        : <String, dynamic>{};
 
     final sortedEntries = reasonsMap.entries.toList()
       ..sort((a, b) {

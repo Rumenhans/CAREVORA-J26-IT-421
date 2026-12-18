@@ -392,4 +392,28 @@ class AssessmentServiceTest {
         assertEquals(50.0, response.getData().getEmotionalScore(), 0.001);
         assertEquals(1, response.getData().getContributingFactors().size());
     }
+
+    @Test
+    @DisplayName("Persists and returns negativeReasons and adverseQuestionIds across caregiver fetch")
+    void submitAssessment_persistsAndReturnsNegativeReasonsAndAdverseQuestions() {
+        when(residentRepository.findById(1L)).thenReturn(Optional.of(sampleResident));
+        mockSaveAssessment();
+
+        AssessmentSubmissionRequest request = AssessmentSubmissionRequest.builder()
+                .residentId(1L)
+                .answers(List.of(1, 0, 0, 1, 0, 1, 0, 0, 0, 0))
+                .negativeReasons(java.util.Map.of(
+                        "1", "අද සිතට දුකක් දැනෙනවා",
+                        "6", "පවුලේ අයගෙන් ඇමතුමක් අවශ්‍යයි"
+                ))
+                .build();
+
+        ApiResponse<AssessmentResponse> response = assessmentService.submitAssessment(request);
+        assertTrue(response.isSuccess());
+        AssessmentResponse data = response.getData();
+        assertNotNull(data.getNegativeReasons());
+        assertEquals("අද සිතට දුකක් දැනෙනවා", data.getNegativeReasons().get("1"));
+        assertEquals("පවුලේ අයගෙන් ඇමතුමක් අවශ්‍යයි", data.getNegativeReasons().get("6"));
+        assertEquals(List.of(1, 4, 6), data.getAdverseQuestionIds());
+    }
 }

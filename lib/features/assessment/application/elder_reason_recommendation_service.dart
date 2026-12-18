@@ -541,14 +541,91 @@ class ElderReasonRecommendationService {
         .toList();
   }
 
+  static const Map<int, ({String si, String en})> _adverseQuestionFallbacks = {
+    1: (
+      si: 'අද සිතට සතුටක් හා සැනසීමක් අඩුයි (Feeling sad / need peace of mind)',
+      en: 'Feeling low spirits today (Feeling sad / need peace of mind)',
+    ),
+    2: (
+      si: 'ඉදිරි දින පිළිබඳ බලාපොරොත්තුව අඩුයි (Need fresh hope / uncertain future)',
+      en: 'Less hopeful about days ahead (Need fresh hope / uncertain future)',
+    ),
+    3: (
+      si: 'සමීපව කතාබහ කිරීමට කෙනෙකු අඩුයි (No one close / feel lonely)',
+      en: 'No one close to talk with (No one close / feel lonely)',
+    ),
+    4: (
+      si: 'අන් අය අතර තනිකම හා කොන් වූ බවක් දැනෙනවා (Feel lonely / feel left out)',
+      en: 'Feeling left out or lonely in groups (Feel lonely / feel left out)',
+    ),
+    5: (
+      si: 'දවසෙන් වැඩි කාලයක් කාමරයේ තනිවම ගත කරනවා (Isolated / feeling bored / garden stroll)',
+      en: 'Spending most of the day alone in room (Isolated / feeling bored / garden stroll)',
+    ),
+    6: (
+      si: 'පවුලේ අය හෝ හිතවතුන්ගෙන් ඇමතුම්/පැමිණීම් අඩුයි (Missing family / no calls recently)',
+      en: 'Low family or friend visits/calls (Missing family / no calls recently)',
+    ),
+    7: (
+      si: 'කණ්ඩායම් ක්‍රියාකාරකම්වලට එක්වීමට පැකිලීමක් ඇත (Hesitant to join / physical discomfort)',
+      en: 'Reluctant to join morning tea or group activities (Hesitant to join / physical discomfort)',
+    ),
+    8: (
+      si: 'නිහඬ විවේකයට හෝ මෘදු සහභාගීත්වයට කැමතියි (Prefer quiet / hesitant to join)',
+      en: 'Prefer quiet rest or gentle pacing (Prefer quiet / hesitant to join)',
+    ),
+    9: (
+      si: 'භාරකරුවන් සමඟ ගැටලු බෙදාගැනීමට පැකිලීමක් ඇත (Hesitant to open up / feel unheard)',
+      en: 'Hesitant to share concerns with caregivers (Hesitant to open up / feel unheard)',
+    ),
+    10: (
+      si: 'සිත සන්සුන් කරගැනීමට නිහඬ විවේකය හා සහය අවශ්‍යයි (Need peace / anxious)',
+      en: 'Needs calm quiet support when troubled (Need peace / anxious)',
+    ),
+  };
+
+  /// Returns marked `negativeReasons` verbatim when present. Only when a legacy
+  /// backend record lacks stored `negativeReasons` text yet contains recorded
+  /// `adverseQuestionIds` from the questionnaire, derives per-question adverse
+  /// reason entries so caregiver recommendations are still shown accurately.
+  static Map<String, dynamic> extractEffectiveReasons(
+    Map<String, dynamic> summary, {
+    bool isSinhala = true,
+  }) {
+    final Map<String, dynamic> marked = <String, dynamic>{};
+    if (summary['negativeReasons'] is Map) {
+      (summary['negativeReasons'] as Map).forEach((k, v) {
+        final key = k.toString().trim();
+        final val = v?.toString().trim() ?? '';
+        if (key.isNotEmpty && val.isNotEmpty) {
+          marked[key] = val;
+        }
+      });
+    }
+    if (marked.isNotEmpty) return marked;
+
+    final rawAdverse = summary['adverseQuestionIds'];
+    if (rawAdverse is List && rawAdverse.isNotEmpty) {
+      final Map<String, dynamic> derived = <String, dynamic>{};
+      for (final item in rawAdverse) {
+        final qId = (item as num?)?.toInt() ?? int.tryParse(item.toString());
+        if (qId == null) continue;
+        final fb = _adverseQuestionFallbacks[qId];
+        if (fb != null) {
+          derived[qId.toString()] = isSinhala ? fb.si : fb.en;
+        }
+      }
+      return derived;
+    }
+    return marked;
+  }
+
   /// Generates deduplicated, prioritized caregiver recommendations from the
   /// elder's `negativeReasons` map (and optional mood/risk summary fields).
   static List<CaregiverReasonRecommendation> generateFromSummary(
     Map<String, dynamic> summary,
   ) {
-    final Map<String, dynamic> rawReasons = summary['negativeReasons'] is Map
-        ? Map<String, dynamic>.from(summary['negativeReasons'] as Map)
-        : <String, dynamic>{};
+    final Map<String, dynamic> rawReasons = extractEffectiveReasons(summary);
 
     final Map<String, _MutableRecBuilder> builders = {};
 

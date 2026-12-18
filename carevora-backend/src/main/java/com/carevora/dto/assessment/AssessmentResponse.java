@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Builder
@@ -40,6 +41,8 @@ public class AssessmentResponse {
     private String languageCode;
     private String assessedAtUtc;
     private LocalDateTime timestamp;
+    private Map<String, String> negativeReasons;
+    private List<Integer> adverseQuestionIds;
     private List<ContributingFactorDto> contributingFactors;
     private List<RecommendationDto> recommendations;
 
