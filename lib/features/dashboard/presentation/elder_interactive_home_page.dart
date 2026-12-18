@@ -2333,6 +2333,27 @@ class _ElderInteractiveHomePageState
           context.go('/dashboard/elder-music');
         },
       ),
+      _buildLeisureCard(
+        icon: LucideIcons.gamepad2,
+        emoji: '🎮',
+        imageAsset: 'assets/images/journey_memory.jpg',
+        title: isSinhala ? 'ක්‍රීඩා කරමු' : "Let's Play Games",
+        subtitle: isSinhala
+            ? 'සතුටු හැඟීම් ක්‍රීඩා කර ලකුණු සහ තරු දිනාගන්න'
+            : 'Play joyful emotional games & earn marks and stars',
+        buttonText: isSinhala ? 'ක්‍රීඩා කරන්න' : 'Play Games',
+        accent: const Color(0xFFDB2777),
+        bgTint: const Color(0xFFFDF2F8),
+        onTap: () {
+          _speak(
+            isSinhala
+                ? 'සතුටු හැඟීම් ක්‍රීඩා උයන ඔබ වෙනුවෙන් විවෘත කළා.'
+                : 'Opening Emotional Wellness Games Studio.',
+            isSinhala: isSinhala,
+          );
+          context.go('/dashboard/emotional-games');
+        },
+      ),
     ];
 
     return Column(
@@ -2352,15 +2373,40 @@ class _ElderInteractiveHomePageState
         const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth >= 900) {
+            if (constraints.maxWidth >= 1000) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: cards[0]),
-                  const SizedBox(width: 18),
+                  const SizedBox(width: 16),
                   Expanded(child: cards[1]),
-                  const SizedBox(width: 18),
+                  const SizedBox(width: 16),
                   Expanded(child: cards[2]),
+                  const SizedBox(width: 16),
+                  Expanded(child: cards[3]),
+                ],
+              );
+            }
+            if (constraints.maxWidth >= 620) {
+              return Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: cards[0]),
+                      const SizedBox(width: 16),
+                      Expanded(child: cards[1]),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: cards[2]),
+                      const SizedBox(width: 16),
+                      Expanded(child: cards[3]),
+                    ],
+                  ),
                 ],
               );
             }
@@ -2371,6 +2417,8 @@ class _ElderInteractiveHomePageState
                 cards[1],
                 const SizedBox(height: 14),
                 cards[2],
+                const SizedBox(height: 14),
+                cards[3],
               ],
             );
           },
@@ -2522,12 +2570,15 @@ class _ElderInteractiveHomePageState
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              buttonText,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
-                                color: accent,
+                            Flexible(
+                              child: Text(
+                                buttonText,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: accent,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
